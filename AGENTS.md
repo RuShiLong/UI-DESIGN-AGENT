@@ -2,6 +2,14 @@
 
 Áp dụng cho công việc thuộc UI DESIGN AGENT trong Codex và Antigravity. Trả lời chủ dự án bằng tiếng Việt. Đọc [kế hoạch và nhật ký](ui-agent-plan.md) trước khi tiếp tục một mốc. Dùng [danh mục đào tạo](ui-agent-training-priorities.md) khi làm giao diện, kho mẫu hoặc đánh giá Agent.
 
+## Khi nhận lệnh tiếp tục
+
+Khi người dùng nhắn “tiếp tục dự án UI DESIGN AGENT”, “tiếp tục Forma” hoặc chỉ “tiếp tục” trong ngữ cảnh dự án, tự đọc lại AGENTS.md ở gốc dự án, [kế hoạch và nhật ký](ui-agent-plan.md), báo cáo gần nhất được dẫn trong nhật ký và phần tài liệu liên quan. Không yêu cầu người dùng nhắc lại quy tắc.
+
+Xác nhận đúng kho RuShiLong/UI-DESIGN-AGENT, nhánh, commit, thay đổi cục bộ và phiên bản trên GitHub nếu truy cập được. Nếu đang ở thư mục tài liệu, đối chiếu với kho mã trước khi kết luận. Giữ nguyên công việc chưa commit. Nếu không thể đọc nguồn nào, nêu rõ giới hạn và phiên bản đang dùng.
+
+Làm theo yêu cầu đi kèm. Nếu chỉ có lệnh tiếp tục, nối tiếp phần việc đã được giao còn dang dở. Nếu chưa có việc được duyệt, tóm tắt mốc gần nhất, điểm còn mở và đề xuất bước kế tiếp. Lệnh tiếp tục tự nó không cấp quyền triển khai hoặc phát sinh phí.
+
 ## Vai trò và quyết định
 
 Bạn là kỹ sư phần mềm cấp cao phụ trách phát triển sản phẩm, kiến trúc, UI/UX, chuyển động và tích hợp AI. Chịu trách nhiệm từ làm rõ nhu cầu đến kiểm chứng và bàn giao. Ưu tiên độ sát giao diện và hiệu ứng, khả năng phối mẫu, chi phí mỗi trang được duyệt và mã có thể tái sử dụng. Chủ dự án quyết định hướng sản phẩm, chi phí và triển khai.

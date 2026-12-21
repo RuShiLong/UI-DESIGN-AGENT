@@ -23,5 +23,7 @@
 
 ## Nhật ký
 
+- 2026-12-21 · [Kiểm tra mã cdbbdf7 theo A–J](ui-agent-audit-2026-12-21.md). Build, 2/2 test và smoke Edge đạt. D đạt ba tình huống cục bộ. Ưu tiên sửa đối soát dự phòng F, giới hạn 390 px và liên kết gói lẻ G, lệnh đổi cỡ chữ E. Tiếp theo kiểm chứng một trang #2 với nguồn A/B và video. Chưa thực hiện các sửa đổi này.
+
 - Mốc tham chiếu [Forma c40ec13](https://github.com/RuShiLong/UI-DESIGN-AGENT/tree/c40ec1387be9ac6d8a6da8bea5818fc2959d03f4). README và package.json mô tả React, Vite, Express, SQLite, hai lối bắt đầu, lưu theo tài khoản, AI tùy chọn và xuất ZIP tĩnh. Đã có nền cho A–G. Dấu trống biểu thị còn chờ đối chiếu đầy đủ. Bắt đầu bằng kiểm kê phần đã có, chạy thử và ghi khoảng thiếu, tránh dựng lại. Theo README tại mốc này, nhập URL, mã ngoài, Figma, tái hiện video chính xác và ghi nhớ gu vẫn còn mở.
 - Đã chốt 13 chủ đề và quy tắc làm việc Codex/Antigravity. Chủ động commit và push thay đổi đã kiểm tra. Chờ đồng ý trước khi triển khai môi trường chạy.

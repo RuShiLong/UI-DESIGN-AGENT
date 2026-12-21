@@ -52,3 +52,9 @@ API cùng origin tại /api/v1. Gửi header X-Forma bằng 1 cho thay đổi. G
 Trình chỉnh sửa dùng khối định sẵn và vị trí tương đối. Văn bản dài hoặc kéo chồng cần duyệt thủ công. Hỗ trợ xuất trang tĩnh, chưa nhập URL, Figma hay mã ngoài, chưa tái hiện chính xác video, chưa tự sửa mọi lỗi responsive, chưa xuất bản tên miền và chưa học gu qua các lần dùng. Form nghiệp vụ và chức năng thanh toán của website xuất ra cần triển khai riêng.
 
 Ảnh minh họa [Unsplash](https://unsplash.com/license) được liệt kê theo thứ tự từ 0.jpg trong assets.txt. Font Manrope từ Fontsource. Biểu tượng Lucide.
+
+## Claude qua NHUB (tùy chọn)
+
+Đặt MODEL_PROVIDER=nhub, NHUB_API_KEY ở môi trường máy chủ và AI_BUDGET_TOKENS thành số token dự phòng cho mỗi tài khoản. Bản thử dùng 100000. Kết nối qua endpoint Chat Completions của api.nhubcode.io.vn, yêu cầu claude-opus-5.5-high. Cổng có thể trả tên cơ sở trong trường model. Chỉ gửi dữ liệu được phép chia sẻ với cổng trung gian. Không nhập khóa này vào trình chạy Google.
+
+Ứng dụng cộng usage của phản hồi vào sổ token riêng, không chuyển sang USD. Số token do cổng khấu trừ có thể khác usage. Kiểm tra số dư thực tế tại trang kiểm tra của nhà cung cấp. Khoản giữ trước là ước tính, có thể vẫn được tính nếu mất phản hồi. Không bật chế độ khách với khóa thật cho dịch vụ chia sẻ.

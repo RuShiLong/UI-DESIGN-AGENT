@@ -4,7 +4,7 @@ import { randomBytes, scrypt, timingSafeEqual, createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { runAgent, prices } from "./agent.mjs";
+import { runAgent, prices, nhubModel } from "./agent.mjs";
 import { rateLimit } from "express-rate-limit";
 const app = express(),
   env = process.env,
@@ -17,6 +17,7 @@ mkdirSync("data", { recursive: true });
 const db = new DatabaseSync(env.DB_PATH || "data/forma.sqlite");
 db.exec(`PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY,name TEXT UNIQUE,salt TEXT,pass BLOB,spent REAL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS token_usage(uid INTEGER PRIMARY KEY,spent INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY,uid INTEGER,expires INTEGER);
 CREATE TABLE IF NOT EXISTS items(uid INTEGER,id TEXT,kind TEXT,updated INTEGER,body TEXT,PRIMARY KEY(uid,id));`);
 const sql = (s) => db.prepare(s),
@@ -26,9 +27,22 @@ function check(ok, msg, status = 400) {
   if (!ok) throw Object.assign(Error(msg), { status });
 }
 const model = env.MODEL_PROVIDER || "openai";
-const limit = Math.max(0, Number(env.AI_BUDGET_USD) || 0);
-const key = model === "google" ? env.GEMINI_API_KEY : env.OPENAI_API_KEY;
-const enabled = !!key && !!prices[model] && limit > 0;
+const tokenMode = model === "nhub";
+const limit = Math.max(
+  0,
+  Number(tokenMode ? env.AI_BUDGET_TOKENS : env.AI_BUDGET_USD) || 0,
+);
+const key = tokenMode
+  ? env.NHUB_API_KEY
+  : model === "google"
+    ? env.GEMINI_API_KEY
+    : env.OPENAI_API_KEY;
+const enabled =
+  !!key &&
+  (tokenMode || !!prices[model]) &&
+  Number.isFinite(limit) &&
+  limit > 0 &&
+  (tokenMode || !key.startsWith("sk-nhubcode-"));
 app.disable("x-powered-by");
 app.use((req, res, next) => {
   res.set({
@@ -88,7 +102,16 @@ api.get("/me", (req, res) => {
     session(res, id);
     req.user = { id, name, spent: 0 };
   }
-  res.json({ user: req.user, local, model: enabled ? model : null, limit });
+  if (tokenMode && req.user)
+    req.user.tokens =
+      sql("SELECT spent FROM token_usage WHERE uid=?").get(req.user.id)
+        ?.spent ?? 0;
+  res.json({
+    user: req.user,
+    local,
+    model: enabled ? (tokenMode ? nhubModel : model) : null,
+    limit,
+  });
 });
 api.post(
   "/auth",
@@ -225,6 +248,42 @@ api.post(
         ),
       "Đầu vào quá lớn hoặc sai định dạng",
     );
+    if (tokenMode) {
+      const uid = req.user.id;
+      const hold =
+        Buffer.byteLength(prompt + context) + 10240 + images.length * 2000;
+      sql("INSERT OR IGNORE INTO token_usage(uid) VALUES(?)").run(uid);
+      check(
+        sql(
+          "UPDATE token_usage SET spent=spent+? WHERE uid=? AND spent+?<=?",
+        ).run(hold, uid, hold, limit).changes,
+        "Không đủ hạn mức dự phòng " + hold + " token.",
+        402,
+      );
+      try {
+        const result = await runAgent({
+          model,
+          key,
+          stage,
+          prompt,
+          images,
+          context,
+        });
+        const used = result.tokens ?? hold;
+        sql("UPDATE token_usage SET spent=spent+? WHERE uid=?").run(
+          used - hold,
+          uid,
+        );
+        return res.json({ ...result, accounted: used });
+      } catch (e) {
+        if (e.status === 503)
+          sql("UPDATE token_usage SET spent=spent-? WHERE uid=?").run(
+            hold,
+            uid,
+          );
+        throw e;
+      }
+    }
     const [a, b] = prices[model],
       hold = (20000 * a + 2048 * b) / 1e6;
     check(
@@ -259,16 +318,14 @@ app.use("/api", (req, res) => res.sendStatus(404));
 app.use(express.static(resolve("dist")));
 app.use((err, req, res, next) => {
   const status = err.status || 500;
-  res
-    .status(status)
-    .json({
-      error:
-        status === 413
-          ? "Dự án vượt 12 MB. Hãy giảm số ảnh."
-          : status < 500 || status === 503
-            ? err.message
-            : "Không hoàn tất được yêu cầu. Kiểm tra dịch vụ và cấu hình.",
-    });
+  res.status(status).json({
+    error:
+      status === 413
+        ? "Dự án vượt 12 MB. Hãy giảm số ảnh."
+        : status < 500 || status === 503
+          ? err.message
+          : "Không hoàn tất được yêu cầu. Kiểm tra dịch vụ và cấu hình.",
+  });
 });
 app.listen(Number(env.PORT || 4173), host, () =>
   console.log("Forma http://" + host + ":" + (env.PORT || 4173)),

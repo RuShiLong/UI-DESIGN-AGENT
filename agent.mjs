@@ -1,4 +1,56 @@
 export const prices = { google: [3, 15], openai: [0.75, 4.5] };
+export const nhubModel = "claude-opus-5.5-high";
+async function nhubAgent(key, text, images) {
+  const content = images.length
+    ? [
+        { type: "text", text },
+        ...images.map((url) => ({ type: "image_url", image_url: { url } })),
+      ]
+    : text;
+  const r = await fetch("https://api.nhubcode.io.vn/v1/chat/completions", {
+    method: "POST",
+    redirect: "error",
+    signal: AbortSignal.timeout(180000),
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + key,
+    },
+    body: JSON.stringify({
+      model: nhubModel,
+      messages: [{ role: "user", content }],
+      max_tokens: 8192,
+      stream: false,
+    }),
+  });
+  if (!r.ok)
+    throw Object.assign(Error("NHUB HTTP " + r.status), { status: 503 });
+  const d = await r.json(),
+    raw = d.choices?.[0]?.message?.content,
+    usage = d.usage || {};
+  let plan;
+  if (typeof raw === "string")
+    try {
+      plan = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
+    } catch {}
+  if (!plan)
+    console.warn(
+      "NHUB invalid JSON",
+      d.choices?.[0]?.finish_reason,
+      typeof raw,
+      raw?.length,
+      usage.prompt_tokens,
+      usage.completion_tokens,
+    );
+  const tokens =
+    usage.total_tokens ?? usage.prompt_tokens + usage.completion_tokens;
+  return {
+    plan,
+    model: d.model || null,
+    input: usage.prompt_tokens,
+    output: usage.completion_tokens,
+    tokens: Number.isSafeInteger(tokens) && tokens > 0 ? tokens : null,
+  };
+}
 export async function runAgent({ model, key, stage, prompt, images, context }) {
   const spec = {
     frame:
@@ -13,6 +65,7 @@ export async function runAgent({ model, key, stage, prompt, images, context }) {
     context +
     "\nYêu cầu: " +
     prompt;
+  if (model === "nhub") return nhubAgent(key, text, images);
   const google = model === "google";
   const url = google
     ? "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-neon:generateContent"

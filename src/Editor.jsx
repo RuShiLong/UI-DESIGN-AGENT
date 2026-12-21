@@ -35,7 +35,10 @@ import {
   applySkin,
   validHex,
   txt,
+  BLOCK_EFFECTS,
+  BUTTON_EFFECTS,
 } from "./design";
+import { EFFECT_LABELS, BUTTON_EFFECT_LABELS } from "./catalog";
 import { Scene, placement, download } from "./Page";
 import { api, sample } from "./io";
 export default function Editor({
@@ -177,7 +180,9 @@ export default function Editor({
     } else if (n && /^đổi chữ thành /i.test(q))
       edit({ text: q.slice("đổi chữ thành ".length).trim() });
     else if (n && /^(to hơn|nhỏ hơn)$/i.test(q))
-      edit({ size: Math.max(1, n.size + (q === "to hơn" ? 1 : -1)) });
+      edit({
+        size: Math.max(1, n.size + (q.toLowerCase() === "to hơn" ? 1 : -1)),
+      });
     else if (/^thêm khối /i.test(q))
       insert(section(q.slice(10), "Nhập nội dung", null, p.theme));
     else if (n && validHex(q) && !p.frame) edit({ color: q });
@@ -372,11 +377,18 @@ export default function Editor({
           <div className="chat">
             <small>
               {me.model
-                ? me.model +
-                  " · $" +
-                  me.user.spent.toFixed(4) +
-                  " / $" +
-                  me.limit
+                ? me.user.tokens !== undefined
+                  ? me.model +
+                    " · " +
+                    me.user.tokens +
+                    " / " +
+                    me.limit +
+                    " token"
+                  : me.model +
+                    " · $" +
+                    me.user.spent.toFixed(4) +
+                    " / $" +
+                    me.limit
                 : "Cục bộ · Thử “Thêm khối Dịch vụ”, “Đổi chữ thành Xin chào”"}
             </small>
             <div className="row">
@@ -476,22 +488,47 @@ export default function Editor({
                 Thêm chữ
               </button>
               {!p.frame && (
-                <label>
-                  Chuyển động
-                  <select
-                    value={b.style.effect}
-                    onChange={(e) => {
-                      patch({ style: { ...b.style, effect: e.target.value } });
-                      play(rev + 1);
-                    }}
-                  >
-                    {["none", "rise", "fade", "zoom"].map((x, k) => (
-                      <option key={x} value={x}>
-                        {["Không", "Trượt lên", "Hiện dần", "Phóng ảnh"][k]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <>
+                  <label>
+                    Chuyển động khối
+                    <select
+                      value={b.style.effect}
+                      onChange={(e) => {
+                        patch({
+                          style: { ...b.style, effect: e.target.value },
+                        });
+                        play(rev + 1);
+                      }}
+                    >
+                      {BLOCK_EFFECTS.map((x) => (
+                        <option key={x} value={x}>
+                          {EFFECT_LABELS[x] || x}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {b.style.effect !== "none" && (
+                    <label>
+                      Tốc độ hiệu ứng ({(b.style.effectSpeed ?? 1).toFixed(1)}×)
+                      <input
+                        type="range"
+                        min="0.4"
+                        max="2"
+                        step="0.1"
+                        value={b.style.effectSpeed ?? 1}
+                        onChange={(e) => {
+                          patch({
+                            style: {
+                              ...b.style,
+                              effectSpeed: Number(e.target.value),
+                            },
+                          });
+                          play(rev + 1);
+                        }}
+                      />
+                    </label>
+                  )}
+                </>
               )}
               <hr />
               <small>Thành phần</small>
@@ -545,6 +582,23 @@ export default function Editor({
                       />
                     </label>
                   ))}
+                  {!p.frame && n.type === "button" && (
+                    <label>
+                      Hiệu ứng nút
+                      <select
+                        value={n.btnEffect || "none"}
+                        onChange={(e) =>
+                          edit({ btnEffect: e.target.value })
+                        }
+                      >
+                        {BUTTON_EFFECTS.map((fx) => (
+                          <option key={fx} value={fx}>
+                            {BUTTON_EFFECT_LABELS[fx] || fx}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                   {!p.frame && (
                     <label>
                       Màu chữ{" "}

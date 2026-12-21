@@ -3,6 +3,7 @@ import { ink, templates } from "./design";
 import { zipSync, strToU8 } from "fflate";
 import css from "./page.css?raw";
 import "./page.css";
+
 export function placement(n, b) {
   const light =
     ["serif", "product"].includes(templates[b.look].layout) && !b.plain;
@@ -25,6 +26,41 @@ export function placement(n, b) {
     ...n.mobile,
   };
 }
+
+function renderButtonContent(text, btnEffect) {
+  if (!btnEffect || btnEffect === "none") return text;
+  const match = text.match(/^(.*?)\s*([→↗›»]+)$/);
+  if (btnEffect === "text-slide") {
+    return (
+      <span className="fx-btn-slide-wrap">
+        <span className="fx-btn-slide-main">{text}</span>
+        <span className="fx-btn-slide-clone" aria-hidden="true">
+          {text}
+        </span>
+      </span>
+    );
+  }
+  if (match) {
+    return (
+      <>
+        <span className="fx-btn-label">{match[1]}</span>{" "}
+        <span className="fx-btn-arrow">{match[2]}</span>
+      </>
+    );
+  }
+  if (btnEffect === "arrow-slide" || btnEffect === "icon-rotate") {
+    return (
+      <>
+        <span className="fx-btn-label">{text}</span>{" "}
+        <span className="fx-btn-arrow">
+          {btnEffect === "icon-rotate" ? "↗" : "→"}
+        </span>
+      </>
+    );
+  }
+  return <span className="fx-btn-label">{text}</span>;
+}
+
 export function Scene({
   b,
   frame,
@@ -36,11 +72,23 @@ export function Scene({
   change,
   begin,
   idx,
-  play,
+  fxOverride,
+  highlightZone,
 }) {
   const t = templates[b.look],
     s = b.style,
     light = ["serif", "product"].includes(t.layout);
+  const effectName =
+    fxOverride?.effect !== undefined ? fxOverride.effect : s.effect;
+  const fxSpeed =
+    fxOverride?.speed !== undefined
+      ? fxOverride.speed
+      : (s.effectSpeed ?? 1);
+  const fxIntensity =
+    fxOverride?.intensity !== undefined
+      ? fxOverride.intensity
+      : (s.effectIntensity ?? 1);
+
   function drag(e, n, resize) {
     if (!edit || b.locked) return;
     e.preventDefault();
@@ -93,9 +141,12 @@ export function Scene({
         light ? "light" : "",
         b.look === 1 ? "sun" : "",
         frame ? "wire" : s.font,
-        frame ? "" : s.effect,
+        frame ? "" : effectName,
         active ? "active" : "",
-      ].join(" ")}
+        highlightZone ? "fx-zone-" + highlightZone : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       style={{
         "--ink":
           light && ink(s.color) === "#111"
@@ -105,6 +156,10 @@ export function Scene({
               : s.color,
         "--accent": s.accent,
         "--btn": ink(s.accent),
+        "--fx-speed": String(fxSpeed),
+        "--fx-scale": String(fxIntensity > 1 ? fxIntensity : 1 + fxIntensity * 0.14),
+        "--fx-dist": Math.round((fxIntensity || 1) * 24) + "px",
+        "--fx-stagger": Math.round((fxIntensity || 1) * 110) + "ms",
       }}
       onClick={
         edit
@@ -128,9 +183,13 @@ export function Scene({
             {!b.plain && <div className="veil" />}
           </>
         ))}
-      {b.elements.map((n) => {
+      {b.elements.map((n, elIndex) => {
         const m = placement(n, b),
-          Tag = n.url && !edit && !wide ? "a" : "div";
+          Tag = n.url && !edit && !wide ? "a" : "div",
+          btnFx =
+            !frame && n.type === "button" && n.btnEffect && n.btnEffect !== "none"
+              ? n.btnEffect
+              : "";
         return (
           <Tag
             key={n.id}
@@ -139,9 +198,14 @@ export function Scene({
                 ? n.url
                 : undefined
             }
-            className={
-              "node " + n.type + (selected === n.id && active ? " picked" : "")
-            }
+            className={[
+              "node",
+              n.type,
+              selected === n.id && active ? "picked" : "",
+              btnFx ? "fx-btn fx-btn-" + btnFx : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
             style={{
               "--x": n.x + "%",
               "--y": n.y + "%",
@@ -151,6 +215,8 @@ export function Scene({
               "--my": m.y + "%",
               "--mw": m.w + "%",
               "--ms": m.size + "cqw",
+              "--stagger-i": elIndex,
+              ...(btnFx ? { "--btn-fx-speed": String(n.btnEffectSpeed ?? 1) } : {}),
               textAlign: n.align,
               color: frame ? undefined : n.color,
             }}
@@ -173,7 +239,9 @@ export function Scene({
             }
             onPointerDown={(e) => drag(e, n, false)}
           >
-            {n.text}
+            {n.type === "button"
+              ? renderButtonContent(n.text, btnFx)
+              : n.text}
             {selected === n.id && active && !b.locked && (
               <i onPointerDown={(e) => drag(e, n, true)} />
             )}
@@ -183,11 +251,15 @@ export function Scene({
     </section>
   );
 }
+
 export async function download(root, name, index) {
   const template = document.createElement("template");
   template.innerHTML = root.outerHTML;
   const page = template.content.firstElementChild;
   page.className = "site play";
+  // Bỏ giới hạn max-width của khung xem trước Mobile khi xuất gói độc lập
+  page.style.removeProperty("max-width");
+  if (!page.getAttribute("style")) page.removeAttribute("style");
   if (index !== undefined)
     Array.from(page.children).forEach((x, i) => {
       if (i !== index) x.remove();
@@ -199,10 +271,17 @@ export async function download(root, name, index) {
   const files = { "style.css": strToU8("body{margin:0}" + css) };
   let i = 0;
   for (const img of page.querySelectorAll("img")) {
-    const r = await fetch(img.getAttribute("src"));
-    if (!r.ok) throw Error("Thiếu ảnh");
+    const src = img.getAttribute("src");
     const path = "assets/photo-" + i++ + ".jpg";
-    files[path] = new Uint8Array(await r.arrayBuffer());
+    if (src.startsWith("data:image/jpeg;base64,")) {
+      files[path] = Uint8Array.from(atob(src.split(",")[1]), (c) =>
+        c.charCodeAt(0),
+      );
+    } else {
+      const r = await fetch(src);
+      if (!r.ok) throw Error("Thiếu ảnh");
+      files[path] = new Uint8Array(await r.arrayBuffer());
+    }
     img.setAttribute("src", path);
   }
   const title = document.createElement("title");

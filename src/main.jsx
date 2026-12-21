@@ -3,45 +3,62 @@ import { createRoot } from "react-dom/client";
 import {
   Heart,
   Plus,
-  Search,
-  ArrowUpRight,
-  Sparkles,
-  ChevronDown,
   X,
   Monitor,
   Smartphone,
-  Check,
-  Layers,
-  Grid2X2,
-  Trash2,
   LogOut,
   User,
-  Paperclip,
-  Folder,
   ArrowRight,
-  SlidersHorizontal,
   LoaderCircle,
+  Compass,
+  Sparkles,
+  FolderOpen,
+  Bookmark,
 } from "lucide-react";
 import "@fontsource-variable/manrope";
-import { api, sample } from "./io";
+import { api } from "./io";
 import { templates, makeProject, suggest, uid, applySkin } from "./design";
+import {
+  getTemplateMeta,
+  EFFECT_LABELS,
+} from "./catalog";
 import { Scene } from "./Page";
-import Waves from "./Waves";
 import Editor from "./Editor";
+import HomeView from "./components/HomeView";
+import ExploreView from "./components/ExploreView";
+import EffectsView from "./components/EffectsView";
+import {
+  ProjectsView,
+  SavedView,
+} from "./components/ProjectsAndSavedView";
 import "./style.css";
+
 const examples = templates.map((t) => makeProject(t.id));
-const modes = ["Tự động", "Dựng khung", "Dùng mẫu ngay"];
-function Brand() {
+
+const VALID_PAGES = ["home", "explore", "effects", "projects", "saved"];
+
+function pageFromHash() {
+  const h = location.hash.replace(/^#\/?/, "").toLowerCase();
+  return VALID_PAGES.includes(h) ? h : "home";
+}
+
+function Brand({ onClick }) {
   return (
-    <button className="brandmark" onClick={() => location.reload()}>
-      <svg width="34" height="33" viewBox="0 0 36 34" fill="currentColor">
+    <button
+      type="button"
+      className="brandmark"
+      onClick={onClick}
+      aria-label="Forma — Về trang chủ"
+    >
+      <svg width="26" height="25" viewBox="0 0 36 34" fill="currentColor" aria-hidden="true">
         <path d="M2 31 13 5Q14 2 17 2H35L32 9H19L10 31Z" />
         <path d="M13 31 21 12H31L28 19H25L20 31Z" />
       </svg>
-      Forma
+      <span>Forma</span>
     </button>
   );
 }
+
 export function Modal({ close, children, large = false }) {
   useEffect(() => {
     const esc = (e) => {
@@ -61,8 +78,8 @@ export function Modal({ close, children, large = false }) {
         className={"modal " + (large ? "big" : "")}
       >
         {close && (
-          <button aria-label="Đóng" className="x" onClick={close}>
-            <X />
+          <button type="button" aria-label="Đóng" className="x" onClick={close}>
+            <X size={18} />
           </button>
         )}
         {children}
@@ -70,6 +87,7 @@ export function Modal({ close, children, large = false }) {
     </div>
   );
 }
+
 function Auth({ close, local }) {
   const [register, set] = state(false),
     [error, err] = state("");
@@ -106,68 +124,99 @@ function Auth({ close, local }) {
         {register && !local && (
           <input name="invite" required placeholder="Mã mời nhóm" />
         )}
-        <p>{error}</p>
-        <button className="primary">
+        {error && <p className="form-error">{error}</p>}
+        <button type="submit" className="btn-primary full-btn">
           {register ? "Đăng ký" : "Đăng nhập"}
         </button>
       </form>
-      <button className="quiet" onClick={() => set(!register)}>
+      <button
+        type="button"
+        className="text-btn auth-toggle"
+        onClick={() => set(!register)}
+      >
         {register ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký"}
       </button>
     </Modal>
   );
 }
+
 function App() {
   const [me, setMe] = state(),
     [items, setItems] = state([]),
     [prompt, setPrompt] = state(""),
     [files, setFiles] = state([]),
-    [mode, setMode] = state(0),
+    [page, setPage] = state(pageFromHash),
     [menu, setMenu] = state(""),
-    [tab, setTab] = state(0),
-    [cat, setCat] = state("Tất cả"),
-    [query, setQuery] = state(""),
-    [search, setSearch] = state(false),
-    [preview, show] = state(null),
-    [mobile, phone] = state(false),
+    [preview, setPreview] = state(null), // { template, mode: "design" | "wire" }
+    [previewMobile, setPreviewMobile] = state(false),
+    [wirePickerOpen, setWirePickerOpen] = state(false),
+    [effectsTarget, setEffectsTarget] = state({
+      subTab: "site",
+      effectId: "zoom",
+      compId: "arrow-slide",
+    }),
     [project, open] = state(),
     [toast, notify] = state(""),
     [busy, setBusy] = state(""),
     [auth, login] = state(false),
-    [sort, order] = state(false),
     [covers, setCovers] = state({});
+
   const input = useRef(),
     timer = useRef();
+
   const msg = (s) => {
     notify(s);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => notify(""), 4600);
   };
+
   async function refresh() {
     const m = await api("me");
     setMe(m);
     if (m.user) setItems(await api("items"));
   }
+
   useEffect(() => {
     refresh().catch((x) => msg(x.message));
   }, []);
+
+  useEffect(() => {
+    const onHash = () => setPage(pageFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
   useEffect(() => {
     let stop = false;
-    if (tab)
+    if (page === "projects" || page === "saved") {
       (async () => {
-        for (const x of items
-          .filter((v) => (tab === 1 ? v.kind === "project" : v.kind === "part"))
-          .slice(0, 12)) {
+        const toLoad = items
+          .filter((v) =>
+            page === "projects" ? v.kind === "project" : v.kind === "part",
+          )
+          .slice(0, 24);
+        for (const x of toLoad) {
           if (stop) return;
           if (covers[x.id]?.updated === x.updated) continue;
           const v = await api("items/" + x.id);
           if (!stop) setCovers((prev) => ({ ...prev, [v.id]: v }));
         }
       })().catch((x) => msg(x.message));
+    }
     return () => {
       stop = true;
     };
-  }, [tab, items]);
+  }, [page, items]);
+
+  function go(nextPage) {
+    setPage(nextPage);
+    setMenu("");
+    if (location.hash !== "#" + nextPage) {
+      history.pushState(null, "", "#" + nextPage);
+    }
+    window.scrollTo(0, 0);
+  }
+
   async function run(fn, label = "Đang xử lý…") {
     setBusy(label);
     try {
@@ -178,44 +227,72 @@ function App() {
       setBusy("");
     }
   }
+
   const act = (fn, label) => () => run(fn, label);
+
   const save = async (p) => {
     const r = await api("items/" + p.id, p, "PUT");
     p.updated = r.updated;
     return p;
   };
+
   const remove = async (id) => {
     await api("items/" + id, null, "DELETE");
     await refresh();
   };
-  const fav = (t) => items.find((x) => x.id === "fav-" + t.id);
-  function heart(t) {
-    return (
-      <button
-        className={"heart " + (fav(t) ? "on" : "")}
-        aria-label={fav(t) ? "Bỏ lưu" : "Lưu mẫu"}
-        onClick={act(async () => {
-          if (fav(t)) await remove(fav(t).id);
-          else {
-            await save({
-              kind: "saved",
-              id: "fav-" + t.id,
-              theme: t.id,
-              name: t.name,
-            });
-            await refresh();
-            msg("Đã lưu mẫu " + t.name);
-          }
-        })}
-      >
-        <Heart size={17} fill={fav(t) ? "currentColor" : "none"} />
-      </button>
-    );
+
+  const isSavedItem = (id) => items.some((x) => x.id === id);
+  const isSavedTemplate = (tid, kind = "website") =>
+    isSavedItem((kind === "frame" ? "frame-" : "fav-") + tid);
+
+  async function toggleSaveItem({ id, name, theme = 0, ...extra }) {
+    await run(async () => {
+      if (isSavedItem(id)) {
+        await remove(id);
+        msg("Đã bỏ lưu " + name);
+      } else {
+        await save({
+          kind: "saved",
+          id,
+          theme,
+          name,
+          ...extra,
+        });
+        await refresh();
+        msg("Đã lưu " + name);
+      }
+    }, "Đang cập nhật kho đã lưu…");
   }
-  async function agent(stage, prompt, context = "", images = []) {
+
+  function toggleSaveTemplate(t, type = "website") {
+    const id = (type === "frame" ? "frame-" : "fav-") + t.id;
+    const label = type === "frame" ? `Khung ${t.name}` : t.name;
+    toggleSaveItem({
+      id,
+      name: label,
+      theme: t.id,
+      savedType: type,
+    });
+  }
+
+  async function agent(stage, promptText, context = "", images = []) {
     if (!me.model)
       throw Error("Chế độ cục bộ. Hãy cấu hình API trên máy chủ để dùng AI.");
-    const result = await api("agent", { stage, prompt, context, images });
+    const result = await api("agent", {
+      stage,
+      prompt: promptText,
+      context,
+      images,
+    });
+    if (result.accounted) {
+      setMe((old) => ({
+        ...old,
+        user: { ...old.user, tokens: old.user.tokens + result.accounted },
+      }));
+      if (!result.plan) throw Error("NHUB chưa trả về JSON hợp lệ.");
+      msg(result.tokens ? result.tokens + " token" : "NHUB chưa báo số token");
+      return result.plan;
+    }
     if (!result.plan) throw Error("Agent chưa trả về dữ liệu hợp lệ.");
     setMe((old) => ({
       ...old,
@@ -224,8 +301,9 @@ function App() {
     msg("Ước tính $" + result.cost.toFixed(4));
     return result.plan;
   }
+
   async function create(t, frame) {
-    let s = prompt.trim();
+    const s = prompt.trim();
     const pictures = files.filter((f) => !f.video).map((f) => f.frames[0]);
     const refs = files.flatMap((f) => f.frames);
     let plan;
@@ -236,66 +314,60 @@ function App() {
     if (!frame && me.model && refs.length)
       p = applySkin(p, t.id, await agent("style", s, t.name, refs));
     await save(p);
+    await refresh();
     open(p);
-    show(null);
+    setPreview(null);
+    setWirePickerOpen(false);
     setFiles([]);
     setPrompt("");
     setMenu("");
-    if (!me.model) msg("Dùng mẫu cục bộ · AI chưa kết nối");
+    if (!me.model) {
+      msg(
+        frame
+          ? "Đã dựng khung cục bộ · AI chưa kết nối"
+          : "Dùng mẫu cục bộ · AI chưa kết nối",
+      );
+    }
   }
-  function generate() {
-    if (!prompt.trim() && !files.length) {
-      input.current?.focus();
-      msg("Nhập ý tưởng hoặc chọn mẫu bên dưới");
+
+  function handleQuickStart() {
+    go("explore");
+  }
+
+  function handleWireframeStart() {
+    if (prompt.trim() || files.length > 0) {
+      const idx = Math.max(suggest(prompt), 1); // Mặc định Pulse nếu không khớp từ khóa
+      run(() => create(templates[idx], true), "Đang dựng khung trắng đen…");
       return;
     }
-    let i = suggest(prompt);
-    if (mode === 2) {
-      show(templates[Math.max(i, 0)]);
-      return;
-    }
-    run(() => create(templates[Math.max(i, 0)], true), "Đang dựng khung…");
+    setWirePickerOpen(true);
   }
-  function browse(i) {
-    setTab(i);
-    setCat("Tất cả");
-    setQuery("");
-    setSearch(false);
-    setMenu("");
-    window.scrollTo(0, 0);
+
+  function openPreviewModal(t, mode = "design") {
+    setPreviewMobile(false);
+    setPreview({ template: getTemplateMeta(t), mode });
   }
-  const isOpen = (k) => menu === k,
-    toggle = (k) => setMenu(isOpen(k) ? "" : k);
-  const user = me?.user;
-  let list = tab
-    ? items.filter((x) =>
-        tab === 1 ? x.kind === "project" : x.kind !== "project",
-      )
-    : templates;
-  list = list.filter(
-    (x) =>
-      (cat === "Tất cả" || cat === x.cat) &&
-      x.name.toLowerCase().includes(query.toLowerCase()),
-  );
-  if (sort) list.sort((a, b) => a.name.localeCompare(b.name));
+
   const note = (
     <>
       {toast && (
-        <div className="toast" role="status">
+        <div className="toast" role="status" aria-live="polite">
           {toast}
         </div>
       )}
       {busy && (
-        <div className="busy">
-          <LoaderCircle className="spin" />
-          {busy}
+        <div className="busy" role="alert" aria-busy="true">
+          <LoaderCircle className="spin" size={20} />
+          <span>{busy}</span>
         </div>
       )}
     </>
   );
+
   if (!me) return <>{note}</>;
-  if (auth || !user)
-    return <Auth local={me.local} close={user ? () => login(false) : null} />;
+  if (auth || !me.user)
+    return <Auth local={me.local} close={me.user ? () => login(false) : null} />;
+
   if (project)
     return (
       <>
@@ -305,12 +377,26 @@ function App() {
           exit={async () => {
             await refresh();
             open(null);
-            browse(1);
+            go("projects");
           }}
         />
         {note}
       </>
     );
+
+  const user = me.user;
+  const navItems = [
+    { id: "explore", label: "Khám phá", mobileLabel: "Khám phá", Icon: Compass },
+    { id: "effects", label: "Hiệu ứng", mobileLabel: "Hiệu ứng", Icon: Sparkles },
+    {
+      id: "projects",
+      label: "Dự án của tôi",
+      mobileLabel: "Dự án",
+      Icon: FolderOpen,
+    },
+    { id: "saved", label: "Đã lưu", mobileLabel: "Đã lưu", Icon: Bookmark },
+  ];
+
   return (
     <div
       className="shell"
@@ -318,370 +404,458 @@ function App() {
         if (!e.target.closest(".drop")) setMenu("");
       }}
     >
-      <header>
-        <Brand />
-        <nav>
-          {["Khám phá", "Dự án", "Đã lưu"].map((s, i) => (
+      <header className="app-header">
+        <div className="header-inner">
+          <Brand onClick={() => go("home")} />
+
+          <nav className="desktop-nav" aria-label="Điều hướng chính">
+            {navItems.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                className={page === id ? "current" : ""}
+                aria-current={page === id ? "page" : undefined}
+                onClick={() => go(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="header-actions">
             <button
-              className={tab === i ? "current" : ""}
-              onClick={() => browse(i)}
-              key={i}
+              type="button"
+              className="btn-primary header-cta"
+              onClick={() => {
+                go("home");
+                setTimeout(() => input.current?.focus(), 60);
+              }}
             >
-              {s}
+              <Plus size={16} />
+              <span>Tạo website</span>
             </button>
-          ))}
-        </nav>
-        <div className="actions">
-          <button
-            className="new"
-            onClick={() => {
-              browse(0);
-              setPrompt("");
-              setFiles([]);
-              setTimeout(() => input.current?.focus(), 40);
-            }}
-          >
-            <Plus />
-            Dự án mới
-          </button>
-          <div className="drop">
-            <button
-              className="avatar"
-              title="Tài khoản"
-              onClick={() => toggle("user")}
-            >
-              {user.name.startsWith("Khách") ? "K" : user.name[0].toUpperCase()}
-            </button>
-            {isOpen("user") && (
-              <div className="pop user">
-                <b>{user.name}</b>
-                <p>
-                  {me.model
-                    ? me.model +
-                      " · $" +
-                      user.spent.toFixed(4) +
-                      " / $" +
-                      me.limit
-                    : "Chế độ cục bộ · Chưa bật API"}
-                </p>
-                {user.name.startsWith("Khách") ? (
-                  <>
-                    <p>
-                      Đăng ký để giữ dự án sau khi phiên khách hết hạn (7 ngày).
-                    </p>
-                    <button onClick={() => login(true)}>
-                      <User /> Đăng nhập / Đăng ký
+
+            <div className="drop">
+              <button
+                type="button"
+                className="avatar"
+                title={"Tài khoản: " + user.name}
+                aria-label="Mở menu tài khoản"
+                aria-expanded={menu === "user"}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setMenu(menu === "user" ? "" : "user");
+                }}
+              >
+                {user.name.startsWith("Khách")
+                  ? "K"
+                  : user.name[0].toUpperCase()}
+              </button>
+              {menu === "user" && (
+                <div className="pop user" role="menu">
+                  <b>{user.name}</b>
+                  <p className="quota-line">
+                    {me.model
+                      ? me.user.tokens !== undefined
+                        ? me.model +
+                          " · " +
+                          me.user.tokens +
+                          " / " +
+                          me.limit +
+                          " token"
+                        : me.model +
+                          " · $" +
+                          user.spent.toFixed(4) +
+                          " / $" +
+                          me.limit
+                      : "Chế độ cục bộ · Chưa bật API"}
+                  </p>
+                  {user.name.startsWith("Khách") ? (
+                    <>
+                      <p>
+                        Đăng ký để giữ dự án sau khi phiên khách hết hạn (7
+                        ngày).
+                      </p>
+                      <button
+                        type="button"
+                        className="btn-outline full-btn"
+                        onClick={() => {
+                          setMenu("");
+                          login(true);
+                        }}
+                      >
+                        <User size={15} /> Đăng nhập / Đăng ký
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn-outline full-btn"
+                      onClick={act(async () => {
+                        await api("session", null, "DELETE");
+                        location.reload();
+                      })}
+                    >
+                      <LogOut size={15} /> Đăng xuất
                     </button>
-                  </>
-                ) : (
-                  <button
-                    onClick={act(async () => {
-                      await api("session", null, "DELETE");
-                      location.reload();
-                    })}
-                  >
-                    <LogOut /> Đăng xuất
-                  </button>
-                )}
-              </div>
-            )}
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </header>
-      {!tab && (
-        <div className="hero">
-          <Waves />
-          <div className="intro">
-            <div className="eyebrow">
-              <Sparkles /> AI DESIGN STUDIO
-            </div>
-            <h1>
-              Bạn muốn tạo <em>website</em> gì?
-            </h1>
-            <p>Mô tả ý tưởng hoặc chọn một mẫu có sẵn để bắt đầu.</p>
-            <div className="composer">
-              <textarea
-                ref={input}
-                maxLength={1400}
-                aria-label="Ý tưởng website"
-                placeholder="Ví dụ: Website giới thiệu sản phẩm với hiệu ứng cuộn mượt mà..."
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                onKeyDown={(e) => {
-                  if (
-                    e.key === "Enter" &&
-                    !e.shiftKey &&
-                    !e.nativeEvent.isComposing
-                  ) {
-                    e.preventDefault();
-                    generate();
-                  }
-                }}
-              />
-              {files.length > 0 && (
-                <div className="row">
-                  {files.map((f, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setFiles(files.filter((x) => x !== f))}
-                    >
-                      <img width="30" src={f.frames[0]} />
-                      {f.video ? "Video" : "Ảnh"}
-                      <X />
-                    </button>
-                  ))}
+
+      <main className="app-main">
+        {page === "home" && (
+          <HomeView
+            prompt={prompt}
+            setPrompt={setPrompt}
+            files={files}
+            setFiles={setFiles}
+            me={me}
+            run={run}
+            examples={examples}
+            isSavedTemplate={isSavedTemplate}
+            onToggleSaveTemplate={toggleSaveTemplate}
+            onOpenPreview={openPreviewModal}
+            onQuickStart={handleQuickStart}
+            onWireframeStart={handleWireframeStart}
+            onExploreAll={() => go("explore")}
+            inputRef={input}
+          />
+        )}
+
+        {page === "explore" && (
+          <ExploreView
+            prompt={prompt}
+            files={files}
+            onClearBrief={() => {
+              setPrompt("");
+              setFiles([]);
+            }}
+            examples={examples}
+            isSavedTemplate={isSavedTemplate}
+            onToggleSaveTemplate={toggleSaveTemplate}
+            onOpenPreview={openPreviewModal}
+            onStartWireframe={handleWireframeStart}
+          />
+        )}
+
+        {page === "effects" && (
+          <EffectsView
+            examples={examples}
+            items={items}
+            save={save}
+            run={run}
+            msg={msg}
+            refresh={refresh}
+            Modal={Modal}
+            isSavedItem={isSavedItem}
+            onToggleSaveItem={toggleSaveItem}
+            onOpenProject={(proj) => open(proj)}
+            onGoExplore={() => go("explore")}
+            initialSubTab={effectsTarget.subTab}
+            initialEffectId={effectsTarget.effectId}
+            initialCompId={effectsTarget.compId}
+          />
+        )}
+
+        {page === "projects" && (
+          <ProjectsView
+            items={items}
+            covers={covers}
+            examples={examples}
+            Modal={Modal}
+            onCreateNew={() => {
+              go("home");
+              setTimeout(() => input.current?.focus(), 60);
+            }}
+            onOpenProject={(item) =>
+              run(async () => {
+                const p = await api("items/" + item.id);
+                open(p);
+              }, "Đang mở dự án…")
+            }
+            onRenameProject={(item, newName) =>
+              run(async () => {
+                const full = await api("items/" + item.id);
+                await save({ ...full, name: newName });
+                await refresh();
+                msg("Đã đổi tên dự án thành " + newName);
+              }, "Đang lưu tên mới…")
+            }
+            onDuplicateProject={(item) =>
+              run(async () => {
+                const full = await api("items/" + item.id);
+                const copy = {
+                  ...structuredClone(full),
+                  id: uid(),
+                  name: full.name + " (bản sao)",
+                };
+                delete copy.updated;
+                await save(copy);
+                await refresh();
+                msg("Đã nhân bản dự án " + full.name);
+              }, "Đang nhân bản dự án…")
+            }
+            onDeleteProject={(id) =>
+              run(async () => {
+                await remove(id);
+                msg("Đã xóa dự án");
+              }, "Đang xóa dự án…")
+            }
+          />
+        )}
+
+        {page === "saved" && (
+          <SavedView
+            items={items}
+            covers={covers}
+            examples={examples}
+            onOpenTemplate={(tpl, mode) => openPreviewModal(tpl, mode)}
+            onOpenPart={(item) =>
+              run(async () => {
+                const full = await api("items/" + item.id);
+                const created = await save({
+                  ...full,
+                  id: uid(),
+                  kind: "project",
+                });
+                await refresh();
+                open(created);
+              }, "Đang mở khối giao diện…")
+            }
+            onOpenEffect={(fxId) => {
+              setEffectsTarget((prev) => ({
+                ...prev,
+                subTab: "site",
+                effectId: fxId,
+              }));
+              go("effects");
+            }}
+            onOpenComponent={(compId) => {
+              setEffectsTarget((prev) => ({
+                ...prev,
+                subTab: "components",
+                compId,
+              }));
+              go("effects");
+            }}
+            onRemoveSaved={(id) =>
+              run(async () => {
+                await remove(id);
+                msg("Đã xóa khỏi mục đã lưu");
+              })
+            }
+            onGoExplore={() => go("explore")}
+            onGoEffects={() => go("effects")}
+          />
+        )}
+      </main>
+
+      <nav className="mobile-bottom-nav" aria-label="Điều hướng di động">
+        {navItems.map(({ id, mobileLabel, Icon }) => (
+          <button
+            key={id}
+            type="button"
+            className={page === id ? "current" : ""}
+            aria-current={page === id ? "page" : undefined}
+            onClick={() => go(id)}
+          >
+            <Icon size={19} />
+            <span>{mobileLabel}</span>
+          </button>
+        ))}
+      </nav>
+
+      {preview && (
+        <Modal large close={() => setPreview(null)}>
+          <div className="preview-modal">
+            <div className="preview-modal-bar">
+              <div className="preview-title-group">
+                <h2>{preview.template.name}</h2>
+                <div className="preview-tags">
+                  <span className="meta-pill">
+                    {preview.template.topic.shortLabel}
+                  </span>
+                  <span className="meta-pill">{preview.template.styleTag}</span>
+                  <span className="meta-pill">
+                    Hiệu ứng:{" "}
+                    {EFFECT_LABELS[preview.template.effect] ||
+                      preview.template.effect}
+                  </span>
                 </div>
-              )}
-              <div className="row">
-                <label className="attach" title="Đính kèm ảnh hoặc video">
-                  <Paperclip />
-                  <input
-                    hidden
-                    type="file"
-                    accept="image/*,video/*"
-                    multiple
-                    onChange={(e) => {
-                      const a = [...e.target.files];
-                      e.target.value = "";
-                      run(async () => {
-                        const all = [
-                          ...files,
-                          ...(await Promise.all(a.slice(0, 3).map(sample))),
-                        ];
-                        if (
-                          all.flatMap((x) => x.frames).length > 6 ||
-                          all.length > 3
-                        )
-                          throw Error("Tối đa 2 ảnh và 1 video hoặc 3 ảnh");
-                        setFiles(all);
-                      });
-                    }}
-                  />
-                </label>
-                <div className="drop">
-                  <button className="quiet mode" onClick={() => toggle("mode")}>
-                    <Layers />
-                    {modes[mode]}
-                    <ChevronDown />
+              </div>
+
+              <div className="preview-controls">
+                <div className="seg-toggle" role="group" aria-label="Chế độ xem mẫu">
+                  <button
+                    type="button"
+                    className={preview.mode === "wire" ? "is-active" : ""}
+                    onClick={() =>
+                      setPreview((prev) => ({ ...prev, mode: "wire" }))
+                    }
+                  >
+                    Khung sườn
                   </button>
-                  {isOpen("mode") && (
-                    <div className="pop">
-                      {modes.map((s, i) => (
-                        <button
-                          key={s}
-                          onClick={() => {
-                            setMode(i);
-                            setMenu("");
-                          }}
-                        >
-                          {s}
-                          {mode === i && <Check />}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    className={preview.mode === "design" ? "is-active" : ""}
+                    onClick={() =>
+                      setPreview((prev) => ({ ...prev, mode: "design" }))
+                    }
+                  >
+                    Giao diện
+                  </button>
                 </div>
-                <button className="primary push" onClick={generate}>
-                  Tạo website <ArrowUpRight />
+
+                <div className="device-toggle" role="group" aria-label="Thiết bị xem">
+                  <button
+                    type="button"
+                    className={!previewMobile ? "is-active" : ""}
+                    title="Xem trên máy tính"
+                    aria-label="Xem trên máy tính"
+                    onClick={() => setPreviewMobile(false)}
+                  >
+                    <Monitor size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    className={previewMobile ? "is-active" : ""}
+                    title="Xem điện thoại"
+                    aria-label="Xem điện thoại"
+                    onClick={() => setPreviewMobile(true)}
+                  >
+                    <Smartphone size={16} />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className={
+                    "icon-heart " +
+                    (isSavedTemplate(
+                      preview.template.id,
+                      preview.mode === "wire" ? "frame" : "website",
+                    )
+                      ? "is-saved"
+                      : "")
+                  }
+                  title={
+                    preview.mode === "wire"
+                      ? "Lưu khung sườn"
+                      : "Lưu mẫu website"
+                  }
+                  aria-label={
+                    preview.mode === "wire" ? "Lưu khung sườn" : "Lưu mẫu"
+                  }
+                  onClick={() =>
+                    toggleSaveTemplate(
+                      preview.template,
+                      preview.mode === "wire" ? "frame" : "website",
+                    )
+                  }
+                >
+                  <Heart
+                    size={17}
+                    fill={
+                      isSavedTemplate(
+                        preview.template.id,
+                        preview.mode === "wire" ? "frame" : "website",
+                      )
+                        ? "currentColor"
+                        : "none"
+                    }
+                  />
                 </button>
               </div>
             </div>
-            {files.length > 0 && (
-              <small>
-                {me.model
-                  ? "Ảnh và 4 khung hình mỗi video sẽ được gửi tới " +
-                    me.model +
-                    " khi tạo."
-                  : "Chế độ cục bộ lưu ảnh và 4 khung hình video, chưa phân tích AI."}
-              </small>
-            )}
-          </div>
-        </div>
-      )}
-      <main className={tab ? "library" : ""}>
-        <div className="row galleryHead">
-          <h2>{["Khám phá mẫu", "Dự án của tôi", "Đã lưu"][tab]}</h2>
-          <div className="row push">
-            {search && (
-              <input
-                autoFocus
-                aria-label="Tìm kiếm"
-                placeholder="Tìm theo tên..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            )}
-            <button
-              title="Tìm kiếm"
-              onClick={() => {
-                setSearch(!search);
-                setQuery("");
-              }}
-            >
-              {search ? <X /> : <Search />}
-            </button>
-            <div className="drop">
-              <button className="sort" onClick={() => toggle("sort")}>
-                <SlidersHorizontal />
-                {sort ? "Tên A–Z" : tab ? "Gần đây" : "Nổi bật"}
-                <ChevronDown />
-              </button>
-              {isOpen("sort") && (
-                <div className="pop right">
-                  {[tab ? "Gần đây" : "Nổi bật", "Tên A–Z"].map((v, i) => (
-                    <button
-                      key={v}
-                      onClick={() => {
-                        order(!!i);
-                        setMenu("");
-                      }}
-                    >
-                      {v}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-        {!tab && (
-          <div className="filters">
-            {[
-              "Tất cả",
-              "Sản phẩm",
-              "Portfolio",
-              "Nội thất",
-              "Du lịch",
-              "Thời trang",
-              "Ẩm thực",
-            ].map((s) => (
-              <button
-                key={s}
-                className={cat === s ? "active" : ""}
-                onClick={() => setCat(s)}
+
+            <div className="viewport">
+              <div
+                className="site play"
+                style={{ maxWidth: previewMobile ? 380 : undefined }}
+                key={`${preview.template.id}-${preview.mode}-${previewMobile}`}
               >
-                {s === "Tất cả" && <Grid2X2 />}
-                {s}
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="cards">
-          {list.map((item) => {
-            const t = tab ? templates[item.theme] : item,
-              isSaved = item.kind === "saved",
-              isData = tab && !isSaved;
-            const click = isData
-              ? act(async () => {
-                  let p = await api("items/" + item.id);
-                  if (item.kind === "part")
-                    p = await save({ ...p, id: uid(), kind: "project" });
-                  open(p);
-                })
-              : () => {
-                  phone(false);
-                  show(t);
-                };
-            return (
-              <article key={item.id}>
-                <button
-                  className="thumb"
-                  onClick={click}
-                  aria-label={"Mở " + item.name}
-                >
-                  <div className="site">
-                    <Scene
-                      wide
-                      frame={covers[item.id]?.frame}
-                      b={covers[item.id]?.blocks[0] || examples[t.id].blocks[0]}
-                    />
-                  </div>
-                  <span className="peek">
-                    Xem {isData ? "dự án" : "mẫu"} <ArrowUpRight />
-                  </span>
-                </button>
-                <div className="row meta">
-                  <button onClick={click}>{item.name}</button>
-                  <small>
-                    {isData
-                      ? item.kind === "part"
-                        ? "Khối"
-                        : new Date(item.updated).toLocaleDateString("vi-VN")
-                      : t.cat}
-                  </small>
-                  {isData ? (
-                    <button
-                      className="push"
-                      title="Xóa"
-                      onClick={act(async () => {
-                        if (confirm("Xóa " + item.name + "?"))
-                          await remove(item.id);
-                      })}
-                    >
-                      <Trash2 />
-                    </button>
-                  ) : (
-                    heart(t)
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-        {!list.length && (
-          <div className="empty">
-            <Folder size={40} />
-            <p>
-              {query
-                ? "Không tìm thấy kết quả"
-                : tab === 1
-                  ? "Bạn chưa tạo dự án nào."
-                  : "Chưa có mẫu hoặc khối đã lưu."}
-            </p>
-            <button className="primary" onClick={() => browse(0)}>
-              Khám phá mẫu
-            </button>
-          </div>
-        )}
-      </main>
-      {preview && (
-        <Modal large close={() => show(null)}>
-          <div className="row toolbar">
-            <h2>{preview.name}</h2>
-            {heart(preview)}
-            <button title="Xem trên máy tính" onClick={() => phone(false)}>
-              <Monitor />
-            </button>
-            <button title="Xem điện thoại" onClick={() => phone(true)}>
-              <Smartphone />
-            </button>
-          </div>
-          <div className="viewport">
-            <div
-              className="site play"
-              style={{ maxWidth: mobile ? 380 : undefined }}
-              key={String(mobile)}
-            >
-              {examples[preview.id].blocks.map((b, i) => (
-                <Scene key={b.id} b={b} idx={i} />
-              ))}
+                {examples[preview.template.id].blocks.map((b, i) => (
+                  <Scene
+                    key={b.id}
+                    b={b}
+                    idx={i}
+                    frame={preview.mode === "wire"}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
-          <div className="row foot">
-            <button onClick={act(() => create(preview, true))}>
-              Chỉ lấy khung
-            </button>
-            <button
-              className="primary push"
-              onClick={act(() => create(preview, false), "Đang tạo website…")}
-            >
-              Dùng mẫu này <ArrowRight />
-            </button>
+
+            <div className="preview-modal-foot">
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={act(
+                  () => create(preview.template, true),
+                  "Đang dựng khung trắng đen…",
+                )}
+              >
+                Lấy khung
+              </button>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={act(
+                  () => create(preview.template, false),
+                  "Đang tạo website từ mẫu…",
+                )}
+              >
+                Dùng mẫu này <ArrowRight size={16} />
+              </button>
+            </div>
           </div>
         </Modal>
       )}
+
+      {wirePickerOpen && (
+        <Modal large close={() => setWirePickerOpen(false)}>
+          <div className="wire-picker-modal">
+            <h2>Chọn khung trắng đen để bắt đầu</h2>
+            <p>
+              Chọn một bố cục khung có sẵn để chỉnh sửa trắng đen trước, rồi mới
+              áp dụng màu sắc, phông chữ và hình ảnh.
+            </p>
+            <div className="wire-picker-grid">
+              {[1, 0, 2, 3, 7, 6].map((id) => {
+                const t = getTemplateMeta(templates[id]);
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className="wire-picker-card"
+                    onClick={act(
+                      () => create(t, true),
+                      "Đang dựng khung trắng đen…",
+                    )}
+                  >
+                    <div className="wire-picker-thumb">
+                      <div className="site">
+                        <Scene wide frame b={examples[t.id].blocks[0]} />
+                      </div>
+                    </div>
+                    <div className="wire-picker-info">
+                      <strong>{t.name}</strong>
+                      <span>{t.topic.shortLabel}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </Modal>
+      )}
+
       {note}
     </div>
   );
 }
+
 createRoot(document.getElementById("root")).render(<App />);

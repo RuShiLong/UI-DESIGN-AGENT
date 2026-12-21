@@ -1,3 +1,28 @@
+export const BLOCK_EFFECTS = [
+  "none",
+  "fade",
+  "rise",
+  "zoom",
+  "slide-left",
+  "slide-right",
+  "image-reveal",
+  "text-reveal",
+  "stagger",
+];
+
+export const BUTTON_EFFECTS = [
+  "none",
+  "arrow-slide",
+  "bg-fill",
+  "glow-border",
+  "ripple",
+  "text-slide",
+  "border-draw",
+  "fill-sweep",
+  "icon-rotate",
+  "press-depth",
+];
+
 export const templates = [
   [
     "Alpine",
@@ -190,29 +215,37 @@ export const templates = [
 export const uid = () => crypto.randomUUID();
 export function suggest(s) {
   return [
-    /núi|travel|du lịch|tour|nghỉ/i,
-    /tai nghe|nhạc|điện tử|công nghệ|sản phẩm/i,
-    /nội thất|ghế|gỗ/i,
-    /studio|kiến trúc/i,
-    /thời trang|áo|quần/i,
-    /phượt/i,
-    /cà phê|cafe|ăn|coffee|bánh/i,
-    /portfolio|cá nhân/i,
+    /núi|travel|du lịch|tour|nghỉ|lưu trú|khách sạn/i,
+    /tai nghe|nhạc|điện tử|công nghệ|sản phẩm|loa|đồng hồ|landing/i,
+    /nội thất|ghế|gỗ|bán hàng|cửa hàng|shop/i,
+    /studio|kiến trúc|doanh nghiệp|công ty|dịch vụ|tư vấn|agency/i,
+    /thời trang|áo|quần|mỹ phẩm/i,
+    /phượt|dã ngoại/i,
+    /cà phê|cafe|ăn|coffee|bánh|nhà hàng|ẩm thực|f&b/i,
+    /portfolio|cá nhân|cv|freelancer|nhiếp ảnh/i,
   ].findIndex((x) => x.test(s));
 }
 export const validHex = (x) =>
   typeof x === "string" && /^#[a-f\d]{6}$/i.test(x);
 export const txt = (s, d) =>
   typeof s === "string" && s.trim() ? s.trim().slice(0, 240) : d;
+export function clampNum(v, min, max) {
+  return typeof v === "number" && Number.isFinite(v)
+    ? Math.min(max, Math.max(min, v))
+    : undefined;
+}
 export function skin(t, p) {
-  return {
+  const out = {
     color: validHex(p?.color) ? p.color : t.color,
     accent: validHex(p?.accent) ? p.accent : t.accent,
-    effect: ["fade", "rise", "none", "zoom"].includes(p?.effect)
-      ? p.effect
-      : t.effect,
+    effect: BLOCK_EFFECTS.includes(p?.effect) ? p.effect : t.effect,
     font: ["serif", "sans"].includes(p?.font) ? p.font : t.font,
   };
+  const speed = clampNum(p?.effectSpeed, 0.35, 2.5);
+  const intensity = clampNum(p?.effectIntensity, 0.5, 2.0);
+  if (speed !== undefined) out.effectSpeed = speed;
+  if (intensity !== undefined) out.effectIntensity = intensity;
+  return out;
 }
 export function element(type, text, x, y, w, size, extra = {}) {
   return { id: uid(), type, text, x, y, w, size, ...extra };
@@ -364,10 +397,64 @@ export function applySkin(p, i, style) {
     ),
   };
 }
+export function applyBlockEffect(
+  project,
+  targetBlockIds,
+  effect,
+  speed = 1,
+  intensity = 1,
+) {
+  if (!BLOCK_EFFECTS.includes(effect)) return project;
+  const targets = new Set(targetBlockIds);
+  const safeSpeed = clampNum(speed, 0.35, 2.5) ?? 1;
+  const safeIntensity = clampNum(intensity, 0.5, 2.0) ?? 1;
+  return {
+    ...project,
+    blocks: project.blocks.map((b) => {
+      if (b.locked || !targets.has(b.id)) return b;
+      return {
+        ...b,
+        style: {
+          ...b.style,
+          effect,
+          effectSpeed: safeSpeed,
+          effectIntensity: safeIntensity,
+        },
+      };
+    }),
+  };
+}
+export function applyButtonEffect(
+  project,
+  blockId,
+  elementId,
+  btnEffect,
+  btnEffectSpeed = 1,
+) {
+  if (!BUTTON_EFFECTS.includes(btnEffect)) return project;
+  const safeSpeed = clampNum(btnEffectSpeed, 0.35, 2.5) ?? 1;
+  return {
+    ...project,
+    blocks: project.blocks.map((b) => {
+      if (b.locked || b.id !== blockId) return b;
+      return {
+        ...b,
+        elements: b.elements.map((el) => {
+          if (el.id !== elementId || el.type !== "button") return el;
+          return {
+            ...el,
+            btnEffect,
+            btnEffectSpeed: safeSpeed,
+          };
+        }),
+      };
+    }),
+  };
+}
 export function ink(c) {
   return parseInt(c.slice(1, 3), 16) * 0.299 +
     parseInt(c.slice(3, 5), 16) * 0.587 +
-    parseInt(c.slice(5), 16) * 0.114 >
+    parseInt(c.slice(5, 7), 16) * 0.114 >
     145
     ? "#111"
     : "#ffffff";

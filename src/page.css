@@ -100,11 +100,113 @@
   text-align: center;
   border-radius: 4em;
   font-weight: 600;
-  transition: filter 0.2s;
+  transition: filter 0.2s, transform 0.22s, box-shadow 0.25s, background-color 0.25s, color 0.25s;
 }
 .scene .button:hover {
-  filter: brightness(0.85);
+  filter: brightness(0.88);
 }
+
+/* Hiệu ứng nút hoạt động xuyên suốt Preview -> Editor -> Xuất ZIP */
+.scene .button.fx-btn {
+  overflow: hidden;
+  isolation: isolate;
+}
+.scene .button.fx-btn .fx-btn-arrow {
+  display: inline-block;
+  transition: transform calc(0.26s / var(--btn-fx-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.scene .button.fx-btn-arrow-slide:hover,
+.scene .button.fx-btn-arrow-slide:focus-visible {
+  filter: none;
+}
+.scene .button.fx-btn-arrow-slide:hover .fx-btn-arrow,
+.scene .button.fx-btn-arrow-slide:focus-visible .fx-btn-arrow {
+  transform: translateX(0.32em);
+}
+.scene .button.fx-btn-icon-rotate:hover .fx-btn-arrow,
+.scene .button.fx-btn-icon-rotate:focus-visible .fx-btn-arrow {
+  transform: translate(0.12em, -0.12em) rotate(45deg);
+}
+.scene .button.fx-btn-bg-fill {
+  position: absolute;
+}
+.scene .button.fx-btn-bg-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.22);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform calc(0.3s / var(--btn-fx-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: -1;
+}
+.scene .button.fx-btn-bg-fill:hover::before,
+.scene .button.fx-btn-bg-fill:focus-visible::before {
+  transform: scaleX(1);
+}
+.scene .button.fx-btn-fill-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(100%);
+  transition: transform calc(0.3s / var(--btn-fx-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: -1;
+}
+.scene .button.fx-btn-fill-sweep:hover::before,
+.scene .button.fx-btn-fill-sweep:focus-visible::before {
+  transform: translateY(0);
+}
+.scene .button.fx-btn-glow-border:hover,
+.scene .button.fx-btn-glow-border:focus-visible {
+  filter: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.65), 0 0 18px rgba(140, 118, 255, 0.65);
+}
+.scene .button.fx-btn-ripple:hover,
+.scene .button.fx-btn-ripple:active {
+  filter: none;
+  box-shadow: 0 0 0 6px rgba(22, 92, 229, 0.2), 0 0 0 12px rgba(22, 92, 229, 0.1);
+}
+.scene .button.fx-btn-border-draw {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.scene .button.fx-btn-border-draw:hover,
+.scene .button.fx-btn-border-draw:focus-visible {
+  filter: none;
+  box-shadow: inset 0 0 0 2.5px currentColor;
+  transform: translateY(-1px);
+}
+.scene .button.fx-btn-press-depth:hover {
+  filter: none;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.28);
+}
+.scene .button.fx-btn-press-depth:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
+}
+.scene .button.fx-btn-text-slide .fx-btn-slide-wrap {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: middle;
+}
+.scene .button.fx-btn-text-slide .fx-btn-slide-main,
+.scene .button.fx-btn-text-slide .fx-btn-slide-clone {
+  grid-area: 1 / 1;
+  transition: transform calc(0.28s / var(--btn-fx-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.scene .button.fx-btn-text-slide .fx-btn-slide-clone {
+  transform: translateY(125%);
+}
+.scene .button.fx-btn-text-slide:hover .fx-btn-slide-main,
+.scene .button.fx-btn-text-slide:focus-visible .fx-btn-slide-main {
+  transform: translateY(-125%);
+}
+.scene .button.fx-btn-text-slide:hover .fx-btn-slide-clone,
+.scene .button.fx-btn-text-slide:focus-visible .fx-btn-slide-clone {
+  transform: translateY(0);
+}
+
 .scene.wire {
   background: white;
   color: black;
@@ -131,6 +233,27 @@
   top: 14%;
   right: 38%;
 }
+.scene.wire.fx-zone-image .placeholder {
+  background: repeating-linear-gradient(
+    -45deg,
+    #f3f3f1,
+    #f3f3f1 6px,
+    #ffffff 6px,
+    #ffffff 12px
+  );
+  border: 2px solid #111111;
+  box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.08);
+}
+.scene.wire.fx-zone-text .node.title,
+.scene.wire.fx-zone-text .node.text {
+  outline: 1.5px dashed #111111;
+  outline-offset: 4px;
+  background: rgba(17, 17, 17, 0.04);
+}
+.scene.wire.fx-zone-all {
+  box-shadow: inset 0 0 0 2px #111111;
+}
+
 @container (max-width:550px) {
   .site .scene:not(.wide) {
     height: 121cqw;
@@ -158,21 +281,40 @@
     height: 40%;
   }
 }
+
 @media (prefers-reduced-motion: no-preference) {
   .play .rise .node {
-    animation: enter 0.72s both;
+    animation: enter calc(0.72s / var(--fx-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .play .fade {
-    animation: appear 0.9s both;
+    animation: appear calc(0.9s / var(--fx-speed, 1)) ease both;
   }
   .play .zoom .photo {
-    animation: push 7s ease both;
+    animation: push calc(2.4s / var(--fx-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .play .slide-left .node {
+    animation: slideLeft calc(0.72s / var(--fx-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .play .slide-right .node {
+    animation: slideRight calc(0.72s / var(--fx-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .play .image-reveal .photo {
+    animation: imageReveal calc(0.95s / var(--fx-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .play .text-reveal .node.title,
+  .play .text-reveal .node.text {
+    animation: textReveal calc(0.8s / var(--fx-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .play .stagger .node {
+    animation: enter calc(0.65s / var(--fx-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--stagger-i, 0) * var(--fx-stagger, 110ms));
   }
 }
+
 @keyframes enter {
   from {
     opacity: 0;
-    translate: 0 20px;
+    translate: 0 var(--fx-dist, 20px);
   }
 }
 @keyframes appear {
@@ -182,6 +324,43 @@
 }
 @keyframes push {
   from {
-    scale: 1.14;
+    scale: 1;
+  }
+  to {
+    scale: var(--fx-scale, 1.18);
+  }
+}
+@keyframes slideLeft {
+  from {
+    opacity: 0;
+    translate: calc(var(--fx-dist, 28px) * -1) 0;
+  }
+}
+@keyframes slideRight {
+  from {
+    opacity: 0;
+    translate: var(--fx-dist, 28px) 0;
+  }
+}
+@keyframes imageReveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+    scale: 1.06;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    scale: 1;
+  }
+}
+@keyframes textReveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 12px;
+    opacity: 0.2;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    translate: 0 0;
+    opacity: 1;
   }
 }

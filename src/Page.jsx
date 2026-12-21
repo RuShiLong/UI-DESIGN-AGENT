@@ -1,0 +1,227 @@
+import React from "react";
+import { ink, templates } from "./design";
+import { zipSync, strToU8 } from "fflate";
+import css from "./page.css?raw";
+import "./page.css";
+export function placement(n, b) {
+  const light =
+    ["serif", "product"].includes(templates[b.look].layout) && !b.plain;
+  const def = {
+    title: light ? [6, 18, 88] : [n.x, n.y, n.w],
+    text: light ? [6, 34, 88] : [n.x, n.y, n.w],
+    button: light ? [6, 44, 38] : [31, 79, 38],
+  }[n.type] || [n.x, n.y, n.w];
+  const ms = b.plain
+    ? Math.max(n.size, 3.2)
+    : n.type === "title"
+      ? Math.min(11, n.size * 1.4)
+      : Math.max(3.2, n.size);
+  const titleMax = n.text.length > 32 ? 5.4 : n.text.length > 19 ? 7 : 11;
+  return {
+    x: def[0],
+    y: def[1],
+    w: def[2],
+    size: n.type === "title" ? Math.min(titleMax, ms) : ms,
+    ...n.mobile,
+  };
+}
+export function Scene({
+  b,
+  frame,
+  wide,
+  active,
+  selected,
+  edit,
+  select,
+  change,
+  begin,
+  idx,
+  play,
+}) {
+  const t = templates[b.look],
+    s = b.style,
+    light = ["serif", "product"].includes(t.layout);
+  function drag(e, n, resize) {
+    if (!edit || b.locked) return;
+    e.preventDefault();
+    e.stopPropagation();
+    select(b.id, n.id);
+    const rect = e.currentTarget.closest(".scene").getBoundingClientRect(),
+      small = rect.width <= 550;
+    const start = small ? placement(n, b) : n;
+    let moved = false;
+    function move(m) {
+      const dx = ((m.clientX - e.clientX) / rect.width) * 100,
+        dy = ((m.clientY - e.clientY) / rect.height) * 100;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 0.45) return;
+      if (!moved) {
+        begin();
+        moved = true;
+      }
+      const update = resize
+        ? {
+            w: Math.min(100 - start.x, Math.max(5, start.w + dx)),
+            size: Math.max(1, Math.min(24, start.size + dy / 5)),
+          }
+        : {
+            x: Math.max(0, Math.min(100 - start.w, start.x + dx)),
+            y: Math.max(0, Math.min(94, start.y + dy)),
+          };
+      change(
+        b.id,
+        n.id,
+        small ? { mobile: { ...start, ...update } } : update,
+        true,
+      );
+    }
+    function end() {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+    }
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+  }
+  return (
+    <section
+      id={idx === 1 ? "more" : undefined}
+      className={[
+        "scene",
+        wide ? "wide" : "",
+        b.plain ? "plain" : "",
+        light ? "light" : "",
+        b.look === 1 ? "sun" : "",
+        frame ? "wire" : s.font,
+        frame ? "" : s.effect,
+        active ? "active" : "",
+      ].join(" ")}
+      style={{
+        "--ink":
+          light && ink(s.color) === "#111"
+            ? "#171717"
+            : !light && ink(s.color) === "#ffffff"
+              ? "#ffffff"
+              : s.color,
+        "--accent": s.accent,
+        "--btn": ink(s.accent),
+      }}
+      onClick={
+        edit
+          ? (e) => {
+              e.preventDefault();
+              select(b.id);
+            }
+          : undefined
+      }
+    >
+      {b.photo &&
+        (frame ? (
+          <div
+            className={"placeholder " + (t.layout === "center" ? "center" : "")}
+          >
+            ẢNH
+          </div>
+        ) : (
+          <>
+            <img className="photo" draggable="false" src={b.photo} alt="" />
+            {!b.plain && <div className="veil" />}
+          </>
+        ))}
+      {b.elements.map((n) => {
+        const m = placement(n, b),
+          Tag = n.url && !edit && !wide ? "a" : "div";
+        return (
+          <Tag
+            key={n.id}
+            href={
+              Tag === "a" && /^(https?:\/\/|#|mailto:|tel:)/.test(n.url)
+                ? n.url
+                : undefined
+            }
+            className={
+              "node " + n.type + (selected === n.id && active ? " picked" : "")
+            }
+            style={{
+              "--x": n.x + "%",
+              "--y": n.y + "%",
+              "--sz": n.size + "cqw",
+              "--w": n.w + "%",
+              "--mx": m.x + "%",
+              "--my": m.y + "%",
+              "--mw": m.w + "%",
+              "--ms": m.size + "cqw",
+              textAlign: n.align,
+              color: frame ? undefined : n.color,
+            }}
+            onClick={
+              edit
+                ? (e) => {
+                    e.stopPropagation();
+                    select(b.id, n.id);
+                  }
+                : undefined
+            }
+            onDoubleClick={
+              edit && !b.locked
+                ? () => {
+                    let v = window.prompt("Sửa nội dung", n.text);
+                    if (v !== null)
+                      change(b.id, n.id, { text: v.slice(0, 500) });
+                  }
+                : undefined
+            }
+            onPointerDown={(e) => drag(e, n, false)}
+          >
+            {n.text}
+            {selected === n.id && active && !b.locked && (
+              <i onPointerDown={(e) => drag(e, n, true)} />
+            )}
+          </Tag>
+        );
+      })}
+    </section>
+  );
+}
+export async function download(root, name, index) {
+  const template = document.createElement("template");
+  template.innerHTML = root.outerHTML;
+  const page = template.content.firstElementChild;
+  page.className = "site play";
+  if (index !== undefined)
+    Array.from(page.children).forEach((x, i) => {
+      if (i !== index) x.remove();
+    });
+  page
+    .querySelectorAll(".active,.picked")
+    .forEach((x) => x.classList.remove("active", "picked"));
+  page.querySelectorAll("i").forEach((x) => x.remove());
+  const files = { "style.css": strToU8("body{margin:0}" + css) };
+  let i = 0;
+  for (const img of page.querySelectorAll("img")) {
+    const r = await fetch(img.getAttribute("src"));
+    if (!r.ok) throw Error("Thiếu ảnh");
+    const path = "assets/photo-" + i++ + ".jpg";
+    files[path] = new Uint8Array(await r.arrayBuffer());
+    img.setAttribute("src", path);
+  }
+  const title = document.createElement("title");
+  title.textContent = name;
+  files["index.html"] = strToU8(
+    '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      title.outerHTML +
+      '<link rel="stylesheet" href="style.css"></head><body>' +
+      page.outerHTML +
+      "</body></html>",
+  );
+  files["README.txt"] = strToU8(
+    "Giải nén rồi mở index.html. Giữ nguyên thư mục assets và style.css. Kiểm tra các liên kết trước khi xuất bản.",
+  );
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([zipSync(files, { level: 1 })], { type: "application/zip" }),
+  );
+  a.download = name + ".zip";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}

@@ -27,9 +27,9 @@ import { generateEffectSnippet } from "../src/effectSnippets.js";
 test("Catalog keeps 13 approved topics, four portfolio wireframes, and curated user templates", () => {
   assert.equal(TOPICS.length, 13);
   assert.equal(templates.length, 1);
-  assert.equal(WIREFRAME_BLUEPRINTS.length, 7);
+  assert.equal(WIREFRAME_BLUEPRINTS.length, 8);
   const studios = filterWireframes({ topicId: "business", query: "Bài 002" });
-  assert.deepEqual(studios.map(w => w.id), ["architecture-002-a", "architecture-002-b", "architecture-002-c"]);
+  assert.deepEqual(studios.map(w => w.id), ["architecture-002-a", "architecture-002-b", "architecture-002-c", "architecture-002-d"]);
   for (const studio of studios) {
     assert.equal(studio.format, "html");
     assert.equal(studio.html.match(/<article/g).length, 6);

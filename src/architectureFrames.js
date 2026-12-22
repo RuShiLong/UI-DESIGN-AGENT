@@ -1,4 +1,4 @@
-// Bài 002. Chung đề bài, công trình và nội dung cho cả ba cách trình bày.
+// Bài 002. Chung đề bài, công trình và nội dung cho cả bốn cách trình bày.
 const works = [
   [
     "Nhà khoảng trời",
@@ -58,6 +58,11 @@ const series = [
     "C",
     "Tạp chí kiến trúc",
     "Hai hình cắt lệch nhịp dẫn vào sáu hồ sơ ngang hàng. Thử bỏ thứ bậc chính phụ của bản D mà vẫn giữ nhịp đọc.",
+  ],
+  [
+    "D",
+    "Toàn cảnh tương tác",
+    "Khung toàn cảnh của A, mục lục đổi bản vẽ của B và chữ serif thường xen nghiêng của C. Mở đầu bằng Nhà khoảng trời, sau đó chọn một trong sáu hồ sơ.",
   ],
 ];
 const repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
@@ -169,13 +174,26 @@ const studio =
   "Nếp là studio kiến trúc tại Hà Nội. Chúng tôi thiết kế nhà ở và không gian cộng đồng từ cách con người sống, làm việc và gặp nhau mỗi ngày.";
 const gallery = (start) =>
   `<section class="gallery" id="work"><h2>Công trình <em>chọn lọc</em></h2><div class="grid">${works.map((_, i) => (i >= start ? project(i) : "")).join("")}</div></section>`;
+function projectIndex(selected) {
+  return `<fieldset><legend>Chọn công trình để xem mặt đứng</legend>${works.map(([name, , year], i) => `<input type="radio" name="view" id="view${i}" ${i === selected ? "checked" : ""}><label for="view${i}"><small>${number(i)}</small>${name}<small>${year}</small></label><article>${print(i)}${caption(i)}</article>`).join("")}</fieldset>`;
+}
 function exhibition(id) {
-  if (id === "A")
-    return `<div class="mast"><h1>Nếp <em>Studio</em></h1><div><small>Hà Nội　 /　 Việt Nam</small><p>${line} cho nhà ở và không gian cộng đồng.</p></div></div>
+  if (id === "A" || id === "D") {
+    const combined = id === "D";
+    const title = combined
+      ? "Ở giữa <em>đất và trời.</em>"
+      : "Nếp <em>Studio</em>";
+    const mast = `<div class="mast"><h1>${title}</h1><div><small>Hà Nội　 /　 Việt Nam</small><p>${line} cho nhà ở và không gian cộng đồng.</p></div></div>`;
+    if (combined)
+      return `${mast}
+      <figure class="feature">${print(0)}<figcaption>${caption(0)}</figcaption><a href="#work">Chọn công trình ↓</a></figure>
+      <section id="work" class="index"><h2>Công trình <em>chọn lọc</em></h2>${projectIndex(1)}</section>`;
+    return `${mast}
  <article class="feature">${print(0)}<div>${caption(0)}</div><a href="#work">Xem 05 công trình khác ↓</a></article>${gallery(1)}`;
+  }
   if (id === "B")
     return `<section id="work" class="index"><div><small>${line}　 /　 Hà Nội</small><h1>Công trình <em>01—06</em></h1></div>
- <fieldset><legend>Chọn công trình để xem mặt đứng</legend>${works.map(([name, , year], i) => `<input type="radio" name="view" id="view${i}" ${i === 0 ? "checked" : ""}><label for="view${i}"><small>${number(i)}</small>${name}<small>${year}</small></label><article>${print(i)}${caption(i)}</article>`).join("")}</fieldset></section>`;
+ ${projectIndex(0)}</section>`;
   return `<section class="spread"><div><small>Nếp Studio　 /　 ${line}</small><h1>Ở giữa<br><em>đất và trời.</em></h1><p>${studio}</p><a href="#work">Sáu công trình ↓</a></div><figure>${print(3)}<figcaption>04　Nhà trong ngõ</figcaption></figure><figure>${print(4)}<figcaption>05　Thư viện bên đồi</figcaption></figure></section>${gallery(0)}`;
 }
 const css = `
@@ -230,11 +248,16 @@ legend{padding:0 0 16px}
 label{font-size:clamp(16px,1.42vw,26px);padding:15px 10px;cursor:pointer;border-top:1px solid var(--rule);gap:10px}
 label small:last-child{margin-left:auto}
 input{position:absolute;width:1px;height:1px;opacity:0}
-input:focus-visible+label{outline:2px solid white;outline-offset:3px}
+input:focus-visible+label{outline:2px solid var(--ink);outline-offset:3px}
 .index article{display:none;position:absolute;left:0;top:0;width:52%}
 input:checked+label+article{display:block}
 .index .print{aspect-ratio:1.32;margin-bottom:24px}
-.B #studio{margin-top:0}
+.B #studio,.D #studio{margin-top:0}
+.D .mast h1{font-size:clamp(60px,8vw,144px);line-height:.98}
+.D .feature figcaption{font:inherit;text-transform:none;letter-spacing:normal;padding:0}
+.D .index h2{font-size:clamp(42px,5.2vw,90px);margin-bottom:24px}
+.D .index label{font:normal clamp(20px,2vw,34px)/1.1 "Times New Roman",serif;letter-spacing:-.035em}
+.D .index{min-height:max(730px,51vw)}
 .spread{display:grid;grid-template-columns:1.4fr 1.08fr .78fr;gap:2.4vw;align-items:center;padding:5vw 0 1vw}
 .spread h1{font-size:clamp(60px,8vw,144px);margin:26px 0;line-height:.98}
 .spread p{max-width:37ch;margin-bottom:32px}
@@ -275,7 +298,11 @@ nav a:last-child{padding:10px}
 .A .grid article:last-child{width:100%}
 .gallery,#studio,#contact{padding:40px 0;margin-top:22px}
 h2{margin-bottom:26px}
-.index{padding:0;margin:32px 0;min-height:auto}
+.index,.D .index{padding:0;margin:32px 0;min-height:auto}
+.D .mast h1{font-size:16vw}
+.D .mast em{display:block}
+.D .index em{display:inline}
+.D .index label{font-size:18px}
 .index em{display:inline}
 fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
 label{font-size:14px;padding:10px 5px;gap:6px;min-height:48px}

@@ -23,6 +23,8 @@
 
 ## Nhật ký
 
+- 2026-12-22 · [Portfolio Academy · vòng hai](training/portfolio.md). Đã học lại từ phiếu có quyền, kiểm tra chéo theo hồ sơ và lưu dự đoán trước vòng tiếp theo. Có bản D độc lập, thử ô ảnh và rút gọn nội dung cho hồ sơ sản phẩm. Mở next.html trong thư mục đào tạo riêng để chấm P04 nhận diện, P05 chuyển động và P06 dịch vụ. Chưa đủ dữ liệu khẳng định khả năng dự đoán theo ngành. Chưa dùng thêm NHUB, chưa triển khai công khai.
+
 - 2026-12-22 · [Portfolio Academy · đợt đầu](training/portfolio.md). Chủ dự án ưu tiên nhóm 6 trước các nhóm khác. Kết hợp bám mẫu được phép, phối vùng và sáng tạo theo yêu cầu. Ba mức thẩm mỹ, ưu tiên chuyên nghiệp và sáng tạo cao. Khung đơn sắc chi tiết, tách gu riêng khỏi UX chung. Tự động thực hành và kiểm tra, chủ dự án chấm các bài quan trọng. Đã đo và tách 001A–D, học cục bộ từ 001 có quyền, tạo ba bài P01–P03 và phiếu phối D độc lập với Editor. Đã thử một lượt NHUB trên đề giả lập, đối soát riêng, không đưa video hay phiếu cá nhân vào API. Nhật ký nguồn và dữ liệu riêng nằm ngoài Git. Bước kế tiếp là chấm ba bài, học lại và kiểm tra chéo trước khi tăng quy mô. Chưa tinh chỉnh model nền hoặc triển khai công khai.
 
 - 2026-12-22 · [Bài 003 · Kora](dashboard-003.md) · Ba dashboard đơn sắc, nhóm 4, thứ tự đã xáo trộn A–C–B. Dự đoán Codex lưu riêng trước khi chấm, có dấu kiểm chứng. Bộ xếp hạng cục bộ không áp dụng cho dashboard. Kiểm tra build, 15/15 test, smoke Edge và ba ZIP ở 7 độ rộng từ 320 đến 1920 px. Thử chuột, bàn phím, cảm ứng mô phỏng, giảm chuyển động, lọc, trạng thái trống, lỗi và chỉ xem. Chờ chấm, chưa huấn luyện với bài này hay triển khai công khai.

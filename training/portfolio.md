@@ -30,3 +30,15 @@ Chạy không kèm phiếu để bỏ các nhãn mới. Đặt localTraining th�
 Chỉ dùng với ngân sách đã cấp. Kiểm tra số dư thật tại [cổng nhà cung cấp](https://nhubcode.io.vn/check-key) trước và sau, không có tác vụ khác dùng cùng khóa trong khoảng đo. Từ gốc kho, lệnh `node training/pilot.mjs status` chỉ đọc trạng thái sau khi khởi tạo sổ. Lệnh `node --env-file=.env training/pilot.mjs review SO_DU_TRUOC` gửi một lượt có phí gồm ba đề giả lập và các hướng thiết kế cố định, không kèm ảnh. Thay SO_DU_TRUOC bằng số nguyên. Ghi nhận bằng `node training/pilot.mjs settle SO_DU_SAU` rồi dựng lại Studio. Không cho khóa vào dòng lệnh.
 
 Sổ SQLite riêng giữ trước 30.000 token mỗi lượt theo ước tính, tối đa 150.000 cho pilot và chịu hạn mức cấu hình thấp hơn. Giữ chỗ dùng giao dịch độc quyền ghi, chỉ cho phép một lượt chưa đối soát trên cùng tệp. Không đồng bộ với web hay máy khác. Nếu lỗi hoặc số dư chưa trừ, giữ nguyên khoản dự phòng, dừng và kiểm tra với nhà cung cấp. Không tự gửi lại. Số usage có thể khác mức khấu trừ. Không mở rộng hàng loạt trước khi có cơ chế chung. Đây là suy luận qua API, trọng số học gu nằm cục bộ.
+
+## Vòng hai
+
+Mở `data/academy/portfolio/next.html` để thử ba bài P04 nhận diện, P05 chuyển động và P06 dịch vụ. Các ô hình và video là minh họa. Chấm từng vùng trước khi đối chiếu gu cục bộ. Lượt này không gọi NHUB. Cảnh báo trên phiếu cho biết bài nào chưa đủ lựa chọn. Tải một phiếu riêng mỗi vòng.
+
+Khi cần giữ cả hai vòng, chạy từ gốc kho với cả hai phiếu có quyền. Chỉ dùng bản cuối cùng của mỗi vòng, không lặp mã bài giữa hai tệp.
+
+~~~sh
+node training/portfolio.mjs "data/academy/portfolio/portfolio-votes-P01.json" "data/academy/portfolio/portfolio-votes-P04.json"
+~~~
+
+Bản D xuất khi có đủ ba lựa chọn cụ thể. P01-images.html là thử nghiệm riêng cho dự án công khai. Ảnh chọn trên máy chỉ hiện đến lúc tải lại trang. Không học từ ảnh, ghi chú, dự đoán hoặc bản phối. Lưu bản sao predictions.json trước khi bổ sung nhãn để phân biệt dự đoán trước chấm và kiểm tra chéo. Khi rút quyền, xóa riêng các bản D, ảnh thử, phiếu và kết quả dẫn xuất có liên quan. Các tệp HTML xuất trước đó không tự xóa. Kiểm thử Portfolio bao gồm 162 cách phối trên sáu đề.

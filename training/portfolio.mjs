@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 import { portfolioFrames } from "../src/portfolioFrames.js";
-import { briefs, axes } from "./briefs.mjs";
+import { briefs, axes, followups } from "./briefs.mjs";
 import { wireframe } from "./wireframe.mjs";
 import { fit, recommend } from "./preferences.mjs";
 import { pathToFileURL } from "node:url";
@@ -9,6 +9,7 @@ import { DatabaseSync } from "node:sqlite";
 import { ledger, valid } from "./pilot.mjs";
 import { studio } from "./studio.mjs";
 
+const tasks = [...briefs, ...followups];
 export const root = new URL("../data/academy/portfolio/", import.meta.url);
 const save = (name, data) =>
   writeFile(
@@ -16,8 +17,16 @@ const save = (name, data) =>
     typeof data === "string" ? data : JSON.stringify(data, null, 2),
   );
 export function variants(id) {
-  const offset = briefs.findIndex((x) => x.id === id);
-  return [0, 1, 2].map((i) => ({
+  const offset = Number(id.slice(1)) - 1;
+  const order =
+    offset < 3
+      ? [0, 1, 2]
+      : [
+          [2, 1, 0],
+          [1, 0, 2],
+          [0, 2, 1],
+        ][offset - 3];
+  return order.map((i) => ({
     layout: (i + offset) % 3,
     projects: (i + offset + 1) % 3,
     typography: (i + 2 * offset + 2) % 3,
@@ -122,7 +131,7 @@ export function lessons(entries, options, feedback) {
   if (feedback) {
     if (feedback.version !== 1 || feedback.localTraining !== true)
       throw Error("Thiếu quyền học hoặc sai phiên bản");
-    for (const b of briefs) {
+    for (const b of tasks) {
       const votes = feedback.votes?.[b.id];
       if (!votes) continue;
       const choices = {};
@@ -172,7 +181,7 @@ async function main() {
       await save(f.id + ".html", html);
       options.push(features);
     }
-    for (const b of briefs)
+    for (const b of tasks)
       for (const [i, v] of variants(b.id).entries()) {
         const id = b.id + "-" + i,
           html = wireframe(b, v);
@@ -187,7 +196,18 @@ async function main() {
     if (e.code === "ENOENT") return [];
     throw e;
   });
-  const feedback = process.argv[2] ? await read(process.argv[2]) : null;
+  const feedback = { version: 1, localTraining: true, votes: {} };
+  for (const path of process.argv.slice(2)) {
+    const input = await read(path);
+    if (input.version !== 1 || input.localTraining !== true || !input.votes)
+      throw Error("Phiếu thiếu quyền học hoặc sai phiên bản");
+    for (const [id, votes] of Object.entries(input.votes)) {
+      if (!tasks.some((b) => b.id === id)) throw Error("Mã bài không hợp lệ");
+      if (Object.hasOwn(feedback.votes, id))
+        throw Error("Chỉ nhận một phiếu mỗi bài");
+      feedback.votes[id] = votes;
+    }
+  }
   const samples = lessons(entries, options, feedback),
     model = train(samples);
   const validation = samples
@@ -204,7 +224,7 @@ async function main() {
   await save("validation.json", validation);
   const personal = {},
     predictions = {};
-  for (const b of briefs) {
+  for (const b of tasks) {
     const ranking = recommend(
       train(samples.filter((s) => s.id !== b.id)),
       options.filter((o) => o.id.startsWith(b.id + "-")),
@@ -219,6 +239,15 @@ async function main() {
         ),
       );
   }
+  for (const b of tasks) {
+    const votes = feedback.votes[b.id];
+    if (!axes.every((k) => [0, 1, 2].includes(votes?.[k]))) continue;
+    const choice = combine(b.id, votes);
+    await save(b.id + "-D.html", wireframe(b, choice));
+    if (b.id === "P01")
+      await save("P01-images.html", wireframe(b, { ...choice, compact: true }));
+  }
+  await save("next.html", studio(variants, combine, null, personal, followups));
   await save("predictions.json", predictions);
   const db = new DatabaseSync(new URL("pilot.sqlite", root));
   const row = ledger(db).latest();

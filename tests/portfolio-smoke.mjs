@@ -1,7 +1,7 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { briefs, axes } from "../training/briefs.mjs";
+import { briefs, axes, followups } from "../training/briefs.mjs";
 import {
   root,
   measure,
@@ -75,9 +75,46 @@ try {
   assert.equal(train(lessons([], options, feedback)).trainingIds.length, 3);
   await p.goto(new URL("index.html", root).href);
   await f.locator("h1").waitFor();
+  await p.setViewportSize({ width: 1280, height: 900 });
+  await p.goto(new URL("next.html", root).href);
+  for (const b of followups) {
+    await p.selectOption("#brief", b.id);
+    await f.locator("h1").filter({ hasText: b.name }).waitFor();
+    for (const k of axes) await p.selectOption("#" + k, "1");
+    await p.locator("[data-choice]").nth(3).click();
+    await f.locator("h1").filter({ hasText: b.name }).waitFor();
+  }
+  assert.match(await p.innerText("#counter"), /3 . 3/);
+  await p.locator("#consent").press("Space");
+  const download = p.waitForEvent("download");
+  await p.click("#export");
+  const next = JSON.parse(
+    await readFile(await (await download).path(), "utf8"),
+  );
+  assert.deepEqual(train(lessons([], options, next)).trainingIds, [
+    "P04",
+    "P05",
+    "P06",
+  ]);
+  const compact = wireframe(briefs[0], {
+    ...variants("P01")[0],
+    compact: true,
+  });
+  await measure(p, "P01-images", compact);
+  assert.equal(await p.locator("details[open]").count(), 0);
+  assert.equal(await p.locator("#w1 input").count(), 0);
+  await p
+    .locator(".slot input")
+    .first()
+    .setInputFiles({
+      name: "test.png",
+      mimeType: "image/png",
+      buffer: await p.screenshot(),
+    });
+  assert.match(await p.locator(".slot").first().innerText(), /Đổi ảnh/);
   assert.deepEqual(errors, []);
   let n = 0;
-  for (const b of briefs)
+  for (const b of [...briefs, ...followups])
     for (let layout = 0; layout < 3; layout++)
       for (let projects = 0; projects < 3; projects++)
         for (let typography = 0; typography < 3; typography++) {

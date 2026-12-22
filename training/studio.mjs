@@ -65,6 +65,12 @@ function mount(briefs, axes, variants, combine, wireframe, ai, personal) {
     el("export").disabled =
       !el("consent").checked ||
       !Object.values(votes).some((v) => Object.values(v).some((x) => x >= 0));
+    const remaining = briefs
+      .filter((b) => axes.some((k) => votes[b.id]?.[k] == null))
+      .map((b) => b.id);
+    el("missing").textContent = remaining.length
+      ? "Phiếu chưa đủ lựa chọn ở " + remaining.join(", ")
+      : "Đã điền đủ cả ba bài.";
     el("counter").textContent =
       Object.values(votes).filter((v) => axes.every((k) => v[k] != null))
         .length + " / 3 bài đã chấm";
@@ -79,7 +85,7 @@ function mount(briefs, axes, variants, combine, wireframe, ai, personal) {
         null,
         2,
       ),
-      "portfolio-votes.json",
+      "portfolio-votes-" + briefs[0].id + ".json",
       "application/json",
     );
   el("html").onclick = () =>
@@ -92,13 +98,13 @@ function mount(briefs, axes, variants, combine, wireframe, ai, personal) {
   document
     .querySelectorAll("[data-choice]")
     .forEach((btn, i) => (btn.onclick = () => show(i)));
-  open("P01");
+  open(briefs[0].id);
 }
-export function studio(variants, combine, ai, personal) {
+export function studio(variants, combine, ai, personal, tasks = briefs) {
   const js = [variants, combine, wireframe, mount]
     .map((fn) => fn.toString())
     .join("\n");
-  const data = JSON.stringify([briefs, axes, ai, personal]).replaceAll(
+  const data = JSON.stringify([tasks, axes, ai, personal]).replaceAll(
     "<",
     "\\u003c",
   );
@@ -111,13 +117,13 @@ export function studio(variants, combine, ai, personal) {
  iframe{display:block;margin:14px auto;border:0;width:100%;max-width:100%;height:78vh;background:white;box-shadow:0 6px 20px #0001}small{display:block;margin-top:12px;color:#555}
  @media(max-width:820px){main{display:flex;flex-direction:column}section{order:-1;padding:8px}iframe{height:63vh}.row select{margin:0}aside{padding:18px}}
  </style>
- <header><b>Forma　/　Portfolio</b><span id="counter" aria-live="polite"></span><select style="width:auto" id="brief" aria-label="Bài tập">${briefs.map((b) => `<option value="${b.id}">${b.id} · ${b.role}</option>`).join("")}</select></header>
+ <header><b>Forma　/　Portfolio</b><span id="counter" aria-live="polite"></span><select style="width:auto" id="brief" aria-label="Bài tập">${tasks.map((b) => `<option value="${b.id}">${b.id} · ${b.role}</option>`).join("")}</select></header>
  <main><aside><small>PHIẾU ĐÁNH GIÁ　/　UX</small><h1 id="role"></h1><p id="goal"></p>
  ${axes.map((k, i) => `<label>${["Bố cục", "Cách xem dự án", "Kiểu chữ"][i]}<select id="${k}"><option value="">Chưa chọn</option><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="-1">Hòa / bỏ qua</option></select></label>`).join("")}
  <label>Ghi chú<textarea id="note" rows="2"></textarea></label>
  <label><input id="consent" type="checkbox"> Cho phép học cục bộ từ các lựa chọn</label>
- <button id="export">Tải phiếu đã chấm ↓</button><small>Phiếu gồm các bài đã chọn trong lần mở này. Tải trước khi đóng. Chưa tự gửi dữ liệu hoặc huấn luyện.</small></aside>
- <section><div class="row"><button data-choice>A</button><button data-choice>B</button><button data-choice>C</button><button data-choice>D · Bản phối</button><button data-choice id="judge">Đối chiếu AI</button><button data-choice id="personal">Gu cục bộ</button>
+ <button id="export">Tải phiếu đã chấm ↓</button><small id="missing"></small><small>Phiếu gồm các bài đã chọn trong lần mở này. Tải trước khi đóng. Chưa tự gửi dữ liệu hoặc huấn luyện.</small></aside>
+ <section><div class="row"><button data-choice>A</button><button data-choice>B</button><button data-choice>C</button><button data-choice>D · Bản phối</button><button data-choice id="judge" ${ai ? "" : "hidden"}>Đối chiếu AI</button><button data-choice id="personal">Gu cục bộ</button>
  <select id="size" aria-label="Khung xem"><option value="100%">Vừa màn hình</option><option value="390px">Điện thoại 390</option><option value="320px">Nhỏ 320</option></select><button id="html">Tải HTML ↓</button></div>
  <p id="why"></p><iframe id="preview" sandbox="allow-scripts" title="Bản thử Portfolio"></iframe><small>Hồ sơ giả lập · Ảnh là ô giữ chỗ · Liên hệ minh họa · Chấm đủ ba vùng để xem đề xuất AI nếu có.</small></section></main>
  <script>${js.replaceAll("</script>", "<\\/script>")}

@@ -51,6 +51,65 @@ export const briefs = [
     ],
   },
 ];
+export const followups = [
+  {
+    id: "P04",
+    name: "Minh Lam",
+    role: "Brand Designer",
+    goal: "Tìm dự án thuộc ngành lưu trú trong tám bộ nhận diện ngang hàng, đọc vai trò rồi quay lại danh mục.",
+    bio: "Tôi thiết kế nhận diện cho thương hiệu độc lập.",
+    cta: "Mời hợp tác",
+    work: [
+      ["Bấc", "Ẩm thực", "Tôi thiết kế biểu trưng và thực đơn."],
+      ["Nâu", "Thời trang", "Tôi phụ trách nhãn và bảng chữ."],
+      ["Sỏi", "Nội thất", "Tôi phụ trách danh mục sản phẩm."],
+      ["Rêu", "Lưu trú", "Tôi thiết kế hệ thống biển chỉ dẫn và thẻ phòng."],
+      ["Thềm", "Kiến trúc", "Tôi xây lưới trình bày hồ sơ."],
+      ["Thơm", "Mỹ phẩm", "Tôi phụ trách nhãn chai."],
+      ["Rì rào", "Sự kiện", "Tôi thiết kế vé và áp phích."],
+      ["Hạt", "Cà phê", "Tôi phụ trách bao bì."],
+    ],
+  },
+  {
+    id: "P05",
+    name: "An Vũ",
+    role: "Motion Designer",
+    goal: "Tìm đoạn 3D và vai trò tác giả khi chưa phát video. Khung tĩnh chỉ đại diện cho video.",
+    bio: "Tôi dựng chuyển động cho phim ngắn và sản phẩm.",
+    cta: "Trao đổi lịch dựng",
+    work: [
+      ["Showreel", "Tổng hợp · 01:00", "Tôi biên tập ba trích đoạn dưới đây."],
+      [
+        "Quỹ đạo",
+        "3D · 00:18",
+        "Tôi dựng vật liệu, ánh sáng và chuyển động máy.",
+      ],
+      ["Giao mùa", "2D · 00:24", "Tôi phụ trách chuyển cảnh."],
+      ["Nhịp chữ", "Typography · 00:18", "Tôi thực hiện chuyển động chữ."],
+    ],
+  },
+  {
+    id: "P06",
+    name: "Gia Mai",
+    role: "Creative Freelancer",
+    goal: "Chọn dịch vụ ra mắt sản phẩm, tìm ví dụ tương ứng rồi đến nơi yêu cầu báo giá.",
+    bio: "Tôi đồng hành cùng các nhóm sáng lập từ nhận diện tới trang ra mắt.",
+    cta: "Yêu cầu báo giá",
+    work: [
+      [
+        "Dấu",
+        "Nhận diện",
+        "Bộ biểu trưng và hướng dẫn sử dụng cho một studio gốm.",
+      ],
+      [
+        "Mở",
+        "Ra mắt sản phẩm",
+        "Trang giới thiệu đèn với bố cục điện thoại và biểu mẫu đặt trước.",
+      ],
+      ["Gửi", "Nội dung", "Bộ ảnh và bài viết cho bản tin theo tháng."],
+    ],
+  },
+];
 export const axes = ["layout", "projects", "typography"];
 export const directions = {
   layout: [

@@ -2176,6 +2176,276 @@ p {
   transform: scale(1.05);
 }
 
+/* Tri-state Mood Switch (Sáng · Hoàng hôn · Đêm) */
+.w-mood-stage {
+  --mood-pad: 4px;
+  --mood-knob: 40px;
+  --mood-step: 46px;
+  width: 100%;
+  max-width: 196px;
+  padding: 10px 10px 8px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  background: #1a1a1d;
+  color: #b7b7c4;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition:
+    background-color calc(420ms / var(--demo-speed, 1)) var(--ease),
+    color calc(360ms / var(--demo-speed, 1)) var(--ease),
+    border-color calc(360ms / var(--demo-speed, 1)) var(--ease);
+}
+
+.w-mood-stage[data-mood="day"] {
+  background: #f4f4f7;
+  color: #4f4e63;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.w-mood-stage[data-mood="dusk"] {
+  background: #2b2338;
+  color: #ead5cd;
+  border-color: rgba(246, 189, 134, 0.22);
+}
+
+.w-mood-track {
+  position: relative;
+  width: calc(var(--mood-pad) * 2 + var(--mood-knob) + var(--mood-step) * 2);
+  height: calc(var(--mood-knob) + var(--mood-pad) * 2);
+  padding: var(--mood-pad);
+  border-radius: var(--mood-radius, 999px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  background: linear-gradient(108deg, #2d293a 0%, #463a68 56%, var(--mood-accent, #7c66dc) 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.16),
+    0 8px 18px rgba(0, 0, 0, 0.34);
+  transition:
+    background calc(420ms / var(--demo-speed, 1)) var(--ease),
+    box-shadow calc(420ms / var(--demo-speed, 1)) var(--ease);
+}
+
+.w-mood-stage[data-mood="day"] .w-mood-track {
+  background: linear-gradient(110deg, #eceef8 0%, #dcd4fc 52%, #c9b9fb 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.9),
+    0 8px 18px rgba(108, 92, 231, 0.16);
+}
+
+.w-mood-stage[data-mood="dusk"] .w-mood-track {
+  background: linear-gradient(105deg, #5d4f7c 0%, #9b6b7d 48%, #eea067 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 214, 170, 0.34),
+    0 8px 20px rgba(20, 12, 32, 0.42);
+}
+
+.w-mood-thumb {
+  position: absolute;
+  top: var(--mood-pad);
+  left: var(--mood-pad);
+  width: var(--mood-knob);
+  height: var(--mood-knob);
+  border-radius: 50%;
+  background: #1c1a24;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+  transform: translateX(calc(var(--mood-i, 2) * var(--mood-step)));
+  transition:
+    transform calc(420ms / var(--demo-speed, 1)) cubic-bezier(0.34, 1.48, 0.64, 1),
+    background-color calc(360ms / var(--demo-speed, 1)) var(--ease),
+    box-shadow calc(360ms / var(--demo-speed, 1)) var(--ease);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.w-mood-stage[data-mood="day"] .w-mood-thumb {
+  background: #ffffff;
+  box-shadow:
+    0 4px 12px rgba(95, 78, 170, 0.2),
+    0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+
+.w-mood-stage[data-mood="dusk"] .w-mood-thumb {
+  background: #2a2235;
+  box-shadow:
+    0 0 0 1px rgba(246, 189, 134, 0.46),
+    inset 0 -4px 10px rgba(238, 160, 103, 0.24),
+    0 6px 14px rgba(15, 10, 26, 0.48);
+}
+
+.w-mood-thumb.is-jump-1 {
+  animation: moodStretchOne calc(340ms / var(--demo-speed, 1)) var(--ease);
+}
+
+.w-mood-thumb.is-jump-2 {
+  animation: moodStretchTwo calc(380ms / var(--demo-speed, 1)) var(--ease);
+}
+
+@keyframes moodStretchOne {
+  42% {
+    transform: translateX(calc(var(--mood-i, 2) * var(--mood-step))) scaleX(1.16) scaleY(0.89);
+  }
+}
+
+@keyframes moodStretchTwo {
+  40% {
+    transform: translateX(calc(var(--mood-i, 2) * var(--mood-step))) scaleX(1.26) scaleY(0.84);
+  }
+}
+
+.w-mood-orb {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: moodOrbIn calc(340ms / var(--demo-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes moodOrbIn {
+  from {
+    opacity: 0;
+    transform: scale(0.45) rotate(-42deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.w-mood-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.w-mood-svg.is-day {
+  filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.45));
+}
+
+.w-mood-svg.is-dusk {
+  filter: drop-shadow(0 0 5px rgba(247, 179, 119, 0.45));
+}
+
+.w-mood-svg.is-night {
+  filter: drop-shadow(0 0 4px rgba(224, 226, 255, 0.4));
+}
+
+.w-mood-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: moodTwinkle calc(2200ms / var(--demo-speed, 1)) ease-in-out infinite;
+}
+
+.w-mood-star.s2 {
+  animation-delay: calc(700ms / var(--demo-speed, 1));
+}
+
+@keyframes moodTwinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.72);
+  }
+}
+
+.w-mood-stop {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: var(--mood-knob);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.46);
+  border-radius: 50%;
+  transition:
+    color calc(220ms / var(--demo-speed, 1)) ease,
+    opacity calc(220ms / var(--demo-speed, 1)) ease,
+    transform calc(180ms / var(--demo-speed, 1)) var(--ease);
+}
+
+.w-mood-stop svg {
+  width: 16px;
+  height: 16px;
+}
+
+.w-mood-stage[data-mood="day"] .w-mood-stop {
+  color: rgba(67, 56, 108, 0.56);
+}
+
+.w-mood-stage[data-mood="dusk"] .w-mood-stop {
+  color: rgba(255, 245, 236, 0.78);
+}
+
+.w-mood-stop:hover:not(.is-active) {
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+.w-mood-stage[data-mood="day"] .w-mood-stop:hover:not(.is-active) {
+  color: #322659;
+}
+
+.w-mood-stop.is-active {
+  opacity: 0;
+}
+
+.w-mood-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: inherit;
+  opacity: 0.78;
+  padding: 2px 6px;
+  border-radius: 999px;
+  transition: opacity 160ms ease;
+}
+
+.w-mood-sound:hover {
+  opacity: 1;
+}
+
+.state-box .w-mood-stage {
+  --mood-pad: 3px;
+  --mood-knob: 30px;
+  --mood-step: 34px;
+  max-width: 124px;
+  padding: 8px 6px;
+  gap: 0;
+}
+
+.state-box .w-mood-orb {
+  width: 19px;
+  height: 19px;
+}
+
+.state-box .w-mood-stop svg {
+  width: 13px;
+  height: 13px;
+}
+
+.state-box .w-mood-sound {
+  display: none;
+}
+
+.is-reduced-preview .w-mood-stage,
+.is-reduced-preview .w-mood-stage * {
+  transition-duration: 0.01ms !important;
+  animation: none !important;
+}
+
 .demo-icon-btn {
   width: 42px;
   height: 42px;

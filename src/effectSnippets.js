@@ -59,6 +59,80 @@ export function generateEffectSnippet(comp, opts = {}) {
     return `<!-- ${comp.name} · Forma Hiệu ứng website -->\n<label class="forma-fx forma-field">\n  <input type="text" placeholder=" " />\n  <span>${label}</span>\n</label>\n\n<style>\n.forma-field { position: relative; display: block; }\n.forma-field input {\n  width: 100%; padding: 16px 14px 8px; border-radius: ${radius};\n  background: #141417; color: #f4f4f6; border: 1px solid rgba(255,255,255,0.14);\n  transition: border-color ${dur(200)} ease, box-shadow ${dur(200)} ease;\n}\n.forma-field span {\n  position: absolute; left: 14px; top: 13px; font-size: 13px; color: #82828d; pointer-events: none;\n  transition: transform ${dur(200)} cubic-bezier(0.22,1,0.36,1), color ${dur(200)} ease;\n}\n.forma-field input:focus { outline: none; border-color: ${color}; box-shadow: 0 0 0 3px rgba(244,244,246,0.12); }\n.forma-field input:focus + span, .forma-field input:not(:placeholder-shown) + span { transform: translateY(-9px) scale(0.84); transform-origin: left; color: #f4f4f6; }\n${reducedGuard}\n</style>`;
   }
 
+  if (comp.id === "theme-mood-tri-switch") {
+    return `<!-- ${comp.name} · Forma Hiệu ứng website -->
+<div class="forma-fx mood-stage" data-mood="night">
+  <div class="mood-toggle" role="radiogroup" aria-label="Chế độ hiển thị">
+    <div class="mood-thumb" aria-hidden="true"></div>
+    <button class="mood-stop" type="button" role="radio" data-target="day" aria-checked="false" aria-label="Sáng">☀</button>
+    <button class="mood-stop" type="button" role="radio" data-target="dusk" aria-checked="false" aria-label="Hoàng hôn">🌅</button>
+    <button class="mood-stop" type="button" role="radio" data-target="night" aria-checked="true" aria-label="Đêm">☾</button>
+  </div>
+  <button class="mood-sound" type="button" aria-pressed="true">${label}: Bật</button>
+</div>
+
+<style>
+.mood-stage {
+  --dur: ${dur(420)};
+  --radius: ${radius};
+  padding: 28px; border-radius: 16px; display: inline-flex; flex-direction: column; align-items: center; gap: 14px;
+  background: #1a1a1d; color: #c7c7d2; transition: background-color var(--dur) ease, color var(--dur) ease;
+}
+.mood-stage[data-mood="day"] { background: #f5f5f7; color: #4b4b5c; }
+.mood-stage[data-mood="dusk"] { background: #2b2338; color: #ebd9d0; }
+.mood-toggle {
+  position: relative; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center;
+  width: 222px; height: 76px; padding: 6px; border-radius: var(--radius);
+  background: linear-gradient(105deg, #2d293a, #463a68 55%, ${color});
+  box-shadow: inset 0 1px 1px rgba(255,255,255,0.16), 0 12px 28px rgba(0,0,0,0.32);
+  transition: background var(--dur) ease;
+}
+.mood-stage[data-mood="day"] .mood-toggle { background: linear-gradient(110deg, #eceef8, #dcd4fc 52%, #c9b9fb); }
+.mood-stage[data-mood="dusk"] .mood-toggle { background: linear-gradient(105deg, #5d4f7c, #9b6b7d 48%, #eea067); }
+.mood-thumb {
+  position: absolute; top: 6px; left: 6px; width: 64px; height: 64px; border-radius: 50%;
+  background: #1c1a24; box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  transform: translateX(calc(var(--idx, 2) * 73px));
+  transition: transform var(--dur) cubic-bezier(0.34, 1.45, 0.64, 1), background-color var(--dur) ease;
+}
+.mood-stage[data-mood="day"] .mood-thumb { background: #ffffff; }
+.mood-stage[data-mood="dusk"] .mood-thumb { background: #2a2235; box-shadow: 0 0 0 1px rgba(246,189,134,0.45), 0 8px 20px rgba(0,0,0,0.35); }
+.mood-thumb.is-stretch { animation: moodStretch ${dur(340)} cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes moodStretch { 45% { transform: translateX(calc(var(--idx, 2) * 73px)) scaleX(1.2) scaleY(0.88); } }
+.mood-stop {
+  position: relative; z-index: 1; height: 64px; border: 0; background: transparent; color: inherit; font-size: 20px; cursor: pointer;
+  transition: transform ${dur(220)} ease, opacity ${dur(220)} ease;
+}
+.mood-sound { border: 0; background: transparent; color: inherit; font: 500 13px/1 inherit; cursor: pointer; opacity: 0.8; }
+${reducedGuard}
+</style>
+
+<script>
+const root = document.querySelector(".mood-stage");
+const toggle = root.querySelector(".mood-toggle");
+const thumb = root.querySelector(".mood-thumb");
+const stops = [...root.querySelectorAll(".mood-stop")];
+const moods = ["day", "dusk", "night"];
+function setMood(m) {
+  const i = moods.indexOf(m);
+  root.dataset.mood = m;
+  thumb.style.setProperty("--idx", i);
+  thumb.classList.remove("is-stretch"); void thumb.offsetWidth; thumb.classList.add("is-stretch");
+  stops.forEach((b, k) => { b.setAttribute("aria-checked", String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+}
+stops.forEach((b) => b.addEventListener("click", () => setMood(b.dataset.target)));
+toggle.addEventListener("keydown", (e) => {
+  const i = moods.indexOf(root.dataset.mood);
+  let next = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: moods.length - 1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  next = (next + moods.length) % moods.length;
+  setMood(moods[next]);
+  stops[next].focus();
+});
+</script>`;
+  }
+
   if (comp.category === "accordion") {
     return `<!-- ${comp.name} · Forma Hiệu ứng website -->\n<details class="forma-fx forma-acc">\n  <summary>${label}</summary>\n  <div class="forma-acc-body">Nội dung chi tiết mở rộng mượt mà khi bấm tiêu đề.</div>\n</details>\n\n<style>\n.forma-acc { border: 1px solid rgba(255,255,255,0.1); border-radius: ${radius}; background: #161619; color: #f4f4f6; padding: 12px 16px; }\n.forma-acc summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; }\n.forma-acc summary::after { content: "+"; transition: transform ${dur(220)} cubic-bezier(0.22,1,0.36,1); }\n.forma-acc[open] summary::after { transform: rotate(45deg); }\n.forma-acc-body { margin-top: 10px; color: #a1a1aa; font-size: 14px; }\n${reducedGuard}\n</style>`;
   }

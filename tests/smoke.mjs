@@ -162,6 +162,23 @@ try {
   await p.getByRole("heading", { name: "Phóng ảnh trong khung" }).waitFor();
   await p.screenshot({ path: ".tmp/effects-gallery.png" });
 
+  // Verify newly added Tri-state Mood Switch (Sáng · Hoàng hôn · Đêm) under Công tắc & Chọn
+  await p.getByRole("tab", { name: /Công tắc & Chọn/ }).click();
+  await p.getByRole("button", { name: "Công tắc Sáng · Hoàng hôn · Đêm", exact: true }).click();
+  await p.getByRole("heading", { name: "Công tắc Sáng · Hoàng hôn · Đêm" }).waitFor();
+  const moodTile = p.locator(".comp-tile.is-selected .w-mood-stage");
+  assert.equal(await moodTile.getAttribute("data-mood"), "night");
+  await moodTile.getByRole("radio", { name: "Chế độ Hoàng hôn" }).click();
+  assert.equal(await moodTile.getAttribute("data-mood"), "dusk");
+  await p.waitForTimeout(260);
+  await p.screenshot({ path: ".tmp/effects-mood-dusk.png" });
+  await moodTile.getByRole("radio", { name: "Chế độ Sáng" }).click();
+  assert.equal(await moodTile.getAttribute("data-mood"), "day");
+  await p.waitForTimeout(260);
+  await p.screenshot({ path: ".tmp/effects-mood-day.png" });
+  await moodTile.getByRole("radio", { name: "Chế độ Sáng" }).press("ArrowLeft");
+  assert.equal(await moodTile.getAttribute("data-mood"), "night");
+
   await p.getByRole("tab", { name: /Liên kết & Chữ/ }).click();
   await p.getByRole("heading", { name: "Gạch chân trượt" }).waitFor();
   await p.getByRole("button", { name: /Áp dụng vào dự án/ }).click();

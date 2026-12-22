@@ -227,4 +227,14 @@ test("Website Effects defines 16 categories with real items, valid engine mappin
       `Snippet for ${comp.id} missing reduced-motion guard`,
     );
   }
+
+  // Verify tri-state Day/Dusk/Night mood toggle is classified under "selection" with full JS keyboard snippet
+  const triMood = COMPONENT_EFFECTS.find((c) => c.id === "theme-mood-tri-switch");
+  assert.ok(triMood, "Missing theme-mood-tri-switch in COMPONENT_EFFECTS");
+  assert.equal(triMood.category, "selection");
+  const triCode = generateEffectSnippet(triMood, { speed: 1 });
+  assert.ok(
+    triCode.includes("ArrowRight") && triCode.includes('data-mood="dusk"'),
+    "Tri-state mood snippet must include keyboard navigation and dusk mood styling",
+  );
 });

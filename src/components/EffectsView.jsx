@@ -20,6 +20,8 @@ import {
   Plus,
   Minus,
   Search as SearchIcon,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { applyButtonEffect, applyElementEffect } from "../design";
 import {
@@ -160,11 +162,277 @@ function InteractiveButtonDemo({
   );
 }
 
+const MOOD_STATES = [
+  { id: "day", label: "Sáng" },
+  { id: "dusk", label: "Hoàng hôn" },
+  { id: "night", label: "Đêm" },
+];
+
+let sharedMoodAudioCtx = null;
+
+function playMoodChime(mood) {
+  try {
+    if (
+      typeof window === "undefined" ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!sharedMoodAudioCtx) sharedMoodAudioCtx = new Ctx();
+    if (sharedMoodAudioCtx.state === "suspended") {
+      sharedMoodAudioCtx.resume().catch(() => {});
+    }
+    const now = sharedMoodAudioCtx.currentTime;
+    const osc = sharedMoodAudioCtx.createOscillator();
+    const gain = sharedMoodAudioCtx.createGain();
+    const freqs = {
+      day: [587.33, 880],
+      dusk: [440, 523.25],
+      night: [349.23, 261.63],
+    }[mood] || [440, 523.25];
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freqs[0], now);
+    osc.frequency.exponentialRampToValueAtTime(freqs[1], now + 0.085);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.035, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+    osc.connect(gain);
+    gain.connect(sharedMoodAudioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.14);
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn phát âm thanh tự động
+  }
+}
+
+function MoodStopGlyph({ mood }) {
+  if (mood === "day") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.7" />
+        <path
+          d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+  if (mood === "dusk") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M7.5 14a4.5 4.5 0 0 1 9 0"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+        />
+        <path
+          d="M12 6.2v1.8M6.6 8.6l1.3 1.3M17.4 8.6l-1.3 1.3M4.5 14.2h15M7.5 17h9M10 19.5h4"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M17.6 14.9A6.4 6.4 0 0 1 9.1 6.4a6.5 6.5 0 1 0 8.5 8.5Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function MoodOrbGlyph({ mood }) {
+  if (mood === "day") {
+    return (
+      <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className="w-mood-svg is-day">
+        <circle cx="14" cy="14" r="5.2" fill="#f59e0b" />
+        <path
+          d="M14 4.2v2.4M14 21.4v2.4M4.2 14h2.4M21.4 14h2.4M7.1 7.1l1.7 1.7M19.2 19.2l1.7 1.7M20.9 7.1l-1.7 1.7M8.8 19.2l-1.7 1.7"
+          stroke="#f59e0b"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+  if (mood === "dusk") {
+    return (
+      <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className="w-mood-svg is-dusk">
+        <path d="M8.4 15.5a5.6 5.6 0 0 1 11.2 0Z" fill="#f7b377" />
+        <path
+          d="M5.5 16h17"
+          stroke="#fde0b6"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+        <path
+          d="M8.8 19h10.4M11.6 21.6h4.8"
+          stroke="#f59e6c"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          opacity="0.78"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className="w-mood-svg is-night">
+      <path
+        d="M19.2 16.9A6.9 6.9 0 0 1 10.6 8.3a7.1 7.1 0 1 0 8.6 8.6Z"
+        fill="#f1f2ff"
+      />
+      <path
+        className="w-mood-star s1"
+        d="M19.8 6.8l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6.6-1.5Z"
+        fill="#ffffff"
+      />
+      <path
+        className="w-mood-star s2"
+        d="M22.2 12.6l.4 1 1 .4-1 .4-.4 1-.4-1-1-.4 1-.4.4-1Z"
+        fill="#c4b5fd"
+      />
+    </svg>
+  );
+}
+
+function TriMoodSwitchDemo({ comp, custom, forceActive, speed = 1, stop, onInteract }) {
+  const initialMood = forceActive ? "dusk" : "night";
+  const [mood, setMood] = useState(initialMood);
+  const [moving, setMoving] = useState(0);
+  const [soundOn, setSoundOn] = useState(true);
+  const stopsRef = useRef([]);
+  const moveTimerRef = useRef();
+
+  useEffect(() => {
+    setMood(forceActive ? "dusk" : "night");
+  }, [forceActive]);
+
+  useEffect(() => () => clearTimeout(moveTimerRef.current), []);
+
+  const moodIndex = MOOD_STATES.findIndex((m) => m.id === mood);
+  const label = custom?.label ?? comp.defaultLabel ?? "Âm thanh";
+  const radius =
+    (custom?.radius ?? comp.defaultRadius ?? 999) >= 999
+      ? "999px"
+      : `${custom?.radius ?? comp.defaultRadius}px`;
+
+  function selectMood(nextMood, withSound = true) {
+    onInteract?.();
+    if (nextMood === mood) return;
+    const prevIdx = MOOD_STATES.findIndex((m) => m.id === mood);
+    const nextIdx = MOOD_STATES.findIndex((m) => m.id === nextMood);
+    const jump = Math.max(1, Math.abs(nextIdx - prevIdx));
+    setMoving(jump);
+    setMood(nextMood);
+    if (withSound && soundOn) playMoodChime(nextMood);
+    clearTimeout(moveTimerRef.current);
+    moveTimerRef.current = setTimeout(
+      () => setMoving(0),
+      Math.round(360 / Math.max(speed, 0.4)),
+    );
+  }
+
+  function handleKeyDown(e) {
+    const i = MOOD_STATES.findIndex((m) => m.id === mood);
+    let next = {
+      ArrowRight: i + 1,
+      ArrowDown: i + 1,
+      ArrowLeft: i - 1,
+      ArrowUp: i - 1,
+      Home: 0,
+      End: MOOD_STATES.length - 1,
+    }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    e.stopPropagation();
+    next = (next + MOOD_STATES.length) % MOOD_STATES.length;
+    selectMood(MOOD_STATES[next].id, true);
+    stopsRef.current[next]?.focus();
+  }
+
+  return (
+    <div
+      className="w-mood-stage"
+      data-mood={mood}
+      style={{
+        "--demo-speed": String(speed),
+        "--mood-radius": radius,
+        "--mood-accent": custom?.color || comp.defaultColor || "#7c66dc",
+      }}
+      onClick={stop}
+    >
+      <div
+        className="w-mood-track"
+        role="radiogroup"
+        aria-label="Chọn chế độ Sáng, Hoàng hôn hoặc Đêm"
+        onKeyDown={handleKeyDown}
+      >
+        <div
+          className={
+            "w-mood-thumb " +
+            (moving === 2 ? "is-jump-2" : moving === 1 ? "is-jump-1" : "")
+          }
+          style={{ "--mood-i": moodIndex }}
+          aria-hidden="true"
+        >
+          <span className="w-mood-orb" key={mood}>
+            <MoodOrbGlyph mood={mood} />
+          </span>
+        </div>
+
+        {MOOD_STATES.map((st, i) => {
+          const checked = mood === st.id;
+          return (
+            <button
+              key={st.id}
+              ref={(el) => {
+                stopsRef.current[i] = el;
+              }}
+              type="button"
+              role="radio"
+              aria-checked={checked}
+              aria-label={`Chế độ ${st.label}`}
+              tabIndex={checked ? 0 : -1}
+              className={"w-mood-stop " + (checked ? "is-active" : "")}
+              onClick={() => selectMood(st.id, true)}
+            >
+              <MoodStopGlyph mood={st.id} />
+            </button>
+          );
+        })}
+      </div>
+
+      <button
+        type="button"
+        className="w-mood-sound"
+        aria-pressed={soundOn}
+        onClick={() => {
+          onInteract?.();
+          setSoundOn((v) => !v);
+        }}
+      >
+        {soundOn ? <Volume2 size={11} /> : <VolumeX size={11} />}
+        <span>{soundOn ? `${label}: Bật` : `${label}: Tắt`}</span>
+      </button>
+    </div>
+  );
+}
+
 function InteractiveWidgetDemo({
   comp,
   custom,
   forceActive = false,
   speed = 1,
+  onInteract,
 }) {
   const [on, setOn] = useState(forceActive);
   const [idx, setIdx] = useState(forceActive ? 1 : 0);
@@ -400,6 +668,17 @@ function InteractiveWidgetDemo({
             </button>
           ))}
         </div>
+      );
+    case "theme-mood-tri-switch":
+      return (
+        <TriMoodSwitchDemo
+          comp={comp}
+          custom={custom}
+          forceActive={forceActive}
+          speed={speed}
+          stop={stop}
+          onInteract={onInteract}
+        />
       );
 
     // 6. Icons
@@ -1400,6 +1679,7 @@ export default function EffectsView({
                           comp={comp}
                           custom={isSelected ? customCtrl : undefined}
                           speed={isSelected ? compSpeed : comp.defaultSpeed}
+                          onInteract={() => selectComponent(comp)}
                         />
                       )}
                     </div>

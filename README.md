@@ -39,7 +39,7 @@ Toàn bộ dữ liệu mẫu dựng sẵn và ảnh mẫu mặc định đã đ�
 
 - Mở **Thiết kế website → + Thêm mẫu mới** (hoặc **Thêm mẫu đầu tiên** ở trang chính) để nạp mẫu HTML/CSS hoặc khối Forma theo 13 chủ đề. Với mẫu khối Forma, chọn **Dùng mẫu này** để mở trình sửa, kéo/đổi kích thước, khóa khối, lưu khối hoặc bấm **Lưu làm mẫu** để đưa ngược vào kho.
 - Nhập ý tưởng trực tiếp vào khung chat ở trang **Khám phá** (kèm ảnh/video tùy chọn) rồi gửi ở chế độ **Dựng khung trước** để mở khung trắng đen 3 khối, đổi sang bảng màu trong **Duyệt & chọn phong cách** và xuất gói ZIP độc lập.
-- Mục **Hiệu ứng website** giữ nguyên 63 hiệu ứng tương tác trên 16 nhóm thành phần UI (không phụ thuộc ảnh ngoài), cho thử trực tiếp, sao chép mã HTML/CSS và áp dụng trực tiếp cho Nút / Liên kết & Chữ.
+- Mục **Hiệu ứng website** gồm 64 hiệu ứng tương tác trên 16 nhóm thành phần UI (không phụ thuộc ảnh ngoài), cho thử trực tiếp, sao chép mã HTML/CSS/JS và áp dụng trực tiếp cho Nút / Liên kết & Chữ.
 - Các dự án, mẫu riêng và mục đã lưu nằm theo từng tài khoản trong SQL Server hoặc SQLite. Xung đột phiên bản khi lưu sẽ được báo thay vì ghi đè.
 
 ## Bật AI tùy chọn

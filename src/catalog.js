@@ -726,6 +726,24 @@ export const COMPONENT_EFFECTS = [
       "Thử & lấy mã rời — Thiết kế riêng cho chọn kích cỡ, màu sắc và khung giờ.",
     summary: "Phản hồi bấm nhẹ và đảo tương phản rõ ràng khi chọn biến thể sản phẩm.",
   },
+  {
+    id: "theme-mood-tri-switch",
+    category: "selection",
+    name: "Công tắc Sáng · Hoàng hôn · Đêm",
+    interaction: "click",
+    interactionLabel: "Khi nhấn",
+    defaultLabel: "Âm thanh",
+    defaultColor: "#7c66dc",
+    defaultRadius: 999,
+    defaultSpeed: 1.0,
+    supported: false,
+    applyMode: "snippet",
+    customizable: true,
+    previewNote:
+      "Thử & lấy mã rời — Công tắc 3 trạng thái (Sáng / Hoàng hôn / Đêm) kèm nút trượt co giãn đàn hồi, đổi sắc nền đồng bộ, điều hướng phím mũi tên và âm thanh Web Audio tùy chọn.",
+    summary:
+      "Chuyển mượt giữa 3 chế độ Sáng, Hoàng hôn và Đêm với nút trượt đàn hồi, biểu tượng thiên thể xoay chuyển và hỗ trợ phím mũi tên.",
+  },
 
   // 6. BIỂU TƯỢNG (Icon)
   {

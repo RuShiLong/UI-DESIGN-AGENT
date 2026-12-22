@@ -169,11 +169,18 @@ try {
   // Switch to Khung sườn mẫu -> verify published wireframe
   await p.getByRole("tab", { name: /Khung sườn mẫu/ }).click();
   await p.getByRole("button", { name: "Mở Khung Studio Kiến Trúc" }).waitFor();
-  assert.equal(await p.locator(".wireframe-grid .wire-card").count(), 5);
+  assert.equal(await p.locator(".wireframe-grid .wire-card").count(), 8);
   await p.screenshot({ path: ".tmp/designs-user-wireframes.png" });
-  for (const label of ["A · Sát bố cục clip", "B · Dự án trước", "C · Chân dung tạp chí", "D · Chân dung & dự án"]) {
+  for (const label of ["002A · Toàn cảnh", "002B · Mục lục công trình", "002C · Tạp chí kiến trúc", "A · Sát bố cục clip", "B · Dự án trước", "C · Chân dung tạp chí", "D · Chân dung & dự án"]) {
     await click("Mở " + label);
     const frame = p.frameLocator(".html-preview-iframe");
+    if (label.startsWith("002B")) {
+      await frame.locator("fieldset label").last().click();
+      await frame.getByRole("heading", { name: "Vườn trên mái" }).waitFor();
+    } else if (label.startsWith("002")) {
+      await frame.locator("article summary").first().press("Enter");
+      await frame.locator("article details[open] p").waitFor();
+    }
     await frame.locator('nav a').last().press("Enter");
     const contact = frame.locator("#contact");
     const deadline = Date.now() + 5000;

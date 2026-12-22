@@ -23,6 +23,8 @@
 
 ## Nhật ký
 
+- 2026-12-22 · [Bài 002 · Nếp Studio](architecture-002.md) · Ba khung HTML/CSS nhóm 1 trong Khung sườn mẫu. A toàn cảnh, B mục lục đổi công trình, C tạp chí với sáu hồ sơ cùng cỡ. Build, 12/12 test, smoke Edge đạt. Thử ba gói ZIP với bàn phím, cảm ứng mô phỏng, giảm chuyển động, 7 độ rộng 320–1920 px. Chờ đánh giá theo vùng. Chưa triển khai công khai hay tinh chỉnh model.
+
 - 2026-12-22 · [Portfolio 001 D](portfolio-001.md) · Bổ sung Chân dung & dự án theo lựa chọn bố cục A, lưới dự án B và chữ C. Giữ ba bản trước để so sánh. 12/12 test, build, smoke Edge và kiểm tra 320–1440 px đạt. Chờ đánh giá bản D. Chưa triển khai công khai.
 
 - 2026-12-22 · [Portfolio 001](portfolio-001.md) · Nhóm 6, ba khung HTML/CSS A sát bố cục, B ưu tiên dự án, C tạp chí trong Thiết kế website → Khung sườn mẫu. Đã kiểm tra build, 12 test và smoke Edge, điều hướng bàn phím, cảm ứng mô phỏng và 6 chiều rộng 320–1440 px. Chờ chủ dự án chấm từng vùng. Chưa tinh chỉnh model hoặc triển khai công khai.

@@ -1,9 +1,7 @@
 import React, { useState, useMemo } from "react";
 import {
-  Search,
   Plus,
   ArrowRight,
-  ChevronDown,
   Copy,
   Pencil,
   Trash2,
@@ -13,8 +11,6 @@ import {
   LayoutTemplate,
   MousePointerClick,
   Layers,
-  Check,
-  X,
   Clock,
   ShieldCheck,
 } from "lucide-react";
@@ -22,7 +18,6 @@ import { templates } from "../design";
 import {
   SAVED_GROUPS,
   classifySavedItem,
-  SITE_EFFECTS,
   COMPONENT_EFFECTS,
   getTemplateMeta,
 } from "../catalog";
@@ -45,6 +40,8 @@ export function ProjectsView({
   items,
   covers,
   examples,
+  query = "",
+  setQuery,
   onCreateNew,
   onOpenProject,
   onRenameProject,
@@ -52,9 +49,7 @@ export function ProjectsView({
   onDeleteProject,
   Modal,
 }) {
-  const [query, setQuery] = useState("");
   const [sort, setSort] = useState("recent");
-  const [openMenu, setOpenMenu] = useState("");
   const [renameTarget, setRenameTarget] = useState(null);
   const [renameValue, setRenameValue] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -78,88 +73,46 @@ export function ProjectsView({
   }, [projects, query, sort]);
 
   return (
-    <div
-      className="projects-view"
-      onClick={(e) => {
-        if (!e.target.closest(".popover-anchor")) setOpenMenu("");
-      }}
-    >
+    <div className="projects-view">
       <div className="page-head">
-        <h1 className="editorial-heading">
-          Dự án <em>của tôi</em>
-        </h1>
-        <div className="page-head-controls">
-          <div className="search-field">
-            <Search size={16} aria-hidden="true" />
-            <input
-              type="search"
-              aria-label="Tìm dự án"
-              placeholder="Tìm dự án…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            {query && (
-              <button
-                type="button"
-                className="clear-inline"
-                aria-label="Xóa từ khóa tìm dự án"
-                onClick={() => setQuery("")}
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
+        <div>
+          <h1 className="page-title">Dự án của tôi</h1>
+          <p className="page-sub">
+            {projects.length} dự án lưu cục bộ trong tài khoản · xuất bản tên
+            miền là bước riêng sau khi tải mã.
+          </p>
+        </div>
 
-          <div className="popover-anchor">
+        <div className="page-head-controls">
+          <div className="sort-seg" role="group" aria-label="Sắp xếp dự án">
             <button
               type="button"
-              className="btn-outline"
-              onClick={(e) => {
-                e.stopPropagation();
-                setOpenMenu(openMenu === "sort" ? "" : "sort");
-              }}
+              className={sort === "recent" ? "is-active" : ""}
+              onClick={() => setSort("recent")}
             >
-              <span>{sort === "recent" ? "Gần đây nhất" : "Tên A–Z"}</span>
-              <ChevronDown size={14} />
+              Gần đây
             </button>
-            {openMenu === "sort" && (
-              <div className="popover-menu right">
-                {[
-                  ["recent", "Gần đây nhất"],
-                  ["az", "Tên A–Z"],
-                ].map(([k, lbl]) => (
-                  <button
-                    key={k}
-                    type="button"
-                    className={
-                      "popover-item " + (sort === k ? "is-selected" : "")
-                    }
-                    onClick={() => {
-                      setSort(k);
-                      setOpenMenu("");
-                    }}
-                  >
-                    <span>{lbl}</span>
-                    {sort === k && <Check size={14} />}
-                  </button>
-                ))}
-              </div>
-            )}
+            <button
+              type="button"
+              className={sort === "az" ? "is-active" : ""}
+              onClick={() => setSort("az")}
+            >
+              A–Z
+            </button>
           </div>
 
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={onCreateNew}
-          >
-            <Plus size={16} />
+          <button type="button" className="btn-primary" onClick={onCreateNew}>
+            <Plus size={15} />
             <span>Tạo website</span>
           </button>
         </div>
       </div>
 
       {recentProject && !query && (
-        <section className="resume-card" aria-label="Tiếp tục công việc gần nhất">
+        <section
+          className="resume-card"
+          aria-label="Tiếp tục công việc gần nhất"
+        >
           <div className="resume-thumb">
             <div className="site">
               <Scene
@@ -173,7 +126,7 @@ export function ProjectsView({
             </div>
           </div>
           <div className="resume-body">
-            <span className="eyebrow-tag">Tiếp tục công việc gần nhất</span>
+            <span className="eyebrow-tag">Tiếp tục gần nhất</span>
             <h2>{recentProject.name}</h2>
             <div className="project-status-row">
               <span
@@ -187,33 +140,29 @@ export function ProjectsView({
                   : "Đang thiết kế"}
               </span>
               <span className="meta-date">
-                <Clock size={13} /> Chỉnh sửa {formatDate(recentProject.updated)}
+                <Clock size={13} /> {formatDate(recentProject.updated)}
               </span>
             </div>
-            <p className="resume-note">
-              Bản lưu cục bộ trong tài khoản của bạn. Việc xuất bản tên miền là
-              bước riêng biệt sau khi tải mã nguồn.
-            </p>
             <button
               type="button"
               className="btn-primary"
               onClick={() => onOpenProject(recentProject)}
             >
-              Tiếp tục chỉnh sửa <ArrowRight size={16} />
+              Tiếp tục chỉnh sửa <ArrowRight size={15} />
             </button>
           </div>
         </section>
       )}
 
       {filtered.length > 0 ? (
-        <div className="template-grid projects-grid">
+        <div className="showcase-grid projects-grid">
           {filtered.map((item) => {
             const cover = covers[item.id];
             const isWire = cover?.frame === true;
             const tpl = templates[item.theme] || templates[0];
             return (
-              <article className="tpl-card project-card" key={item.id}>
-                <div className="tpl-preview-wrap">
+              <article className="motion-card project-card" key={item.id}>
+                <div className="motion-card-media">
                   <button
                     type="button"
                     className="tpl-thumb"
@@ -233,7 +182,7 @@ export function ProjectsView({
                       "project-card-badge " + (isWire ? "is-wire" : "is-design")
                     }
                   >
-                    {isWire ? "Đang dựng khung" : "Đang thiết kế"}
+                    {isWire ? "Khung" : "Giao diện"}
                   </span>
                 </div>
 
@@ -246,7 +195,7 @@ export function ProjectsView({
                     >
                       {item.name}
                     </button>
-                    <small>Chỉnh sửa {formatDate(item.updated)}</small>
+                    <small>{formatDate(item.updated)}</small>
                   </div>
                   <div className="project-card-actions">
                     <button
@@ -259,7 +208,7 @@ export function ProjectsView({
                         setRenameValue(item.name);
                       }}
                     >
-                      <Pencil size={15} />
+                      <Pencil size={14} />
                     </button>
                     <button
                       type="button"
@@ -268,7 +217,7 @@ export function ProjectsView({
                       aria-label={"Nhân bản " + item.name}
                       onClick={() => onDuplicateProject(item)}
                     >
-                      <Copy size={15} />
+                      <Copy size={14} />
                     </button>
                     <button
                       type="button"
@@ -277,7 +226,7 @@ export function ProjectsView({
                       aria-label={"Xóa " + item.name}
                       onClick={() => setDeleteTarget(item)}
                     >
-                      <Trash2 size={15} />
+                      <Trash2 size={14} />
                     </button>
                   </div>
                 </div>
@@ -287,7 +236,7 @@ export function ProjectsView({
         </div>
       ) : (
         <div className="empty-state">
-          <Folder size={36} className="empty-icon" />
+          <Folder size={32} className="empty-icon" />
           <h3>
             {query
               ? "Không tìm thấy dự án khớp từ khóa"
@@ -295,7 +244,7 @@ export function ProjectsView({
           </h3>
           <p>
             {query
-              ? "Thử tìm bằng tên khác hoặc xóa từ khóa tìm kiếm."
+              ? "Thử tìm bằng tên khác hoặc xóa từ khóa trên thanh tìm kiếm."
               : "Bắt đầu nhanh từ một mẫu có sẵn hoặc dựng khung trắng đen theo ý tưởng của bạn."}
           </p>
           <div className="empty-actions">
@@ -303,7 +252,7 @@ export function ProjectsView({
               <button
                 type="button"
                 className="btn-outline"
-                onClick={() => setQuery("")}
+                onClick={() => setQuery?.("")}
               >
                 Xóa tìm kiếm
               </button>
@@ -313,7 +262,7 @@ export function ProjectsView({
                 className="btn-primary"
                 onClick={onCreateNew}
               >
-                <Plus size={16} /> Tạo website đầu tiên
+                <Plus size={15} /> Tạo website đầu tiên
               </button>
             )}
           </div>
@@ -393,16 +342,16 @@ export function SavedView({
   items,
   covers,
   examples,
+  query = "",
+  setQuery,
   onOpenTemplate,
   onOpenPart,
-  onOpenEffect,
   onOpenComponent,
   onRemoveSaved,
   onGoExplore,
   onGoEffects,
 }) {
   const [group, setGroup] = useState("all");
-  const [query, setQuery] = useState("");
 
   const savedItems = useMemo(() => {
     return items
@@ -422,6 +371,11 @@ export function SavedView({
     return c;
   }, [savedItems]);
 
+  const visibleGroups = useMemo(
+    () => SAVED_GROUPS.filter((g) => !g.legacyOnly || (counts[g.id] || 0) > 0),
+    [counts],
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return savedItems.filter((item) => {
@@ -435,8 +389,8 @@ export function SavedView({
     website: "Website",
     frame: "Khung sườn",
     part: "Khối giao diện",
-    effect: "Hiệu ứng",
-    component: "Nút & thành phần",
+    component: "Hiệu ứng website",
+    effect: "Hiệu ứng khối cũ",
   };
 
   function handleOpen(item) {
@@ -454,59 +408,43 @@ export function SavedView({
       onOpenPart(item);
       return;
     }
-    if (item.savedGroup === "effect") {
-      const fxId = item.id.replace(/^fx-/, "");
-      onOpenEffect(fxId);
-      return;
-    }
     if (item.savedGroup === "component") {
       const compId = item.id.replace(/^comp-/, "");
       onOpenComponent(compId);
+      return;
+    }
+    if (item.savedGroup === "effect") {
+      onGoEffects();
     }
   }
 
   return (
     <div className="saved-view">
       <div className="page-head">
-        <h1 className="editorial-heading">
-          Kho <em>đã lưu</em>
-        </h1>
-        <div className="page-head-controls">
-          <div className="search-field">
-            <Search size={16} aria-hidden="true" />
-            <input
-              type="search"
-              aria-label="Tìm mục đã lưu"
-              placeholder="Tìm trong mục đã lưu…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            {query && (
-              <button
-                type="button"
-                className="clear-inline"
-                aria-label="Xóa từ khóa"
-                onClick={() => setQuery("")}
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
+        <div>
+          <h1 className="page-title">Đã lưu</h1>
+          <p className="page-sub">
+            Kho riêng cho mẫu, khung sườn, khối giao diện và hiệu ứng website
+            bạn đánh dấu.
+          </p>
         </div>
       </div>
 
       <div className="privacy-note">
         <ShieldCheck size={15} />
         <span>
-          Tài nguyên bạn lưu chỉ thuộc kho riêng của tài khoản này để mở lại
-          nhanh — Forma không tự động ghi nhớ gu hay dùng dữ liệu để huấn luyện
-          AI.
+          Tài nguyên bạn lưu chỉ thuộc kho riêng của tài khoản này — Forma không
+          tự động ghi nhớ gu hay dùng dữ liệu để huấn luyện AI.
         </span>
       </div>
 
-      <div className="filter-bar">
-        <div className="pill-scroll" role="tablist" aria-label="Nhóm tài nguyên đã lưu">
-          {SAVED_GROUPS.map((g) => (
+      <div className="discovery-bar">
+        <div
+          className="topic-rail"
+          role="tablist"
+          aria-label="Nhóm tài nguyên đã lưu"
+        >
+          {visibleGroups.map((g) => (
             <button
               key={g.id}
               type="button"
@@ -523,14 +461,10 @@ export function SavedView({
       </div>
 
       {filtered.length > 0 ? (
-        <div className="template-grid">
+        <div className="showcase-grid">
           {filtered.map((item) => {
             const grp = item.savedGroup;
             const tpl = templates[item.theme] || templates[0];
-            const fxObj =
-              grp === "effect"
-                ? SITE_EFFECTS.find((x) => x.id === item.id.replace(/^fx-/, ""))
-                : null;
             const compObj =
               grp === "component"
                 ? COMPONENT_EFFECTS.find(
@@ -539,8 +473,8 @@ export function SavedView({
                 : null;
 
             return (
-              <article className="tpl-card saved-card" key={item.id}>
-                <div className="tpl-preview-wrap">
+              <article className="motion-card saved-card" key={item.id}>
+                <div className="motion-card-media">
                   <button
                     type="button"
                     className="tpl-thumb"
@@ -552,7 +486,9 @@ export function SavedView({
                         <span className="saved-comp-pill">
                           {compObj?.defaultLabel || item.name}
                         </span>
-                        <small>{compObj?.interactionLabel || "Thành phần"}</small>
+                        <small>
+                          {compObj?.interactionLabel || "Hiệu ứng website"}
+                        </small>
                       </div>
                     ) : (
                       <div className="site">
@@ -580,24 +516,21 @@ export function SavedView({
                   </span>
                 </div>
 
-                <div className="tpl-meta">
-                  <button
-                    type="button"
-                    className="tpl-title-btn"
-                    onClick={() => handleOpen(item)}
-                  >
-                    <strong>{item.name}</strong>
-                    <span className="dot" aria-hidden="true">
-                      •
-                    </span>
-                    <span className="tpl-topic">
-                      {fxObj
-                        ? fxObj.triggerLabel
-                        : compObj
-                          ? compObj.interactionLabel
-                          : groupLabels[grp]}
-                    </span>
-                  </button>
+                <div className="project-card-meta">
+                  <div className="project-card-info">
+                    <button
+                      type="button"
+                      className="project-name-btn"
+                      onClick={() => handleOpen(item)}
+                    >
+                      {item.name}
+                    </button>
+                    <small>
+                      {compObj
+                        ? compObj.interactionLabel
+                        : groupLabels[grp]}
+                    </small>
+                  </div>
                   <button
                     type="button"
                     className="icon-btn danger"
@@ -605,7 +538,7 @@ export function SavedView({
                     aria-label={"Bỏ lưu " + item.name}
                     onClick={() => onRemoveSaved(item.id)}
                   >
-                    <Trash2 size={15} />
+                    <Trash2 size={14} />
                   </button>
                 </div>
               </article>
@@ -614,7 +547,7 @@ export function SavedView({
         </div>
       ) : (
         <div className="empty-state">
-          <Bookmark size={36} className="empty-icon" />
+          <Bookmark size={32} className="empty-icon" />
           <h3>
             {query
               ? "Không có mục đã lưu khớp từ khóa"
@@ -624,23 +557,35 @@ export function SavedView({
           </h3>
           <p>
             Nhấn biểu tượng trái tim trên mẫu thiết kế, khung sườn, hiệu ứng
-            hoặc đánh dấu khối trong trình chỉnh sửa để lưu vào đây.
+            website hoặc đánh dấu khối trong trình chỉnh sửa để lưu vào đây.
           </p>
           <div className="empty-actions">
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={onGoExplore}
-            >
-              Khám phá thiết kế
-            </button>
-            <button
-              type="button"
-              className="btn-outline"
-              onClick={onGoEffects}
-            >
-              Mở Thư viện hiệu ứng
-            </button>
+            {query ? (
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => setQuery?.("")}
+              >
+                Xóa tìm kiếm
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={onGoExplore}
+                >
+                  Khám phá mẫu
+                </button>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={onGoEffects}
+                >
+                  Mở Hiệu ứng website
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}

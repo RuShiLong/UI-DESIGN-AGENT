@@ -4,16 +4,18 @@ import {
   makeProject,
   applyBlockEffect,
   applyButtonEffect,
-  BLOCK_EFFECTS,
+  applyElementEffect,
   BUTTON_EFFECTS,
+  TEXT_LINK_EFFECTS,
 } from "../src/design.js";
 import {
   TOPICS,
   filterTemplates,
   classifySavedItem,
-  SITE_EFFECTS,
+  COMPONENT_CATEGORIES,
   COMPONENT_EFFECTS,
 } from "../src/catalog.js";
+import { generateEffectSnippet } from "../src/effectSnippets.js";
 
 test("Catalog defines exactly 13 approved topics and never fabricates templates for empty topics", () => {
   assert.equal(TOPICS.length, 13);
@@ -62,14 +64,12 @@ test("applyButtonEffect preserves text, url, layout and respects locked blocks",
   assert.equal(updatedBtn.x, btn.x);
   assert.equal(updatedBtn.y, btn.y);
 
-  // Non-button element must not receive button effect
   const ignored = applyButtonEffect(p, hero.id, title.id, "ripple", 1.0);
   assert.equal(
     ignored.blocks[0].elements.find((e) => e.id === title.id).btnEffect,
     undefined,
   );
 
-  // Locked block must stay untouched
   p.blocks[0].locked = true;
   const lockedAttempt = applyButtonEffect(p, hero.id, btn.id, "glow-border", 1);
   assert.equal(
@@ -78,7 +78,34 @@ test("applyButtonEffect preserves text, url, layout and respects locked blocks",
   );
 });
 
-test("classifySavedItem preserves legacy fav-* & part items and classifies new saved types", () => {
+test("applyElementEffect updates link/title/text, ignores button and respects locked blocks", () => {
+  const p = makeProject(0, "Du lịch Alps", false);
+  const hero = p.blocks[0];
+  const link = hero.elements.find((e) => e.type === "link");
+  const btn = hero.elements.find((e) => e.type === "button");
+  assert.ok(link && btn);
+
+  const updated = applyElementEffect(p, hero.id, link.id, "underline-slide", 1.3);
+  const updatedLink = updated.blocks[0].elements.find((e) => e.id === link.id);
+  assert.equal(updatedLink.elEffect, "underline-slide");
+  assert.equal(updatedLink.elEffectSpeed, 1.3);
+  assert.equal(updatedLink.text, link.text);
+
+  const ignoredBtn = applyElementEffect(p, hero.id, btn.id, "text-highlight", 1);
+  assert.equal(
+    ignoredBtn.blocks[0].elements.find((e) => e.id === btn.id).elEffect,
+    undefined,
+  );
+
+  p.blocks[0].locked = true;
+  const lockedAttempt = applyElementEffect(p, hero.id, link.id, "link-shift", 1);
+  assert.equal(
+    lockedAttempt.blocks[0].elements.find((e) => e.id === link.id).elEffect,
+    undefined,
+  );
+});
+
+test("classifySavedItem preserves legacy fav-*, fx-* & part items and classifies saved types", () => {
   assert.equal(classifySavedItem({ id: "fav-0", kind: "saved" }), "website");
   assert.equal(classifySavedItem({ id: "frame-1", kind: "saved" }), "frame");
   assert.equal(classifySavedItem({ id: "fx-zoom", kind: "saved" }), "effect");
@@ -90,25 +117,37 @@ test("classifySavedItem preserves legacy fav-* & part items and classifies new s
   assert.equal(classifySavedItem({ id: "p1", kind: "project" }), null);
 });
 
-test("All supported effects in catalog map to real engine effects in design.js", () => {
-  for (const fx of SITE_EFFECTS) {
-    if (fx.supported) {
-      assert.ok(
-        BLOCK_EFFECTS.includes(fx.id),
-        `Supported site effect ${fx.id} missing from BLOCK_EFFECTS`,
-      );
-    } else {
-      assert.ok(fx.previewNote, `Preview-only effect ${fx.id} must have previewNote`);
-    }
+test("Website Effects defines 16 categories with real items, valid engine mappings and reduced-motion snippets", () => {
+  assert.equal(COMPONENT_CATEGORIES.length, 16);
+  for (const cat of COMPONENT_CATEGORIES) {
+    const inCat = COMPONENT_EFFECTS.filter((c) => c.category === cat.id);
+    assert.ok(
+      inCat.length >= 2,
+      `Category ${cat.id} should have at least 2 effects, got ${inCat.length}`,
+    );
   }
   for (const comp of COMPONENT_EFFECTS) {
     if (comp.supported) {
-      assert.ok(
-        BUTTON_EFFECTS.includes(comp.id),
-        `Supported button effect ${comp.id} missing from BUTTON_EFFECTS`,
-      );
+      if (comp.applyMode === "button") {
+        assert.ok(
+          BUTTON_EFFECTS.includes(comp.id),
+          `Supported button effect ${comp.id} missing from BUTTON_EFFECTS`,
+        );
+      } else if (comp.applyMode === "element") {
+        assert.ok(
+          TEXT_LINK_EFFECTS.includes(comp.id),
+          `Supported element effect ${comp.id} missing from TEXT_LINK_EFFECTS`,
+        );
+      } else {
+        assert.fail(`Unexpected applyMode for supported ${comp.id}: ${comp.applyMode}`);
+      }
     } else {
-      assert.ok(comp.previewNote, `Preview-only component ${comp.id} must have previewNote`);
+      assert.ok(
+        comp.previewNote,
+        `Snippet-only component ${comp.id} must have previewNote`,
+      );
     }
+    const code = generateEffectSnippet(comp, { speed: 1.2 });
+    assert.ok(code.includes("prefers-reduced-motion"), `Snippet for ${comp.id} missing reduced-motion guard`);
   }
 });

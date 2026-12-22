@@ -22,13 +22,20 @@ try {
     p.getByRole("button", { name: s, exact: true }).first().click();
   const root = process.env.URL || "http://127.0.0.1:4173";
 
-  // 1. Home page & two starting methods
+  // 1. Unified Home + Explore page (MotionSites layout + AI chat box)
   await p.goto(root);
-  await p.getByRole("heading", { name: /Bạn muốn tạo website gì/i }).waitFor();
-  await p.getByRole("button", { name: "Chọn mẫu", exact: true }).waitFor();
-  await p.getByRole("button", { name: "Dựng khung", exact: true }).waitFor();
+  await p.getByRole("heading", { name: /Mô tả website bạn muốn dựng/i }).waitFor();
+  await p.locator(".ai-chat-box textarea").waitFor();
+  await p.getByRole("button", { name: "Dựng khung trước", exact: true }).waitFor();
+  await p.getByRole("button", { name: "Tạo nhanh từ mẫu", exact: true }).waitFor();
+  assert.equal(await p.locator(".motion-card").count(), 12);
+  await p.screenshot({ path: ".tmp/home-unified.png" });
 
-  // Save Alpine on Home, verify in Saved, open detail preview & toggle Wireframe/Design
+  // Verify legacy #explore hash opens unified page cleanly
+  await p.goto(root + "/#explore");
+  await p.locator(".ai-chat-box textarea").waitFor();
+
+  // Save Alpine on unified page, verify in Saved, open preview & toggle Wireframe/Design
   await p.getByRole("button", { name: "Lưu mẫu Alpine" }).first().click();
   await click("Đã lưu");
   await click("Mở Alpine");
@@ -38,7 +45,7 @@ try {
   await click("Xem điện thoại");
   await click("Dùng mẫu này");
 
-  // 2. Editor flow: edit title, test uppercase "To hơn" local chat, lock block, change style, export ZIP
+  // 2. Editor flow: edit title, lock block, change style, save block, export ZIP
   await p.locator(".canvas .title").first().click();
   await p.getByLabel("Nội dung", { exact: true }).fill("ALPS");
   await click("Khóa khối");
@@ -66,11 +73,12 @@ try {
     let files = unzipSync(fs.readFileSync(await (await dl).path()));
     let html = strFromU8(files["index.html"]);
     assert.equal(html.match(/<section/g).length, count);
-    assert.ok(!html.includes("max-width: 390px"), "Exported HTML must not hardcode 390px");
     assert.ok(
-      html.includes("ALPS") &&
-        files["assets/photo-0.jpg"] &&
-        files["style.css"],
+      !html.includes("max-width: 390px"),
+      "Exported HTML must not hardcode 390px",
+    );
+    assert.ok(
+      html.includes("ALPS") && files["assets/photo-0.jpg"] && files["style.css"],
     );
     fs.mkdirSync(".tmp/export/assets", { recursive: true });
     for (const [k, v] of Object.entries(files)) {
@@ -94,26 +102,17 @@ try {
   await click("Đóng");
   await click("Quay lại");
 
-  // 3. Idea + attachments preservation across pages + Wireframe flow
-  await p.getByRole("button", { name: "Forma — Về trang chủ" }).click();
-  await p.locator("textarea").fill("Trang giới thiệu tai nghe không dây");
+  // 3. AI Chat Box idea + attachments + Wireframe flow
+  await p.getByRole("button", { name: "Forma — Về trang chính" }).click();
+  await p.locator(".ai-chat-box textarea").fill("Trang giới thiệu tai nghe không dây");
   await p
-    .locator("input[type=file]")
+    .locator(".ai-chat-box input[type=file]")
     .setInputFiles(["public/11.jpg", "public/1.jpg"]);
   await p.locator(".composer-files img").first().waitFor();
-
-  // Pressing Enter must NOT auto-start a flow
-  await p.locator("textarea").press("Enter");
-  await p.getByText("Chọn một cách bắt đầu bên dưới").waitFor();
-
-  // Switching to Explore must preserve idea & attachments
-  await click("Khám phá");
-  await p.getByText("Trang giới thiệu tai nghe không dây").waitFor();
   await p.getByText("2 tệp đính kèm").waitFor();
 
-  // Return Home and start Wireframe flow
-  await p.getByRole("button", { name: "Forma — Về trang chủ" }).click();
-  await click("Dựng khung");
+  // Submit in default "Dựng khung trước" mode via circular submit button
+  await p.locator(".chat-send-btn").click();
   await p.locator(".wire").first().waitFor();
   await p.screenshot({ path: ".tmp/frame.png" });
   await click("Ghép từ mẫu khác");
@@ -123,9 +122,9 @@ try {
   await click("Duyệt & chọn mẫu");
   await click("Pulse");
 
-  // 4. Mobile editor responsive check (390px & 375px)
+  // 4. Mobile editor responsive check (390px)
   await p.setViewportSize({ width: 390, height: 844 });
-  await p.waitForTimeout(450);
+  await p.waitForTimeout(400);
   await p.screenshot({ path: ".tmp/small.png" });
   assert.equal(
     await p.evaluate(() => document.documentElement.scrollWidth),
@@ -141,32 +140,56 @@ try {
   // Verify 2 projects exist
   await p.locator(".project-card").nth(1).waitFor();
   assert.equal(await p.locator(".project-card").count(), 2);
-
-  // 5. Effects Library check (Site Effects + Button Effects + 375px overflow check)
   await p.setViewportSize({ width: 1440, height: 940 });
-  await click("Hiệu ứng");
-  await p.getByRole("heading", { name: "Phóng ảnh" }).waitFor();
-  await click("Khung sườn");
-  await p.locator(".studio-viewport .wire").first().waitFor();
-  await click("Giao diện");
-  await p.getByRole("tab", { name: "Nút & thành phần", exact: true }).click();
-  await p.getByRole("heading", { name: "Mũi tên trượt" }).waitFor();
+  await p.screenshot({ path: ".tmp/projects.png" });
 
-  // Check 375px mobile overflow on Home, Explore, Effects
-  await p.setViewportSize({ width: 375, height: 812 });
-  for (const label of ["Forma — Về trang chủ", "Khám phá", "Hiệu ứng"]) {
-    if (label === "Forma — Về trang chủ") {
-      await p.getByRole("button", { name: label }).click();
-    } else {
-      await p.locator(".mobile-bottom-nav").getByRole("button", { name: label }).click();
+  // 5. "Hiệu ứng website" verification (NO "Website & khối giao diện" tab, 16 categories, interactive + apply + code)
+  await click("Hiệu ứng website");
+  await p.getByRole("heading", { name: "Hiệu ứng website", exact: true }).waitFor();
+  assert.equal(
+    await p.getByText("Website & khối giao diện").count(),
+    0,
+    "Old Website & khối giao diện section must be removed",
+  );
+  // 16 component categories + "Tất cả" = 17 tabs
+  assert.equal(await p.locator('.effects-cat-bar [role="tab"]').count(), 17);
+  await p.getByRole("heading", { name: "Mũi tên trượt" }).waitFor();
+  await p.screenshot({ path: ".tmp/effects-website.png" });
+
+  // Switch to Liên kết & Chữ (applies directly to project) & Thu gọn / FAQ (standalone snippet)
+  await p.getByRole("tab", { name: /Liên kết & Chữ/ }).click();
+  await p.getByRole("heading", { name: "Gạch chân trượt" }).waitFor();
+  await p.getByRole("button", { name: /Áp dụng vào dự án/ }).click();
+  await p.getByRole("button", { name: "Xác nhận áp dụng", exact: true }).click();
+  await p.getByRole("button", { name: "Hoàn tác", exact: true }).waitFor();
+
+  await p.getByRole("tab", { name: /Thu gọn \/ FAQ/ }).click();
+  await p.getByRole("heading", { name: "Mở mượt chiều cao" }).waitFor();
+  await p.locator('[title="Xem hoặc ẩn mã"]').click();
+  await p.locator(".snippet-box").waitFor();
+
+  // 6. Responsive overflow checks across 1440, 1024, 768, 390, 375px + reduced motion
+  for (const [vw, vh] of [
+    [1440, 940],
+    [1024, 768],
+    [768, 900],
+    [390, 844],
+    [375, 812],
+  ]) {
+    await p.setViewportSize({ width: vw, height: vh });
+    for (const target of ["home", "effects", "projects", "saved"]) {
+      await p.goto(`${root}/#${target}`);
+      await p.waitForTimeout(160);
+      const sw = await p.evaluate(() => document.documentElement.scrollWidth);
+      assert.ok(sw <= vw, `Horizontal overflow at ${vw}px on #${target}: ${sw}`);
     }
-    await p.waitForTimeout(200);
-    const sw = await p.evaluate(() => document.documentElement.scrollWidth);
-    assert.ok(sw <= 375, `Horizontal overflow at 375px on ${label}: ${sw}`);
   }
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.goto(`${root}/#effects`);
+  await p.waitForTimeout(150);
 
   assert.deepEqual(errors, []);
-  console.log("Browser smoke passed");
+  console.log("Browser smoke passed (all flows + 16 Website Effects categories + 5 viewports)");
 } finally {
   await b.close();
 }

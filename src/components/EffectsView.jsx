@@ -1,15 +1,11 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
-  Search,
   Filter,
   Heart,
-  Monitor,
-  Smartphone,
-  RotateCcw,
   ArrowRight,
   ArrowUpRight,
-  Play,
   ChevronDown,
+  ChevronRight,
   Lock,
   Check,
   X,
@@ -18,39 +14,22 @@ import {
   Undo2,
   Info,
   Menu as MenuIcon,
+  Bell,
+  Copy,
+  Code2,
+  Plus,
+  Minus,
+  Search as SearchIcon,
 } from "lucide-react";
+import { applyButtonEffect, applyElementEffect } from "../design";
 import {
-  templates,
-  applyBlockEffect,
-  applyButtonEffect,
-} from "../design";
-import {
-  SITE_EFFECTS,
   COMPONENT_CATEGORIES,
   INTERACTION_FILTERS,
   COMPONENT_EFFECTS,
-  TOPICS,
 } from "../catalog";
+import { generateEffectSnippet } from "../effectSnippets";
 import { Scene } from "../Page";
 import { api } from "../io";
-
-const TRIGGER_PILLS = [
-  { id: "all", label: "Tất cả" },
-  { id: "scroll", label: "Khi cuộn" },
-  { id: "appear", label: "Khi xuất hiện" },
-  { id: "hover", label: "Di chuột" },
-  { id: "click", label: "Khi nhấn" },
-];
-
-const SECTION_TYPES = [
-  "Tất cả",
-  "Hero",
-  "Hình ảnh",
-  "Văn bản",
-  "Chuyển trang",
-  "Thư viện ảnh",
-  "Nền",
-];
 
 function InteractiveButtonDemo({
   comp,
@@ -64,30 +43,22 @@ function InteractiveButtonDemo({
   const [tapActive, setTapActive] = useState(false);
 
   const label = custom?.label ?? comp.defaultLabel ?? "Khám phá";
-  const bg = custom?.color ?? comp.defaultColor ?? "#111111";
+  const bg = custom?.color ?? comp.defaultColor ?? "#f4f4f6";
   const radius = custom?.radius ?? comp.defaultRadius ?? 999;
   const iconType = custom?.icon ?? comp.defaultIcon ?? "none";
-
-  const isLightBg = bg.toLowerCase() === "#ffffff";
-  const fg = isLightBg ? "#111111" : (comp.defaultTextColor || "#ffffff");
-
+  const isLightBg =
+    bg.toLowerCase() === "#ffffff" || bg.toLowerCase() === "#f4f4f6";
+  const fg = isLightBg ? "#0b0b0d" : comp.defaultTextColor || "#ffffff";
   const active = forceActive || tapActive;
 
-  function triggerSafeSimulation(e) {
+  function triggerSim(e) {
     e.stopPropagation();
     onInteract?.();
-    if (comp.id === "loading-success") {
+    if (comp.id === "loading-success" || comp.id === "download-progress") {
       if (phase !== "idle") return;
       setPhase("loading");
-      setTimeout(() => setPhase("success"), Math.round(900 / speed));
+      setTimeout(() => setPhase("success"), Math.round(950 / speed));
       setTimeout(() => setPhase("idle"), Math.round(2400 / speed));
-      return;
-    }
-    if (comp.id === "download-progress") {
-      if (phase !== "idle") return;
-      setPhase("loading");
-      setTimeout(() => setPhase("success"), Math.round(1150 / speed));
-      setTimeout(() => setPhase("idle"), Math.round(2600 / speed));
       return;
     }
     setTapActive(true);
@@ -114,7 +85,7 @@ function InteractiveButtonDemo({
         .join(" ")}
       style={{
         "--demo-bg": bg,
-        "--demo-alt": comp.defaultAltColor || "#00000033",
+        "--demo-alt": comp.defaultAltColor || "rgba(255,255,255,0.16)",
         "--demo-fg": fg,
         "--demo-radius": radius >= 999 ? "999px" : radius + "px",
         "--demo-speed": String(speed),
@@ -123,13 +94,14 @@ function InteractiveButtonDemo({
             ? `translate(${mag.x}px, ${mag.y}px)`
             : undefined,
       }}
-      onClick={triggerSafeSimulation}
+      onClick={triggerSim}
       onMouseMove={(e) => {
         if (comp.id !== "magnetic" || forceActive) return;
         const rect = e.currentTarget.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width - 0.5) * 18;
-        const y = ((e.clientY - rect.top) / rect.height - 0.5) * 12;
-        setMag({ x, y });
+        setMag({
+          x: ((e.clientX - rect.left) / rect.width - 0.5) * 18,
+          y: ((e.clientY - rect.top) / rect.height - 0.5) * 12,
+        });
       }}
       onMouseLeave={() => {
         if (comp.id === "magnetic") setMag({ x: 0, y: 0 });
@@ -188,160 +160,787 @@ function InteractiveButtonDemo({
   );
 }
 
-function InteractiveComponentDemo({ comp, forceActive = false, speed = 1 }) {
+function InteractiveWidgetDemo({
+  comp,
+  custom,
+  forceActive = false,
+  speed = 1,
+}) {
   const [on, setOn] = useState(forceActive);
-  const [tabIdx, setTabIdx] = useState(forceActive ? 1 : 0);
-  const [inputVal, setInputVal] = useState(forceActive ? "Forma Studio" : "");
+  const [idx, setIdx] = useState(forceActive ? 1 : 0);
+  const [val, setVal] = useState(forceActive ? "Forma Studio" : "");
+  const [num, setNum] = useState(forceActive ? 64 : 38);
+  const [count, setCount] = useState(forceActive ? 4 : 2);
+  const [spot, setSpot] = useState({ x: 50, y: 50 });
 
   useEffect(() => {
     setOn(forceActive);
-    setTabIdx(forceActive ? 1 : 0);
-    setInputVal(forceActive ? "Forma Studio" : "");
+    setIdx(forceActive ? 1 : 0);
+    setVal(forceActive ? "Forma Studio" : "");
+    setNum(forceActive ? 68 : 42);
   }, [forceActive, comp.id]);
 
-  const style = { "--demo-speed": String(speed) };
+  const label = custom?.label || comp.defaultLabel || comp.name;
+  const color = custom?.color || comp.defaultColor || "#f4f4f6";
+  const radius = custom?.radius ?? comp.defaultRadius ?? 12;
+  const style = {
+    "--demo-speed": String(speed),
+    "--demo-accent": color,
+    "--demo-radius": radius >= 999 ? "999px" : radius + "px",
+  };
+  const stop = (e) => e.stopPropagation();
 
-  if (comp.id === "icon-heart-pop") {
-    return (
-      <button
-        type="button"
-        style={style}
-        className={"demo-icon-btn " + (on ? "is-on" : "")}
-        aria-pressed={on}
-        aria-label="Thử biểu tượng lưu"
-        onClick={(e) => {
-          e.stopPropagation();
-          setOn(!on);
-        }}
-      >
-        <Heart size={22} fill={on ? "currentColor" : "none"} />
-      </button>
-    );
-  }
-  if (comp.id === "icon-menu-morph") {
-    return (
-      <button
-        type="button"
-        style={style}
-        className={"demo-icon-btn " + (on ? "is-on" : "")}
-        aria-pressed={on}
-        aria-label="Thử biểu tượng menu"
-        onClick={(e) => {
-          e.stopPropagation();
-          setOn(!on);
-        }}
-      >
-        {on ? <X size={21} /> : <MenuIcon size={21} />}
-      </button>
-    );
-  }
-  if (comp.id === "card-lift") {
-    return (
-      <div
-        style={style}
-        className={"demo-mini-card " + (forceActive || on ? "is-lifted" : "")}
-        onClick={(e) => {
-          e.stopPropagation();
-          setOn(!on);
-        }}
-      >
-        <div className="demo-mini-card-media" />
-        <div className="demo-mini-card-line w70" />
-        <div className="demo-mini-card-line w45" />
-      </div>
-    );
-  }
-  if (comp.id === "input-float") {
-    return (
-      <div
-        style={style}
-        className={
-          "demo-float-field " + (forceActive || inputVal ? "has-val" : "")
-        }
-        onClick={(e) => e.stopPropagation()}
-      >
-        <input
-          type="text"
-          value={inputVal}
-          aria-label="Thử ô nhập nhãn nổi"
-          onChange={(e) => setInputVal(e.target.value)}
-          placeholder=" "
-        />
-        <label>Tên dự án</label>
-      </div>
-    );
-  }
-  if (comp.id === "switch-spring") {
-    return (
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        aria-label="Thử công tắc đàn hồi"
-        style={style}
-        className={"toggle-switch demo-switch " + (on ? "is-on" : "")}
-        onClick={(e) => {
-          e.stopPropagation();
-          setOn(!on);
-        }}
-      >
-        <span className="toggle-thumb" />
-      </button>
-    );
-  }
-  if (comp.id === "menu-pill-slide") {
-    return (
-      <div
-        style={style}
-        className="demo-seg-menu"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {["Tổng quan", "Mẫu", "Xuất mã"].map((lbl, idx) => (
-          <button
-            key={lbl}
-            type="button"
-            className={tabIdx === idx ? "is-active" : ""}
-            onClick={() => setTabIdx(idx)}
-          >
-            {lbl}
-          </button>
-        ))}
-      </div>
-    );
-  }
-  if (comp.id === "loading-shimmer") {
-    return (
-      <div style={style} className="demo-skeleton" aria-label="Khung chờ tải">
-        <div className="skel-box" />
-        <div className="skel-line w80" />
-        <div className="skel-line w55" />
-      </div>
-    );
-  }
-  return (
-    <div style={style} className="demo-feedback-wrap">
-      <button
-        type="button"
-        className="btn-outline demo-trigger-sm"
-        onClick={(e) => {
-          e.stopPropagation();
-          setOn(!on);
-        }}
-      >
-        {on ? "Ẩn phản hồi" : "Xem phản hồi"}
-      </button>
-      {on && (
-        <div className="demo-toast-pill" role="status">
-          <Check size={14} /> Đã lưu thay đổi
+  switch (comp.id) {
+    // 2. Link & Text
+    case "underline-slide":
+    case "text-highlight":
+    case "link-shift":
+    case "text-fade-up":
+      return (
+        <button
+          type="button"
+          style={style}
+          className={`w-link w-link-${comp.id} ${forceActive || on ? "is-forced" : ""}`}
+          onClick={(e) => {
+            stop(e);
+            setOn((v) => !v);
+          }}
+        >
+          {label}
+        </button>
+      );
+
+    // 3. Card
+    case "card-lift":
+    case "card-media-zoom":
+    case "card-action-reveal":
+      return (
+        <div
+          style={style}
+          className={`w-card w-card-${comp.id} ${forceActive || on ? "is-forced" : ""}`}
+          onClick={(e) => {
+            stop(e);
+            setOn((v) => !v);
+          }}
+        >
+          <div className="w-card-media">
+            {comp.id === "card-action-reveal" && (
+              <span className="w-card-float-btn">{label}</span>
+            )}
+          </div>
+          <div className="w-card-row">
+            <strong>{comp.id === "card-action-reveal" ? "Ghế gỗ sồi" : label}</strong>
+            <span>2,4 triệu</span>
+          </div>
         </div>
-      )}
-    </div>
-  );
+      );
+    case "card-flip":
+      return (
+        <button
+          type="button"
+          style={style}
+          className={`w-flip-card ${forceActive || on ? "is-flipped" : ""}`}
+          onClick={(e) => {
+            stop(e);
+            setOn((v) => !v);
+          }}
+        >
+          <span className="w-flip-face w-flip-front">
+            <strong>{label}</strong>
+            <small>Nhấn để lật</small>
+          </span>
+          <span className="w-flip-face w-flip-back">
+            <strong>40h pin · ANC</strong>
+            <small>Bluetooth 5.4</small>
+          </span>
+        </button>
+      );
+
+    // 4. Input & Form
+    case "input-float":
+      return (
+        <div
+          style={style}
+          className={`demo-float-field ${forceActive || val ? "has-val" : ""}`}
+          onClick={stop}
+        >
+          <input
+            type="text"
+            value={val}
+            aria-label={label}
+            onChange={(e) => setVal(e.target.value)}
+            placeholder=" "
+          />
+          <label>{label}</label>
+        </div>
+      );
+    case "input-underline":
+      return (
+        <div
+          style={style}
+          className={`w-line-field ${forceActive || val ? "is-forced" : ""}`}
+          onClick={stop}
+        >
+          <input
+            type="text"
+            value={val}
+            aria-label={label}
+            placeholder={label}
+            onChange={(e) => setVal(e.target.value)}
+          />
+          <span className="w-line-bar" aria-hidden="true" />
+        </div>
+      );
+    case "input-error-shake":
+      return (
+        <div style={style} className="w-err-wrap" onClick={stop}>
+          <input
+            type="text"
+            readOnly
+            value="0901-abc"
+            aria-label={label}
+            className={`w-err-input ${forceActive || on ? "is-err" : ""}`}
+          />
+          <button
+            type="button"
+            className="w-mini-btn"
+            onClick={() => {
+              setOn(false);
+              requestAnimationFrame(() => setOn(true));
+            }}
+          >
+            Kiểm tra
+          </button>
+        </div>
+      );
+    case "input-search-expand":
+      return (
+        <div
+          style={style}
+          className={`w-search-exp ${forceActive || on ? "is-open" : ""}`}
+          onClick={stop}
+        >
+          <SearchIcon size={14} />
+          <input
+            type="text"
+            value={val}
+            aria-label={label}
+            placeholder={label}
+            onFocus={() => setOn(true)}
+            onBlur={() => !val && setOn(false)}
+            onChange={(e) => setVal(e.target.value)}
+          />
+        </div>
+      );
+
+    // 5. Selection controls
+    case "switch-spring":
+      return (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-label={label}
+          style={style}
+          className={`toggle-switch demo-switch ${on ? "is-on" : ""}`}
+          onClick={(e) => {
+            stop(e);
+            setOn((v) => !v);
+          }}
+        >
+          <span className="toggle-thumb" />
+        </button>
+      );
+    case "checkbox-draw":
+      return (
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={on}
+          style={style}
+          className={`w-check-row ${on ? "is-on" : ""}`}
+          onClick={(e) => {
+            stop(e);
+            setOn((v) => !v);
+          }}
+        >
+          <span className="w-check-box">{on && <Check size={13} />}</span>
+          <span>{label}</span>
+        </button>
+      );
+    case "radio-pulse":
+      return (
+        <div style={style} className="w-radio-group" onClick={stop}>
+          {["Chuyển khoản", "Tiền mặt"].map((opt, i) => (
+            <button
+              key={opt}
+              type="button"
+              role="radio"
+              aria-checked={idx === i}
+              className={`w-radio-item ${idx === i ? "is-on" : ""}`}
+              onClick={() => setIdx(i)}
+            >
+              <span className="w-radio-dot" />
+              <span>{opt}</span>
+            </button>
+          ))}
+        </div>
+      );
+    case "variant-chip-pop":
+      return (
+        <div style={style} className="w-variant-row" onClick={stop}>
+          {["S", "M", "L", "XL"].map((s, i) => (
+            <button
+              key={s}
+              type="button"
+              className={`w-var-chip ${idx === i ? "is-on" : ""}`}
+              onClick={() => setIdx(i)}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      );
+
+    // 6. Icons
+    case "icon-heart-pop":
+      return (
+        <button
+          type="button"
+          style={style}
+          className={`demo-icon-btn ${on ? "is-on is-heart" : ""}`}
+          aria-pressed={on}
+          aria-label={label}
+          onClick={(e) => {
+            stop(e);
+            setOn((v) => !v);
+          }}
+        >
+          <Heart size={20} fill={on ? "currentColor" : "none"} />
+        </button>
+      );
+    case "icon-menu-morph":
+      return (
+        <button
+          type="button"
+          style={style}
+          className={`demo-icon-btn ${on ? "is-on" : ""}`}
+          aria-pressed={on}
+          aria-label={label}
+          onClick={(e) => {
+            stop(e);
+            setOn((v) => !v);
+          }}
+        >
+          {on ? <X size={20} /> : <MenuIcon size={20} />}
+        </button>
+      );
+    case "icon-copy-check":
+      return (
+        <button
+          type="button"
+          style={style}
+          className={`demo-icon-btn ${on ? "is-on is-ok" : ""}`}
+          aria-label={label}
+          onClick={(e) => {
+            stop(e);
+            setOn(true);
+            setTimeout(() => setOn(false), Math.round(1400 / speed));
+          }}
+        >
+          {on ? <Check size={19} /> : <Copy size={18} />}
+        </button>
+      );
+    case "icon-bell-ring":
+      return (
+        <button
+          type="button"
+          style={style}
+          className={`demo-icon-btn w-bell ${forceActive || on ? "is-ring" : ""}`}
+          aria-label={label}
+          onClick={(e) => {
+            stop(e);
+            setOn(false);
+            requestAnimationFrame(() => setOn(true));
+          }}
+        >
+          <Bell size={19} />
+        </button>
+      );
+
+    // 7. Navbar
+    case "menu-pill-slide":
+      return (
+        <div style={style} className="demo-seg-menu" onClick={stop}>
+          {["Trang chủ", "Sản phẩm", "Bảng giá"].map((lbl, i) => (
+            <button
+              key={lbl}
+              type="button"
+              className={idx === i ? "is-active" : ""}
+              onClick={() => setIdx(i)}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+      );
+    case "navbar-shrink":
+      return (
+        <div style={style} className="w-nav-demo" onClick={stop}>
+          <div className={`w-nav-bar ${forceActive || on ? "is-scrolled" : ""}`}>
+            <strong>Forma</strong>
+            <span>Mẫu · Giá · Liên hệ</span>
+          </div>
+          <button
+            type="button"
+            className="w-mini-btn"
+            onClick={() => setOn((v) => !v)}
+          >
+            {on ? "Đầu trang" : "Giả lập cuộn"}
+          </button>
+        </div>
+      );
+    case "navbar-dropdown":
+      return (
+        <div style={style} className="w-drop-wrap" onClick={stop}>
+          <button
+            type="button"
+            className="w-mini-btn"
+            onClick={() => setOn((v) => !v)}
+          >
+            {label} <ChevronDown size={13} />
+          </button>
+          <div className={`w-drop-panel ${forceActive || on ? "is-open" : ""}`}>
+            <span>Landing page</span>
+            <span>Cửa hàng</span>
+            <span>Dashboard</span>
+          </div>
+        </div>
+      );
+
+    // 8. Tabs
+    case "tabs-indicator":
+    case "tabs-panel-fade":
+      return (
+        <div style={style} className="w-tabs-wrap" onClick={stop}>
+          <div className="w-tabs-head">
+            {["Tổng quan", "Thông số", "Đánh giá"].map((t, i) => (
+              <button
+                key={t}
+                type="button"
+                className={idx === i ? "is-active" : ""}
+                onClick={() => setIdx(i)}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <div className="w-tabs-body" key={idx}>
+            {idx === 0
+              ? "Tóm tắt lợi ích cốt lõi của sản phẩm."
+              : idx === 1
+                ? "Chuẩn tương thích máy tính và điện thoại."
+                : "4,9/5 từ các nhóm thử nghiệm."}
+          </div>
+        </div>
+      );
+    case "tabs-pricing-toggle":
+      return (
+        <div style={style} className="w-price-wrap" onClick={stop}>
+          <div className="demo-seg-menu">
+            <button
+              type="button"
+              className={!on ? "is-active" : ""}
+              onClick={() => setOn(false)}
+            >
+              Tháng
+            </button>
+            <button
+              type="button"
+              className={on ? "is-active" : ""}
+              onClick={() => setOn(true)}
+            >
+              Năm (-20%)
+            </button>
+          </div>
+          <strong className="w-price-num">
+            {on ? "390.000đ" : "490.000đ"}
+            <small>/tháng</small>
+          </strong>
+        </div>
+      );
+
+    // 9. Accordion
+    case "accordion-smooth":
+    case "accordion-plus-rotate":
+      return (
+        <div
+          style={style}
+          className={`w-acc ${forceActive || on ? "is-open" : ""}`}
+          onClick={stop}
+        >
+          <button
+            type="button"
+            className="w-acc-btn"
+            aria-expanded={forceActive || on}
+            onClick={() => setOn((v) => !v)}
+          >
+            <span>{label}</span>
+            <Plus size={14} className="w-acc-icon" />
+          </button>
+          <div className="w-acc-body">
+            <div>Xuất trọn gói HTML, CSS và thư mục ảnh chạy độc lập.</div>
+          </div>
+        </div>
+      );
+
+    // 10. Gallery
+    case "gallery-frame-zoom":
+      return (
+        <div
+          style={style}
+          className={`w-gal-zoom ${forceActive || on ? "is-forced" : ""}`}
+          onClick={(e) => {
+            stop(e);
+            setOn((v) => !v);
+          }}
+        >
+          <img src="/11.jpg" alt="" draggable="false" />
+          <span className="w-gal-cap">{label}</span>
+        </div>
+      );
+    case "gallery-before-after":
+      return (
+        <div style={style} className="w-compare" onClick={stop}>
+          <div className="w-compare-stage">
+            <img src="/11.jpg" alt="" draggable="false" />
+            <div className="w-compare-wire" style={{ width: `${num}%` }}>
+              <span>KHUNG</span>
+            </div>
+            <div className="w-compare-line" style={{ left: `${num}%` }} />
+          </div>
+          <input
+            type="range"
+            min="15"
+            max="85"
+            aria-label="Kéo so sánh trước và sau"
+            value={num}
+            onChange={(e) => setNum(Number(e.target.value))}
+          />
+        </div>
+      );
+    case "gallery-clip-reveal":
+      return (
+        <button
+          type="button"
+          style={style}
+          className={`w-clip-box ${forceActive || on ? "is-open" : ""}`}
+          onClick={(e) => {
+            stop(e);
+            setOn((v) => !v);
+          }}
+        >
+          <img src="/4.jpg" alt="" draggable="false" />
+          <span className="w-gal-cap">{on ? "Thu gọn" : "Nhấn mở ảnh"}</span>
+        </button>
+      );
+
+    // 11. Table & List
+    case "table-row-hover":
+    case "list-stagger-enter":
+    case "table-row-expand":
+      return (
+        <div style={style} className="w-table-demo" onClick={stop}>
+          {["Đơn #204 · 1,2tr", "Đơn #205 · 860k"].map((row, i) => (
+            <button
+              key={row}
+              type="button"
+              className={`w-table-row ${idx === i ? "is-active" : ""}`}
+              style={{ "--row-i": i }}
+              onClick={() => setIdx(idx === i && comp.id === "table-row-expand" ? -1 : i)}
+            >
+              <span>{row}</span>
+              <small>{idx === i ? "Đã chọn" : "Chi tiết"}</small>
+            </button>
+          ))}
+          {comp.id === "table-row-expand" && idx >= 0 && (
+            <div className="w-table-extra">Giao dự kiến: 24/12 · Thanh toán xong</div>
+          )}
+        </div>
+      );
+
+    // 12. Slider & Picker
+    case "slider-bubble":
+      return (
+        <div style={style} className="w-slider-demo" onClick={stop}>
+          <div className="w-slider-top">
+            <span>{label}</span>
+            <strong>{num} tr</strong>
+          </div>
+          <input
+            type="range"
+            min="10"
+            max="100"
+            aria-label={label}
+            value={num}
+            onChange={(e) => setNum(Number(e.target.value))}
+          />
+        </div>
+      );
+    case "slot-picker-select":
+      return (
+        <div style={style} className="w-slots" onClick={stop}>
+          {[
+            { t: "09:00", full: false },
+            { t: "10:30", full: false },
+            { t: "14:00", full: true },
+            { t: "16:00", full: false },
+          ].map((slot, i) => (
+            <button
+              key={slot.t}
+              type="button"
+              disabled={slot.full}
+              className={`w-slot-btn ${idx === i ? "is-on" : ""}`}
+              onClick={() => setIdx(i)}
+            >
+              {slot.t}
+            </button>
+          ))}
+        </div>
+      );
+    case "stepper-count":
+      return (
+        <div style={style} className="w-stepper" onClick={stop}>
+          <button
+            type="button"
+            aria-label="Giảm"
+            onClick={() => setCount((c) => Math.max(1, c - 1))}
+          >
+            <Minus size={13} />
+          </button>
+          <strong key={count} className="w-stepper-val">
+            {count}
+          </strong>
+          <button
+            type="button"
+            aria-label="Tăng"
+            onClick={() => setCount((c) => Math.min(99, c + 1))}
+          >
+            <Plus size={13} />
+          </button>
+        </div>
+      );
+
+    // 13. Loading
+    case "loading-shimmer":
+      return (
+        <div style={style} className="demo-skeleton" aria-label={label}>
+          <div className="skel-box" />
+          <div className="skel-line w80" />
+          <div className="skel-line w55" />
+        </div>
+      );
+    case "loading-spinner":
+      return (
+        <div style={style} className="w-spin-demo">
+          <LoaderCircle size={18} className="spin" />
+          <span>{label}</span>
+        </div>
+      );
+    case "loading-ai-dots":
+      return (
+        <div style={style} className="w-ai-dots">
+          <span>{label}</span>
+          <i />
+          <i />
+          <i />
+        </div>
+      );
+    case "loading-progress-bar":
+      return (
+        <div style={style} className="w-prog-wrap" onClick={stop}>
+          <div className="w-prog-track">
+            <div
+              className="w-prog-fill"
+              style={{ width: `${forceActive || on ? 100 : 35}%` }}
+            />
+          </div>
+          <button
+            type="button"
+            className="w-mini-btn"
+            onClick={() => setOn((v) => !v)}
+          >
+            {on ? "Đặt lại 35%" : "Chạy 100%"}
+          </button>
+        </div>
+      );
+
+    // 14. Feedback
+    case "feedback-toast":
+      return (
+        <div style={style} className="demo-feedback-wrap" onClick={stop}>
+          <button
+            type="button"
+            className="w-mini-btn"
+            onClick={() => setOn((v) => !v)}
+          >
+            {on ? "Ẩn thông báo" : "Hiện Toast"}
+          </button>
+          {(forceActive || on) && (
+            <div className="demo-toast-pill" role="status">
+              <Check size={13} /> {label}
+            </div>
+          )}
+        </div>
+      );
+    case "feedback-badge-count":
+      return (
+        <button
+          type="button"
+          style={style}
+          className="w-badge-btn"
+          onClick={(e) => {
+            stop(e);
+            setCount((c) => c + 1);
+          }}
+        >
+          <span>{label}</span>
+          <span key={count} className="w-badge-num">
+            {count}
+          </span>
+        </button>
+      );
+    case "feedback-status-dot":
+      return (
+        <div style={style} className="w-status-pill">
+          <span className="w-live-dot" />
+          <span>{label}</span>
+        </div>
+      );
+
+    // 15. Overlay
+    case "overlay-modal-scale":
+      return (
+        <div style={style} className="w-ov-wrap" onClick={stop}>
+          <button
+            type="button"
+            className="w-mini-btn"
+            onClick={() => setOn((v) => !v)}
+          >
+            {on ? "Đóng hộp thoại" : label}
+          </button>
+          {(forceActive || on) && (
+            <div className="w-mini-modal">
+              <strong>Xác nhận gửi</strong>
+              <small>Dữ liệu đã sẵn sàng</small>
+            </div>
+          )}
+        </div>
+      );
+    case "overlay-drawer-slide":
+      return (
+        <div style={style} className="w-drawer-stage" onClick={stop}>
+          <button
+            type="button"
+            className="w-mini-btn"
+            onClick={() => setOn((v) => !v)}
+          >
+            {on ? "Đóng ngăn" : label}
+          </button>
+          <div className={`w-mini-drawer ${forceActive || on ? "is-open" : ""}`}>
+            <strong>Giỏ (2)</strong>
+            <small>1.450.000đ</small>
+          </div>
+        </div>
+      );
+    case "overlay-popover-drop":
+      return (
+        <div style={style} className="w-drop-wrap" onClick={stop}>
+          <button
+            type="button"
+            className="w-mini-btn"
+            onClick={() => setOn((v) => !v)}
+          >
+            {label} <ChevronDown size={13} />
+          </button>
+          <div className={`w-drop-panel ${forceActive || on ? "is-open" : ""}`}>
+            <span>Nhân bản</span>
+            <span>Xuất mã</span>
+          </div>
+        </div>
+      );
+    case "overlay-tooltip-fade":
+      return (
+        <div
+          style={style}
+          className={`w-tip-wrap ${forceActive || on ? "is-open" : ""}`}
+          onClick={(e) => {
+            stop(e);
+            setOn((v) => !v);
+          }}
+        >
+          <span className="w-tip-bubble">{label}</span>
+          <button type="button" className="w-mini-btn">
+            Di chuột / nhấn
+          </button>
+        </div>
+      );
+
+    // 16. Background & Marquee
+    case "bg-marquee-strip":
+      return (
+        <div style={style} className="w-marquee" onClick={stop}>
+          <div className="w-marquee-track">
+            {["ALPINE", "PULSE", "MAISON", "NORD", "ALPINE", "PULSE", "MAISON", "NORD"].map(
+              (name, i) => (
+                <span key={i}>{name}</span>
+              ),
+            )}
+          </div>
+        </div>
+      );
+    case "bg-dot-spotlight":
+      return (
+        <div
+          style={{
+            ...style,
+            "--sx": `${spot.x}%`,
+            "--sy": `${spot.y}%`,
+          }}
+          className={`w-dot-grid ${forceActive ? "is-forced" : ""}`}
+          onMouseMove={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            setSpot({
+              x: Math.round(((e.clientX - r.left) / r.width) * 100),
+              y: Math.round(((e.clientY - r.top) / r.height) * 100),
+            });
+          }}
+          onClick={stop}
+        >
+          <span>{label}</span>
+        </div>
+      );
+    default:
+      return (
+        <button
+          type="button"
+          style={style}
+          className={`w-tone-box ${forceActive || on ? "is-alt" : ""}`}
+          onClick={(e) => {
+            stop(e);
+            setOn((v) => !v);
+          }}
+        >
+          <span>{label}</span>
+        </button>
+      );
+  }
 }
 
 export default function EffectsView({
-  examples,
   items,
+  query = "",
+  setQuery,
   save,
   run,
   msg,
@@ -351,138 +950,129 @@ export default function EffectsView({
   onToggleSaveItem,
   onOpenProject,
   onGoExplore,
-  initialSubTab = "site",
-  initialEffectId = "zoom",
-  initialCompId = "arrow-slide",
+  initialCompId = "",
+  focusCategory = false,
 }) {
-  const [subTab, setSubTab] = useState(initialSubTab);
-  const [search, setSearch] = useState("");
-  const [triggerFilter, setTriggerFilter] = useState("all");
-  const [topicFilter, setTopicFilter] = useState("all");
-  const [sectionFilter, setSectionFilter] = useState("Tất cả");
+  const [compCat, setCompCat] = useState("all");
+  const [interactionFilter, setInteractionFilter] = useState("all");
   const [supportFilter, setSupportFilter] = useState("all");
   const [openMenu, setOpenMenu] = useState("");
-
-  // Tab 1 state
-  const [selectedEffectId, setSelectedEffectId] = useState(initialEffectId);
-  const [viewMode, setViewMode] = useState("design"); // "wire" | "design"
-  const [device, setDevice] = useState("desktop"); // "desktop" | "mobile"
-  const [enabled, setEnabled] = useState(true);
-  const [playTick, setPlayTick] = useState(1);
-  const [speed, setSpeed] = useState(0.8);
-  const [intensity, setIntensity] = useState(1.2);
-  const [previewTemplateId, setPreviewTemplateId] = useState(1); // Pulse mặc định
-  const [scrollPct, setScrollPct] = useState(0);
-  const scrollStageRef = useRef();
-
-  // Tab 2 state
-  const [compCat, setCompCat] = useState("button");
-  const [interactionFilter, setInteractionFilter] = useState("all");
-  const [selectedCompId, setSelectedCompId] = useState(initialCompId);
+  const [selectedCompId, setSelectedCompId] = useState(
+    initialCompId || "arrow-slide",
+  );
   const [compSpeed, setCompSpeed] = useState(1.0);
-  const [customBtn, setCustomBtn] = useState({
+  const [reducedPreview, setReducedPreview] = useState(false);
+  const [showCode, setShowCode] = useState(false);
+  const [customCtrl, setCustomCtrl] = useState({
     label: "Khám phá",
-    color: "#111111",
+    color: "#f4f4f6",
     radius: 999,
     icon: "arrow-right",
   });
 
   // Apply-to-project modal state
-  const [applyTarget, setApplyTarget] = useState(null); // { mode: "site" | "button", item }
+  const [applyTarget, setApplyTarget] = useState(null);
   const [chosenProjectId, setChosenProjectId] = useState("");
   const [loadedProject, setLoadedProject] = useState(null);
   const [chosenBlockId, setChosenBlockId] = useState("");
   const [chosenElementId, setChosenElementId] = useState("");
-  const [lastUndo, setLastUndo] = useState(null); // { projectBefore, name }
+  const [lastUndo, setLastUndo] = useState(null);
+
+  const railRef = useRef();
 
   useEffect(() => {
-    setSubTab(initialSubTab);
-  }, [initialSubTab]);
-
-  useEffect(() => {
-    const found = SITE_EFFECTS.find((x) => x.id === initialEffectId);
-    if (found) selectSiteEffect(found);
-  }, [initialEffectId]);
-
-  useEffect(() => {
+    if (!initialCompId) return;
     const found = COMPONENT_EFFECTS.find((x) => x.id === initialCompId);
-    if (found) selectComponent(found);
-  }, [initialCompId]);
+    if (found) selectComponent(found, focusCategory);
+  }, [initialCompId, focusCategory]);
 
-  function selectSiteEffect(fx) {
-    setSelectedEffectId(fx.id);
-    setSpeed(fx.defaultSpeed);
-    setIntensity(fx.defaultIntensity);
-    setPreviewTemplateId(fx.defaultTemplate);
-    setScrollPct(0);
-    setPlayTick((k) => k + 1);
-  }
-
-  function selectComponent(comp) {
+  function selectComponent(comp, switchCat = false) {
     setSelectedCompId(comp.id);
-    setCompCat(comp.category);
+    if (switchCat) setCompCat(comp.category);
     setCompSpeed(comp.defaultSpeed ?? 1.0);
-    if (comp.category === "button") {
-      setCustomBtn({
-        label: comp.defaultLabel || "Khám phá",
-        color: comp.defaultColor || "#111111",
-        radius: comp.defaultRadius ?? 999,
-        icon: comp.defaultIcon || "none",
-      });
-    }
+    setCustomCtrl({
+      label: comp.defaultLabel || comp.name,
+      color: comp.defaultColor || "#f4f4f6",
+      radius: comp.defaultRadius ?? 12,
+      icon: comp.defaultIcon || "none",
+    });
   }
 
-  const activeEffect =
-    SITE_EFFECTS.find((x) => x.id === selectedEffectId) || SITE_EFFECTS[0];
   const activeComp =
     COMPONENT_EFFECTS.find((x) => x.id === selectedCompId) ||
     COMPONENT_EFFECTS[0];
 
-  const filteredSiteEffects = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return SITE_EFFECTS.filter((fx) => {
-      if (triggerFilter !== "all" && fx.trigger !== triggerFilter) return false;
-      if (topicFilter !== "all" && fx.topicId !== topicFilter) return false;
-      if (sectionFilter !== "Tất cả" && fx.sectionType !== sectionFilter)
+  const activeCategoryObj = COMPONENT_CATEGORIES.find(
+    (c) => c.id === activeComp.category,
+  );
+
+  const categoryCounts = useMemo(() => {
+    const map = { all: COMPONENT_EFFECTS.length };
+    COMPONENT_CATEGORIES.forEach((c) => {
+      map[c.id] = COMPONENT_EFFECTS.filter((x) => x.category === c.id).length;
+    });
+    return map;
+  }, []);
+
+  const filteredComponents = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return COMPONENT_EFFECTS.filter((c) => {
+      if (compCat !== "all" && c.category !== compCat) return false;
+      if (interactionFilter !== "all" && c.interaction !== interactionFilter)
         return false;
-      if (supportFilter === "supported" && !fx.supported) return false;
-      if (supportFilter === "preview" && fx.supported) return false;
+      if (supportFilter === "supported" && !c.supported) return false;
+      if (supportFilter === "snippet" && c.supported) return false;
       if (q) {
-        const hay = `${fx.name} ${fx.enName} ${fx.triggerLabel} ${fx.target} ${fx.sectionType}`.toLowerCase();
+        const catLabel =
+          COMPONENT_CATEGORIES.find((x) => x.id === c.category)?.label || "";
+        const hay =
+          `${c.name} ${c.summary} ${c.interactionLabel} ${catLabel}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [search, triggerFilter, topicFilter, sectionFilter, supportFilter]);
-
-  const filteredComponents = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return COMPONENT_EFFECTS.filter((c) => {
-      if (c.category !== compCat) return false;
-      if (interactionFilter !== "all" && c.interaction !== interactionFilter)
-        return false;
-      if (supportFilter === "supported" && !c.supported) return false;
-      if (supportFilter === "preview" && c.supported) return false;
-      if (q && !`${c.name} ${c.summary} ${c.interactionLabel}`.toLowerCase().includes(q))
-        return false;
-      return true;
-    });
-  }, [compCat, interactionFilter, supportFilter, search]);
+  }, [compCat, interactionFilter, supportFilter, query]);
 
   const userProjects = useMemo(
     () => items.filter((x) => x.kind === "project"),
     [items],
   );
 
-  async function openApplyModal(mode, item) {
-    setApplyTarget({ mode, item });
+  const snippetText = useMemo(
+    () =>
+      generateEffectSnippet(activeComp, {
+        ...customCtrl,
+        speed: compSpeed,
+      }),
+    [activeComp, customCtrl, compSpeed],
+  );
+
+  async function copySnippet() {
+    try {
+      await navigator.clipboard.writeText(snippetText);
+      msg(`Đã sao chép mã HTML/CSS cho “${activeComp.name}”`);
+    } catch {
+      setShowCode(true);
+      msg("Trình duyệt chặn sao chép tự động — hãy chọn và chép từ khung mã bên dưới.");
+    }
+  }
+
+  function isCompatibleElement(mode, el) {
+    if (mode === "button") return el.type === "button";
+    if (mode === "element")
+      return ["link", "title", "text"].includes(el.type);
+    return false;
+  }
+
+  async function openApplyModal(item) {
+    setApplyTarget(item);
     setLoadedProject(null);
     setChosenBlockId("");
     setChosenElementId("");
     if (userProjects.length > 0) {
       const firstId = userProjects[0].id;
       setChosenProjectId(firstId);
-      await loadProjectForApply(firstId, mode);
+      await loadProjectForApply(firstId, item.applyMode);
     } else {
       setChosenProjectId("");
     }
@@ -497,67 +1087,60 @@ export default function EffectsView({
     try {
       const proj = await api("items/" + projectId);
       setLoadedProject(proj);
-      if (mode === "site") {
-        const firstUnlocked = proj.blocks.find((b) => !b.locked);
-        setChosenBlockId(firstUnlocked ? firstUnlocked.id : "");
-      } else {
-        let foundBlock = "";
-        let foundEl = "";
-        for (const b of proj.blocks) {
-          if (b.locked) continue;
-          const btn = b.elements.find((e) => e.type === "button");
-          if (btn) {
-            foundBlock = b.id;
-            foundEl = btn.id;
-            break;
-          }
+      let foundBlock = "";
+      let foundEl = "";
+      for (const b of proj.blocks) {
+        if (b.locked) continue;
+        const match = b.elements.find((e) => isCompatibleElement(mode, e));
+        if (match) {
+          foundBlock = b.id;
+          foundEl = match.id;
+          break;
         }
-        setChosenBlockId(foundBlock);
-        setChosenElementId(foundEl);
       }
+      setChosenBlockId(foundBlock);
+      setChosenElementId(foundEl);
     } catch (e) {
       msg(e.message);
     }
   }
 
   const previewAppliedProject = useMemo(() => {
-    if (!loadedProject || !applyTarget || !chosenBlockId) return null;
-    if (applyTarget.mode === "site") {
-      return applyBlockEffect(
+    if (!loadedProject || !applyTarget || !chosenBlockId || !chosenElementId)
+      return null;
+    if (applyTarget.applyMode === "button") {
+      return applyButtonEffect(
         loadedProject,
-        [chosenBlockId],
-        applyTarget.item.id,
-        speed,
-        intensity,
+        chosenBlockId,
+        chosenElementId,
+        applyTarget.id,
+        compSpeed,
       );
     }
-    if (!chosenElementId) return null;
-    return applyButtonEffect(
-      loadedProject,
-      chosenBlockId,
-      chosenElementId,
-      applyTarget.item.id,
-      compSpeed,
-    );
-  }, [
-    loadedProject,
-    applyTarget,
-    chosenBlockId,
-    chosenElementId,
-    speed,
-    intensity,
-    compSpeed,
-  ]);
+    if (applyTarget.applyMode === "element") {
+      return applyElementEffect(
+        loadedProject,
+        chosenBlockId,
+        chosenElementId,
+        applyTarget.id,
+        compSpeed,
+      );
+    }
+    return null;
+  }, [loadedProject, applyTarget, chosenBlockId, chosenElementId, compSpeed]);
 
   async function confirmApply() {
     if (!previewAppliedProject || !loadedProject) return;
     const beforeSnapshot = structuredClone(loadedProject);
     await run(async () => {
       const saved = await save(previewAppliedProject);
-      setLastUndo({ projectBefore: { ...beforeSnapshot, updated: saved.updated }, updatedProject: saved });
+      setLastUndo({
+        projectBefore: { ...beforeSnapshot, updated: saved.updated },
+        updatedProject: saved,
+      });
       await refresh();
       setApplyTarget(null);
-      msg(`Đã áp dụng “${applyTarget.item.name}” vào dự án ${saved.name}`);
+      msg(`Đã áp dụng “${applyTarget.name}” vào dự án ${saved.name}`);
     }, "Đang áp dụng hiệu ứng vào dự án…");
   }
 
@@ -571,28 +1154,6 @@ export default function EffectsView({
     }, "Đang hoàn tác…");
   }
 
-  const relatedEffects = activeEffect.related
-    .map((id) => SITE_EFFECTS.find((x) => x.id === id))
-    .filter(Boolean);
-
-  const highlightZone =
-    activeEffect.sectionType === "Hình ảnh"
-      ? "image"
-      : activeEffect.sectionType === "Văn bản"
-        ? "text"
-        : "all";
-
-  const scrollDrivenStyle =
-    enabled &&
-    viewMode === "design" &&
-    ["zoom", "parallax", "scale-scroll", "horizontal-scroll"].includes(
-      activeEffect.id,
-    )
-      ? {
-          "--scroll-p": String(scrollPct),
-        }
-      : undefined;
-
   return (
     <div
       className="effects-view"
@@ -601,38 +1162,64 @@ export default function EffectsView({
       }}
     >
       <div className="page-head">
-        <h1 className="editorial-heading">
-          Thư viện <em>hiệu ứng</em>
-        </h1>
+        <div>
+          <h1 className="page-title">Hiệu ứng website</h1>
+          <p className="page-sub">
+            {COMPONENT_EFFECTS.length} hiệu ứng trên{" "}
+            {COMPONENT_CATEGORIES.length} nhóm thành phần UI — thử trực tiếp,
+            chỉnh thông số và áp dụng hoặc sao chép mã.
+          </p>
+        </div>
+
         <div className="page-head-controls">
-          <div className="search-field">
-            <Search size={16} aria-hidden="true" />
-            <input
-              type="search"
-              aria-label="Tìm hiệu ứng"
-              placeholder="Tìm hiệu ứng…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            {search && (
-              <button
-                type="button"
-                className="clear-inline"
-                aria-label="Xóa từ khóa tìm kiếm"
-                onClick={() => setSearch("")}
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
           <div className="popover-anchor">
             <button
               type="button"
               className={
-                "btn-outline filter-trigger " +
-                (openMenu === "filter" ||
-                sectionFilter !== "Tất cả" ||
-                supportFilter !== "all"
+                "pill-btn " + (interactionFilter !== "all" ? "is-active" : "")
+              }
+              aria-expanded={openMenu === "inter"}
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpenMenu(openMenu === "inter" ? "" : "inter");
+              }}
+            >
+              <span>
+                {INTERACTION_FILTERS.find((x) => x.id === interactionFilter)
+                  ?.label || "Mọi tương tác"}
+              </span>
+              <ChevronDown size={14} />
+            </button>
+            {openMenu === "inter" && (
+              <div className="popover-menu right" role="menu">
+                {INTERACTION_FILTERS.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    role="menuitem"
+                    className={
+                      "popover-item " +
+                      (interactionFilter === f.id ? "is-selected" : "")
+                    }
+                    onClick={() => {
+                      setInteractionFilter(f.id);
+                      setOpenMenu("");
+                    }}
+                  >
+                    <span>{f.label}</span>
+                    {interactionFilter === f.id && <Check size={14} />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="popover-anchor">
+            <button
+              type="button"
+              className={
+                "pill-btn " +
+                (openMenu === "filter" || supportFilter !== "all"
                   ? "is-active"
                   : "")
               }
@@ -642,49 +1229,39 @@ export default function EffectsView({
                 setOpenMenu(openMenu === "filter" ? "" : "filter");
               }}
             >
-              <Filter size={15} />
-              <span>Bộ lọc</span>
+              <Filter size={14} />
+              <span>
+                {supportFilter === "supported"
+                  ? "Áp dụng vào dự án"
+                  : supportFilter === "snippet"
+                    ? "Thử & lấy mã rời"
+                    : "Mức tích hợp"}
+              </span>
             </button>
             {openMenu === "filter" && (
-              <div className="popover-menu right fx-filter-pop">
-                <div className="popover-label">Khả năng tích hợp</div>
+              <div className="popover-menu right" role="menu">
                 {[
                   ["all", "Tất cả hiệu ứng"],
-                  ["supported", "Áp dụng được vào dự án"],
-                  ["preview", "Chỉ xem thử"],
+                  ["supported", "Áp dụng vào dự án & ZIP"],
+                  ["snippet", "Thử & sao chép mã rời"],
                 ].map(([k, lbl]) => (
                   <button
                     key={k}
                     type="button"
+                    role="menuitem"
                     className={
-                      "popover-item " + (supportFilter === k ? "is-selected" : "")
+                      "popover-item " +
+                      (supportFilter === k ? "is-selected" : "")
                     }
-                    onClick={() => setSupportFilter(k)}
+                    onClick={() => {
+                      setSupportFilter(k);
+                      setOpenMenu("");
+                    }}
                   >
                     <span>{lbl}</span>
                     {supportFilter === k && <Check size={14} />}
                   </button>
                 ))}
-                {subTab === "site" && (
-                  <>
-                    <div className="popover-sep" />
-                    <div className="popover-label">Phân loại vùng tác động</div>
-                    {SECTION_TYPES.map((st) => (
-                      <button
-                        key={st}
-                        type="button"
-                        className={
-                          "popover-item " +
-                          (sectionFilter === st ? "is-selected" : "")
-                        }
-                        onClick={() => setSectionFilter(st)}
-                      >
-                        <span>{st}</span>
-                        {sectionFilter === st && <Check size={14} />}
-                      </button>
-                    ))}
-                  </>
-                )}
               </div>
             )}
           </div>
@@ -703,7 +1280,7 @@ export default function EffectsView({
               className="btn-outline btn-sm"
               onClick={undoLastApply}
             >
-              <Undo2 size={14} /> Hoàn tác áp dụng
+              <Undo2 size={14} /> Hoàn tác
             </button>
             <button
               type="button"
@@ -724,813 +1301,403 @@ export default function EffectsView({
         </div>
       )}
 
-      <div className="subtabs" role="tablist" aria-label="Nhóm thư viện hiệu ứng">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={subTab === "site"}
-          className={subTab === "site" ? "is-active" : ""}
-          onClick={() => setSubTab("site")}
-        >
-          Website &amp; khối giao diện
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={subTab === "components"}
-          className={subTab === "components" ? "is-active" : ""}
-          onClick={() => setSubTab("components")}
-        >
-          Nút &amp; thành phần
-        </button>
-      </div>
-
-      {subTab === "site" ? (
-        <>
-          <div className="filter-bar">
-            <div className="pill-scroll">
-              {TRIGGER_PILLS.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={
-                    "pill-btn " + (triggerFilter === p.id ? "is-active" : "")
-                  }
-                  onClick={() => setTriggerFilter(p.id)}
-                >
-                  {p.label}
-                </button>
-              ))}
-              <div className="popover-anchor">
-                <button
-                  type="button"
-                  className={
-                    "pill-btn " + (topicFilter !== "all" ? "is-active" : "")
-                  }
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setOpenMenu(openMenu === "fx-topic" ? "" : "fx-topic");
-                  }}
-                >
-                  <span>
-                    {topicFilter === "all"
-                      ? "Chủ đề"
-                      : TOPICS.find((x) => x.id === topicFilter)?.shortLabel ||
-                        "Chủ đề"}
-                  </span>
-                  <ChevronDown size={14} />
-                </button>
-                {openMenu === "fx-topic" && (
-                  <div className="popover-menu topic-popover">
-                    <button
-                      type="button"
-                      className={
-                        "popover-item " +
-                        (topicFilter === "all" ? "is-selected" : "")
-                      }
-                      onClick={() => {
-                        setTopicFilter("all");
-                        setOpenMenu("");
-                      }}
-                    >
-                      <span>Tất cả chủ đề</span>
-                      {topicFilter === "all" && <Check size={14} />}
-                    </button>
-                    {TOPICS.filter((tp) =>
-                      SITE_EFFECTS.some((fx) => fx.topicId === tp.id),
-                    ).map((tp) => (
-                      <button
-                        key={tp.id}
-                        type="button"
-                        className={
-                          "popover-item " +
-                          (topicFilter === tp.id ? "is-selected" : "")
-                        }
-                        onClick={() => {
-                          setTopicFilter(tp.id);
-                          setOpenMenu("");
-                        }}
-                      >
-                        <span>{tp.label}</span>
-                        {topicFilter === tp.id && <Check size={14} />}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <section className="studio-card site-fx-studio">
-            <div className="studio-stage-col">
-              <div className="studio-stage-top">
-                <div className="seg-toggle" role="group" aria-label="Chế độ xem">
-                  <button
-                    type="button"
-                    className={viewMode === "wire" ? "is-active" : ""}
-                    onClick={() => setViewMode("wire")}
-                  >
-                    Khung sườn
-                  </button>
-                  <button
-                    type="button"
-                    className={viewMode === "design" ? "is-active" : ""}
-                    onClick={() => setViewMode("design")}
-                  >
-                    Giao diện
-                  </button>
-                </div>
-
-                <div className="device-toggle" role="group" aria-label="Kích thước màn hình">
-                  <button
-                    type="button"
-                    className={device === "desktop" ? "is-active" : ""}
-                    aria-label="Xem máy tính"
-                    title="Máy tính"
-                    onClick={() => setDevice("desktop")}
-                  >
-                    <Monitor size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    className={device === "mobile" ? "is-active" : ""}
-                    aria-label="Xem điện thoại"
-                    title="Điện thoại"
-                    onClick={() => setDevice("mobile")}
-                  >
-                    <Smartphone size={16} />
-                  </button>
-                </div>
-              </div>
-
-              <div
-                ref={scrollStageRef}
-                className={[
-                  "studio-viewport",
-                  device === "mobile" ? "is-mobile" : "",
-                  activeEffect.trigger === "scroll" ? "is-scrollable" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-                onScroll={(e) => {
-                  const el = e.currentTarget;
-                  const max = el.scrollHeight - el.clientHeight;
-                  setScrollPct(max > 0 ? el.scrollTop / max : 0);
+      <div className="discovery-bar effects-cat-bar">
+        <div className="topic-rail-wrap">
+          <div
+            ref={railRef}
+            className="topic-rail"
+            role="tablist"
+            aria-label="16 nhóm thành phần website"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={compCat === "all"}
+              className={"pill-btn " + (compCat === "all" ? "is-active" : "")}
+              onClick={() => setCompCat("all")}
+            >
+              <span>Tất cả</span>
+              <span className="pill-count">{categoryCounts.all}</span>
+            </button>
+            {COMPONENT_CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={compCat === cat.id}
+                className={"pill-btn " + (compCat === cat.id ? "is-active" : "")}
+                onClick={() => {
+                  setCompCat(cat.id);
+                  const first = COMPONENT_EFFECTS.find(
+                    (x) => x.category === cat.id,
+                  );
+                  if (first) selectComponent(first);
                 }}
               >
-                <div
-                  className={
-                    "studio-site-frame " +
-                    (enabled ? `fx-demo-${activeEffect.id}` : "fx-off")
-                  }
-                  style={scrollDrivenStyle}
-                >
-                  {activeEffect.id === "horizontal-scroll" ? (
-                    <div className="horiz-demo-track">
-                      <div
-                        className="horiz-demo-rail"
-                        style={{
-                          transform: enabled
-                            ? `translateX(${-scrollPct * 42 * intensity}%)`
-                            : "none",
-                        }}
+                <span>{cat.label}</span>
+                <span className="pill-count">{categoryCounts[cat.id]}</span>
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="rail-scroll-btn"
+            aria-label="Cuộn xem thêm nhóm thành phần"
+            onClick={() =>
+              railRef.current?.scrollBy({ left: 260, behavior: "smooth" })
+            }
+          >
+            <ChevronRight size={15} />
+          </button>
+        </div>
+      </div>
+
+      <section
+        className={
+          "studio-card comp-fx-studio " +
+          (reducedPreview ? "is-reduced-preview" : "")
+        }
+      >
+        <div className="comp-grid-col">
+          {filteredComponents.length > 0 ? (
+            <div className="comp-grid">
+              {filteredComponents.map((comp) => {
+                const isSelected = comp.id === activeComp.id;
+                const saved = isSavedItem("comp-" + comp.id);
+                const catName =
+                  COMPONENT_CATEGORIES.find((x) => x.id === comp.category)
+                    ?.label || "";
+                return (
+                  <article
+                    key={comp.id}
+                    className={
+                      "comp-tile " + (isSelected ? "is-selected" : "")
+                    }
+                    onClick={() => selectComponent(comp)}
+                  >
+                    <div className="comp-tile-top">
+                      <span className="comp-cat-tag">{catName}</span>
+                      <span
+                        className={
+                          "mini-badge " +
+                          (comp.supported ? "is-ready" : "is-preview")
+                        }
                       >
-                        {[0, 1, 2, 7].map((tid) => (
-                          <div className="horiz-demo-card" key={tid}>
-                            <div className="site">
-                              <Scene
-                                wide
-                                frame={viewMode === "wire"}
-                                b={examples[tid].blocks[0]}
-                              />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                      <p className="scroll-hint-bar">
-                        Cuộn dọc bên trong khung để xem dải thẻ trượt ngang
-                      </p>
+                        {comp.supported ? "Áp dụng dự án" : "Mã rời"}
+                      </span>
                     </div>
-                  ) : (
-                    <div
-                      className={"site " + (enabled ? "play" : "")}
-                      key={`${activeEffect.id}-${previewTemplateId}-${viewMode}-${device}-${playTick}-${enabled}`}
-                    >
-                      <Scene
-                        b={examples[previewTemplateId].blocks[0]}
-                        frame={viewMode === "wire"}
-                        highlightZone={viewMode === "wire" ? highlightZone : ""}
-                        fxOverride={{
-                          effect: enabled ? activeEffect.id : "none",
-                          speed,
-                          intensity,
-                        }}
-                      />
-                      {activeEffect.trigger === "scroll" && (
-                        <Scene
-                          b={examples[previewTemplateId].blocks[1]}
-                          frame={viewMode === "wire"}
-                          idx={1}
-                          fxOverride={{
-                            effect: enabled ? activeEffect.id : "none",
-                            speed,
-                            intensity,
-                          }}
+
+                    <div className="comp-demo-center">
+                      {comp.category === "button" ? (
+                        <InteractiveButtonDemo
+                          comp={comp}
+                          custom={isSelected ? customCtrl : undefined}
+                          speed={isSelected ? compSpeed : comp.defaultSpeed}
+                          onInteract={() => selectComponent(comp)}
+                        />
+                      ) : (
+                        <InteractiveWidgetDemo
+                          comp={comp}
+                          custom={isSelected ? customCtrl : undefined}
+                          speed={isSelected ? compSpeed : comp.defaultSpeed}
                         />
                       )}
                     </div>
-                  )}
-                </div>
-              </div>
 
-              <div className="studio-stage-foot">
-                <button
-                  type="button"
-                  className="btn-ghost"
-                  onClick={() => {
-                    if (scrollStageRef.current)
-                      scrollStageRef.current.scrollTop = 0;
-                    setScrollPct(0);
-                    setEnabled(true);
-                    setPlayTick((k) => k + 1);
-                  }}
-                >
-                  <RotateCcw size={15} />
-                  <span>Phát lại</span>
-                </button>
-
-                <label className="switch-row">
-                  <span>Bật hiệu ứng</span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={enabled}
-                    aria-label="Bật hoặc tắt hiệu ứng"
-                    className={"toggle-switch " + (enabled ? "is-on" : "")}
-                    onClick={() => {
-                      setEnabled((v) => !v);
-                      setPlayTick((k) => k + 1);
-                    }}
-                  >
-                    <span className="toggle-thumb" />
-                  </button>
-                </label>
-              </div>
-            </div>
-
-            <div className="studio-inspector-col">
-              <div className="inspector-head">
-                <div>
-                  <h2>{activeEffect.name}</h2>
-                  <p className="inspector-sub">
-                    {activeEffect.triggerLabel} · {activeEffect.target}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className={
-                    "icon-heart " +
-                    (isSavedItem("fx-" + activeEffect.id) ? "is-saved" : "")
-                  }
-                  aria-label={
-                    isSavedItem("fx-" + activeEffect.id)
-                      ? "Bỏ lưu hiệu ứng"
-                      : "Lưu hiệu ứng"
-                  }
-                  onClick={() =>
-                    onToggleSaveItem({
-                      id: "fx-" + activeEffect.id,
-                      name: activeEffect.name,
-                      theme: activeEffect.defaultTemplate,
-                      savedType: "effect",
-                      effectId: activeEffect.id,
-                    })
-                  }
-                >
-                  <Heart
-                    size={18}
-                    fill={
-                      isSavedItem("fx-" + activeEffect.id)
-                        ? "currentColor"
-                        : "none"
-                    }
-                  />
-                </button>
-              </div>
-
-              <div className="status-row">
-                <span
-                  className={
-                    "status-tag " +
-                    (activeEffect.supported ? "is-ready" : "is-preview")
-                  }
-                >
-                  {activeEffect.supported
-                    ? "Hỗ trợ áp dụng & xuất mã"
-                    : "Chỉ xem thử"}
-                </span>
-              </div>
-
-              <p className="inspector-desc">{activeEffect.summary}</p>
-
-              <div className="slider-group">
-                <label className="slider-row">
-                  <div className="slider-meta">
-                    <span>Tốc độ</span>
-                    <strong>{speed.toFixed(1).replace(".", ",")}×</strong>
-                  </div>
-                  <input
-                    type="range"
-                    min="0.4"
-                    max="2.0"
-                    step="0.1"
-                    value={speed}
-                    onChange={(e) => {
-                      setSpeed(Number(e.target.value));
-                      setPlayTick((k) => k + 1);
-                    }}
-                  />
-                </label>
-
-                <label className="slider-row">
-                  <div className="slider-meta">
-                    <span>{activeEffect.intensityLabel}</span>
-                    <strong>{activeEffect.formatIntensity(intensity)}</strong>
-                  </div>
-                  <input
-                    type="range"
-                    min={activeEffect.intensityMin}
-                    max={activeEffect.intensityMax}
-                    step={activeEffect.intensityStep}
-                    value={intensity}
-                    onChange={(e) => {
-                      setIntensity(Number(e.target.value));
-                      setPlayTick((k) => k + 1);
-                    }}
-                  />
-                </label>
-              </div>
-
-              {activeEffect.supported ? (
-                <button
-                  type="button"
-                  className="btn-primary full-btn"
-                  onClick={() => openApplyModal("site", activeEffect)}
-                >
-                  Áp dụng vào dự án <ArrowRight size={16} />
-                </button>
-              ) : (
-                <div className="preview-only-box" role="note">
-                  <Info size={15} />
-                  <span>{activeEffect.previewNote}</span>
-                </div>
-              )}
-
-              <div className="related-section">
-                <h3>Hiệu ứng liên quan</h3>
-                <div className="related-grid">
-                  {relatedEffects.map((rel) => {
-                    const tpl = templates[rel.defaultTemplate];
-                    return (
-                      <button
-                        key={rel.id}
-                        type="button"
-                        className="related-card"
-                        onClick={() => selectSiteEffect(rel)}
-                      >
-                        <img src={"/" + tpl.img + ".jpg"} alt="" />
-                        <span className="related-scrim" />
-                        <span className="related-name">{rel.name}</span>
-                        <span className="related-play" aria-hidden="true">
-                          <Play size={10} fill="currentColor" />
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section className="fx-catalog-section">
-            <div className="section-head">
-              <h2>Danh sách hiệu ứng ({filteredSiteEffects.length})</h2>
-            </div>
-            {filteredSiteEffects.length > 0 ? (
-              <div className="fx-list-grid">
-                {filteredSiteEffects.map((fx) => {
-                  const isActive = fx.id === activeEffect.id;
-                  const saved = isSavedItem("fx-" + fx.id);
-                  return (
-                    <article
-                      key={fx.id}
-                      className={"fx-mini-card " + (isActive ? "is-active" : "")}
-                    >
+                    <div className="comp-tile-foot">
                       <button
                         type="button"
-                        className="fx-mini-select"
-                        onClick={() => selectSiteEffect(fx)}
+                        className="comp-name-btn"
+                        aria-pressed={isSelected}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          selectComponent(comp);
+                        }}
                       >
-                        <div className="fx-mini-top">
-                          <strong>{fx.name}</strong>
-                          <span
-                            className={
-                              "mini-badge " +
-                              (fx.supported ? "is-ready" : "is-preview")
-                            }
-                          >
-                            {fx.supported ? "Áp dụng được" : "Chỉ xem thử"}
-                          </span>
-                        </div>
-                        <small>
-                          {fx.triggerLabel} · {fx.target}
-                        </small>
+                        {comp.name}
                       </button>
                       <button
                         type="button"
                         className={"icon-heart " + (saved ? "is-saved" : "")}
-                        aria-label={saved ? "Bỏ lưu " + fx.name : "Lưu " + fx.name}
-                        onClick={() =>
+                        aria-label={
+                          saved ? "Bỏ lưu " + comp.name : "Lưu " + comp.name
+                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
                           onToggleSaveItem({
-                            id: "fx-" + fx.id,
-                            name: fx.name,
-                            theme: fx.defaultTemplate,
-                            savedType: "effect",
-                            effectId: fx.id,
-                          })
-                        }
-                      >
-                        <Heart size={15} fill={saved ? "currentColor" : "none"} />
-                      </button>
-                    </article>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="empty-state compact">
-                <p>Không tìm thấy hiệu ứng phù hợp với bộ lọc.</p>
-                <button
-                  type="button"
-                  className="btn-outline"
-                  onClick={() => {
-                    setSearch("");
-                    setTriggerFilter("all");
-                    setTopicFilter("all");
-                    setSectionFilter("Tất cả");
-                    setSupportFilter("all");
-                  }}
-                >
-                  Xóa bộ lọc
-                </button>
-              </div>
-            )}
-          </section>
-        </>
-      ) : (
-        <>
-          <div className="filter-bar">
-            <div className="pill-scroll">
-              {COMPONENT_CATEGORIES.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  className={"pill-btn " + (compCat === cat.id ? "is-active" : "")}
-                  onClick={() => {
-                    setCompCat(cat.id);
-                    const first = COMPONENT_EFFECTS.find(
-                      (x) => x.category === cat.id,
-                    );
-                    if (first) selectComponent(first);
-                  }}
-                >
-                  {cat.label}
-                </button>
-              ))}
-              <div className="popover-anchor">
-                <button
-                  type="button"
-                  className={
-                    "pill-btn " + (interactionFilter !== "all" ? "is-active" : "")
-                  }
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setOpenMenu(openMenu === "inter" ? "" : "inter");
-                  }}
-                >
-                  <span>
-                    {INTERACTION_FILTERS.find((x) => x.id === interactionFilter)
-                      ?.label || "Khi di chuột"}
-                  </span>
-                  <ChevronDown size={14} />
-                </button>
-                {openMenu === "inter" && (
-                  <div className="popover-menu right">
-                    {INTERACTION_FILTERS.map((f) => (
-                      <button
-                        key={f.id}
-                        type="button"
-                        className={
-                          "popover-item " +
-                          (interactionFilter === f.id ? "is-selected" : "")
-                        }
-                        onClick={() => {
-                          setInteractionFilter(f.id);
-                          setOpenMenu("");
+                            id: "comp-" + comp.id,
+                            name: comp.name,
+                            theme: 0,
+                            savedType: "component",
+                            componentId: comp.id,
+                          });
                         }}
                       >
-                        <span>{f.label}</span>
-                        {interactionFilter === f.id && <Check size={14} />}
+                        <Heart
+                          size={15}
+                          fill={saved ? "currentColor" : "none"}
+                        />
                       </button>
-                    ))}
-                  </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="empty-state compact">
+              <p>Không có thành phần nào khớp điều kiện lọc.</p>
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => {
+                  setCompCat("all");
+                  setInteractionFilter("all");
+                  setSupportFilter("all");
+                  setQuery?.("");
+                }}
+              >
+                Đặt lại bộ lọc
+              </button>
+            </div>
+          )}
+        </div>
+
+        <aside className="studio-inspector-col" aria-label="Bảng tùy chỉnh hiệu ứng">
+          <div className="inspector-head">
+            <div>
+              <h2>{activeComp.name}</h2>
+              <p className="inspector-sub">
+                {activeCategoryObj?.label} · {activeComp.interactionLabel}
+              </p>
+            </div>
+            <button
+              type="button"
+              className={
+                "icon-heart " +
+                (isSavedItem("comp-" + activeComp.id) ? "is-saved" : "")
+              }
+              aria-label="Lưu hiệu ứng website"
+              onClick={() =>
+                onToggleSaveItem({
+                  id: "comp-" + activeComp.id,
+                  name: activeComp.name,
+                  theme: 0,
+                  savedType: "component",
+                  componentId: activeComp.id,
+                })
+              }
+            >
+              <Heart
+                size={17}
+                fill={
+                  isSavedItem("comp-" + activeComp.id) ? "currentColor" : "none"
+                }
+              />
+            </button>
+          </div>
+
+          <div className="status-row">
+            <span
+              className={
+                "status-tag " +
+                (activeComp.supported ? "is-ready" : "is-preview")
+              }
+            >
+              {activeComp.supported
+                ? activeComp.applyMode === "button"
+                  ? "Áp dụng vào nút dự án & xuất ZIP"
+                  : "Áp dụng vào chữ/liên kết & xuất ZIP"
+                : "Thử trực tiếp & sao chép mã HTML/CSS"}
+            </span>
+          </div>
+
+          <p className="inspector-desc">{activeComp.summary}</p>
+
+          <div className="state-compare">
+            <div className="state-block">
+              <span className="state-label">Mặc định</span>
+              <div className="state-box">
+                {activeComp.category === "button" ? (
+                  <InteractiveButtonDemo
+                    comp={activeComp}
+                    custom={customCtrl}
+                    speed={compSpeed}
+                    forceActive={false}
+                  />
+                ) : (
+                  <InteractiveWidgetDemo
+                    comp={activeComp}
+                    custom={customCtrl}
+                    speed={compSpeed}
+                    forceActive={false}
+                  />
+                )}
+              </div>
+            </div>
+
+            <div className="state-block">
+              <span className="state-label">{activeComp.interactionLabel}</span>
+              <div className="state-box">
+                {activeComp.category === "button" ? (
+                  <InteractiveButtonDemo
+                    comp={activeComp}
+                    custom={customCtrl}
+                    speed={compSpeed}
+                    forceActive={true}
+                  />
+                ) : (
+                  <InteractiveWidgetDemo
+                    comp={activeComp}
+                    custom={customCtrl}
+                    speed={compSpeed}
+                    forceActive={true}
+                  />
                 )}
               </div>
             </div>
           </div>
 
-          <section className="studio-card comp-fx-studio">
-            <div className="comp-grid-col">
-              {filteredComponents.length > 0 ? (
-                <div className="comp-grid">
-                  {filteredComponents.map((comp) => {
-                    const isSelected = comp.id === activeComp.id;
-                    const saved = isSavedItem("comp-" + comp.id);
-                    return (
-                      <article
-                        key={comp.id}
-                        className={[
-                          "comp-tile",
-                          `stage-${comp.stageTheme || "light"}`,
-                          isSelected ? "is-selected" : "",
-                        ].join(" ")}
-                        onClick={() => selectComponent(comp)}
-                      >
-                        <div className="comp-demo-center">
-                          {comp.category === "button" ? (
-                            <InteractiveButtonDemo
-                              comp={comp}
-                              custom={isSelected ? customBtn : undefined}
-                              speed={isSelected ? compSpeed : comp.defaultSpeed}
-                              onInteract={() => selectComponent(comp)}
-                            />
-                          ) : (
-                            <InteractiveComponentDemo
-                              comp={comp}
-                              speed={isSelected ? compSpeed : comp.defaultSpeed}
-                            />
-                          )}
-                        </div>
-                        <div className="comp-tile-foot">
-                          <button
-                            type="button"
-                            className="comp-name-btn"
-                            aria-pressed={isSelected}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              selectComponent(comp);
-                            }}
-                          >
-                            {comp.name}
-                          </button>
-                          <button
-                            type="button"
-                            className={"icon-heart " + (saved ? "is-saved" : "")}
-                            aria-label={saved ? "Bỏ lưu " + comp.name : "Lưu " + comp.name}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onToggleSaveItem({
-                                id: "comp-" + comp.id,
-                                name: comp.name,
-                                theme: 0,
-                                savedType: "component",
-                                componentId: comp.id,
-                              });
-                            }}
-                          >
-                            <Heart size={16} fill={saved ? "currentColor" : "none"} />
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="empty-state compact">
-                  <p>Không có thành phần nào khớp điều kiện lọc.</p>
-                  <button
-                    type="button"
-                    className="btn-outline"
-                    onClick={() => {
-                      setInteractionFilter("all");
-                      setSupportFilter("all");
-                      setSearch("");
-                    }}
-                  >
-                    Đặt lại bộ lọc
-                  </button>
-                </div>
-              )}
+          <div className="slider-group">
+            <label className="slider-row">
+              <div className="slider-meta">
+                <span>Tốc độ</span>
+                <strong>{compSpeed.toFixed(1).replace(".", ",")}×</strong>
+              </div>
+              <input
+                type="range"
+                min="0.4"
+                max="2.0"
+                step="0.1"
+                value={compSpeed}
+                onChange={(e) => setCompSpeed(Number(e.target.value))}
+              />
+            </label>
+
+            <div className="switch-line">
+              <span>Giảm chuyển động</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={reducedPreview}
+                aria-label="Mô phỏng giảm chuyển động"
+                className={"toggle-switch " + (reducedPreview ? "is-on" : "")}
+                onClick={() => setReducedPreview((v) => !v)}
+              >
+                <span className="toggle-thumb" />
+              </button>
             </div>
 
-            <div className="studio-inspector-col">
-              <div className="inspector-head">
-                <div>
-                  <h2>{activeComp.name}</h2>
-                  <p className="inspector-sub">{activeComp.interactionLabel}</p>
-                </div>
-                <button
-                  type="button"
-                  className={
-                    "icon-heart " +
-                    (isSavedItem("comp-" + activeComp.id) ? "is-saved" : "")
-                  }
-                  aria-label="Lưu thành phần"
-                  onClick={() =>
-                    onToggleSaveItem({
-                      id: "comp-" + activeComp.id,
-                      name: activeComp.name,
-                      theme: 0,
-                      savedType: "component",
-                      componentId: activeComp.id,
-                    })
-                  }
-                >
-                  <Heart
-                    size={18}
-                    fill={
-                      isSavedItem("comp-" + activeComp.id)
-                        ? "currentColor"
-                        : "none"
-                    }
-                  />
-                </button>
-              </div>
-
-              <div className="status-row">
-                <span
-                  className={
-                    "status-tag " +
-                    (activeComp.supported ? "is-ready" : "is-preview")
-                  }
-                >
-                  {activeComp.supported
-                    ? "Áp dụng được vào nút dự án"
-                    : "Chỉ xem thử"}
-                </span>
-              </div>
-
-              <div className="state-compare">
-                <div className="state-block">
-                  <span className="state-label">Mặc định</span>
-                  <div
-                    className={
-                      "state-box stage-" + (activeComp.stageTheme || "light")
-                    }
-                  >
-                    {activeComp.category === "button" ? (
-                      <InteractiveButtonDemo
-                        comp={activeComp}
-                        custom={customBtn}
-                        speed={compSpeed}
-                        forceActive={false}
-                      />
-                    ) : (
-                      <InteractiveComponentDemo
-                        comp={activeComp}
-                        speed={compSpeed}
-                        forceActive={false}
-                      />
-                    )}
-                  </div>
-                </div>
-
-                <div className="state-block">
-                  <span className="state-label">
-                    {activeComp.interactionLabel}
-                  </span>
-                  <div
-                    className={
-                      "state-box stage-" + (activeComp.stageTheme || "light")
-                    }
-                  >
-                    {activeComp.category === "button" ? (
-                      <InteractiveButtonDemo
-                        comp={activeComp}
-                        custom={customBtn}
-                        speed={compSpeed}
-                        forceActive={true}
-                      />
-                    ) : (
-                      <InteractiveComponentDemo
-                        comp={activeComp}
-                        speed={compSpeed}
-                        forceActive={true}
-                      />
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="slider-group">
-                <label className="slider-row">
-                  <div className="slider-meta">
-                    <span>Tốc độ</span>
-                    <strong>{compSpeed.toFixed(1).replace(".", ",")}×</strong>
-                  </div>
+            {activeComp.customizable && (
+              <div className="btn-customizer">
+                <label className="field-sm">
+                  <span>Nhãn thử</span>
                   <input
-                    type="range"
-                    min="0.4"
-                    max="2.0"
-                    step="0.1"
-                    value={compSpeed}
-                    onChange={(e) => setCompSpeed(Number(e.target.value))}
+                    type="text"
+                    maxLength={40}
+                    value={customCtrl.label}
+                    onChange={(e) =>
+                      setCustomCtrl((c) => ({ ...c, label: e.target.value }))
+                    }
                   />
                 </label>
-
-                {activeComp.customizable && (
-                  <div className="btn-customizer">
-                    <label className="field-sm">
-                      <span>Nhãn nút thử</span>
-                      <input
-                        type="text"
-                        maxLength={32}
-                        value={customBtn.label}
-                        onChange={(e) =>
-                          setCustomBtn((c) => ({ ...c, label: e.target.value }))
-                        }
-                      />
-                    </label>
-                    <div className="custom-row-2">
-                      <label className="field-sm">
-                        <span>Màu nền</span>
-                        <input
-                          type="color"
-                          value={customBtn.color}
-                          onChange={(e) =>
-                            setCustomBtn((c) => ({
-                              ...c,
-                              color: e.target.value,
-                            }))
-                          }
-                        />
-                      </label>
-                      <label className="field-sm">
-                        <span>Bo góc</span>
-                        <select
-                          value={customBtn.radius}
-                          onChange={(e) =>
-                            setCustomBtn((c) => ({
-                              ...c,
-                              radius: Number(e.target.value),
-                            }))
-                          }
-                        >
-                          <option value={8}>8px</option>
-                          <option value={12}>12px</option>
-                          <option value={16}>16px</option>
-                          <option value={999}>Tròn (Pill)</option>
-                        </select>
-                      </label>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {activeComp.supported ? (
-                <button
-                  type="button"
-                  className="btn-primary full-btn"
-                  onClick={() => openApplyModal("button", activeComp)}
-                >
-                  Áp dụng vào dự án <ArrowRight size={16} />
-                </button>
-              ) : (
-                <div className="preview-only-box" role="note">
-                  <Info size={15} />
-                  <span>{activeComp.previewNote}</span>
+                <div className="custom-row-2">
+                  <label className="field-sm">
+                    <span>Màu nhấn / nền</span>
+                    <input
+                      type="color"
+                      value={customCtrl.color}
+                      onChange={(e) =>
+                        setCustomCtrl((c) => ({ ...c, color: e.target.value }))
+                      }
+                    />
+                  </label>
+                  <label className="field-sm">
+                    <span>Bo góc</span>
+                    <select
+                      value={customCtrl.radius}
+                      onChange={(e) =>
+                        setCustomCtrl((c) => ({
+                          ...c,
+                          radius: Number(e.target.value),
+                        }))
+                      }
+                    >
+                      <option value={6}>6px</option>
+                      <option value={10}>10px</option>
+                      <option value={14}>14px</option>
+                      <option value={999}>Tròn (Pill)</option>
+                    </select>
+                  </label>
                 </div>
-              )}
+              </div>
+            )}
+          </div>
+
+          <div className="inspector-actions">
+            {activeComp.supported && (
+              <button
+                type="button"
+                className="btn-primary full-btn"
+                onClick={() => openApplyModal(activeComp)}
+              >
+                Áp dụng vào dự án <ArrowRight size={15} />
+              </button>
+            )}
+
+            <div className="row">
+              <button
+                type="button"
+                className={
+                  (activeComp.supported ? "btn-outline" : "btn-primary") +
+                  " full-btn"
+                }
+                onClick={copySnippet}
+              >
+                <Copy size={14} /> Sao chép mã HTML/CSS
+              </button>
+              <button
+                type="button"
+                className="btn-outline"
+                aria-expanded={showCode}
+                title="Xem hoặc ẩn mã"
+                onClick={() => setShowCode((v) => !v)}
+              >
+                <Code2 size={15} />
+              </button>
             </div>
-          </section>
-        </>
-      )}
+          </div>
+
+          {showCode && (
+            <pre className="snippet-box" aria-label="Đoạn mã HTML và CSS">
+              <code>{snippetText}</code>
+            </pre>
+          )}
+
+          {!activeComp.supported && activeComp.previewNote && (
+            <div className="preview-only-box" role="note">
+              <Info size={15} />
+              <span>{activeComp.previewNote}</span>
+            </div>
+          )}
+        </aside>
+      </section>
 
       {applyTarget && (
         <Modal large close={() => setApplyTarget(null)}>
           <div className="apply-modal">
             <div className="apply-modal-head">
-              <h2>Áp dụng “{applyTarget.item.name}” vào dự án</h2>
+              <h2>Áp dụng “{applyTarget.name}” vào dự án</h2>
               <p>
-                Giữ nguyên nội dung, đường dẫn nút, bố cục đã duyệt và không
-                chạm vào các khối đã khóa.
+                Giữ nguyên nội dung, đường dẫn, bố cục đã duyệt và không chạm
+                vào các khối đã khóa.
               </p>
             </div>
 
             {userProjects.length === 0 ? (
               <div className="empty-state compact">
                 <p>
-                  Bạn chưa có dự án nào để áp dụng hiệu ứng. Hãy tạo một dự án
-                  từ mẫu hoặc dựng khung trước.
+                  Bạn chưa có dự án nào để áp dụng hiệu ứng. Hãy tạo dự án từ
+                  mẫu hoặc dựng khung trước.
                 </p>
                 <button
                   type="button"
@@ -1551,7 +1718,10 @@ export default function EffectsView({
                     <select
                       value={chosenProjectId}
                       onChange={(e) =>
-                        loadProjectForApply(e.target.value, applyTarget.mode)
+                        loadProjectForApply(
+                          e.target.value,
+                          applyTarget.applyMode,
+                        )
                       }
                     >
                       {userProjects.map((pr) => (
@@ -1565,71 +1735,47 @@ export default function EffectsView({
                   {loadedProject && (
                     <div className="field-block">
                       <span>
-                        {applyTarget.mode === "site"
-                          ? "2. Chọn khối tương thích"
-                          : "2. Chọn nút tương thích trong khối mở khóa"}
+                        {applyTarget.applyMode === "button"
+                          ? "2. Chọn nút trong khối mở khóa"
+                          : "2. Chọn chữ hoặc liên kết trong khối mở khóa"}
                       </span>
                       <div className="target-list">
                         {loadedProject.blocks.map((blk) => {
-                          if (applyTarget.mode === "site") {
-                            return (
-                              <button
-                                key={blk.id}
-                                type="button"
-                                disabled={blk.locked}
-                                className={
-                                  "target-row " +
-                                  (chosenBlockId === blk.id ? "is-selected" : "")
-                                }
-                                onClick={() => setChosenBlockId(blk.id)}
-                              >
-                                <span>{blk.name}</span>
-                                {blk.locked ? (
-                                  <span className="locked-tag">
-                                    <Lock size={12} /> Đã khóa
-                                  </span>
-                                ) : chosenBlockId === blk.id ? (
-                                  <Check size={14} />
-                                ) : null}
-                              </button>
-                            );
-                          }
-                          const buttons = blk.elements.filter(
-                            (e) => e.type === "button",
+                          const targets = blk.elements.filter((e) =>
+                            isCompatibleElement(applyTarget.applyMode, e),
                           );
-                          if (!buttons.length) return null;
-                          return buttons.map((btn) => (
+                          if (!targets.length) return null;
+                          return targets.map((el) => (
                             <button
-                              key={btn.id}
+                              key={el.id}
                               type="button"
                               disabled={blk.locked}
                               className={
                                 "target-row " +
-                                (chosenElementId === btn.id ? "is-selected" : "")
+                                (chosenElementId === el.id ? "is-selected" : "")
                               }
                               onClick={() => {
                                 setChosenBlockId(blk.id);
-                                setChosenElementId(btn.id);
+                                setChosenElementId(el.id);
                               }}
                             >
                               <span>
-                                {blk.name} → Nút “{btn.text}”
+                                {blk.name} → “{el.text.slice(0, 32)}”
                               </span>
                               {blk.locked ? (
                                 <span className="locked-tag">
                                   <Lock size={12} /> Đã khóa
                                 </span>
-                              ) : chosenElementId === btn.id ? (
+                              ) : chosenElementId === el.id ? (
                                 <Check size={14} />
                               ) : null}
                             </button>
                           ));
                         })}
                       </div>
-                      {applyTarget.mode === "button" && !chosenElementId && (
+                      {!chosenElementId && (
                         <p className="warn-note">
-                          Dự án này hiện không có nút mở khóa nào phù hợp để áp
-                          dụng.
+                          Dự án này hiện không có phần tử mở khóa phù hợp.
                         </p>
                       )}
                     </div>
@@ -1653,7 +1799,7 @@ export default function EffectsView({
                     </div>
                   ) : (
                     <div className="apply-preview-empty">
-                      Chọn một khối hoặc nút mở khóa để xem trước.
+                      Chọn một phần tử mở khóa để xem trước.
                     </div>
                   )}
                 </div>

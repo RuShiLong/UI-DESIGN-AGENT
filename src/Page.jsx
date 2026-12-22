@@ -189,6 +189,13 @@ export function Scene({
           btnFx =
             !frame && n.type === "button" && n.btnEffect && n.btnEffect !== "none"
               ? n.btnEffect
+              : "",
+          elFx =
+            !frame &&
+            ["link", "title", "text"].includes(n.type) &&
+            n.elEffect &&
+            n.elEffect !== "none"
+              ? n.elEffect
               : "";
         return (
           <Tag
@@ -203,6 +210,7 @@ export function Scene({
               n.type,
               selected === n.id && active ? "picked" : "",
               btnFx ? "fx-btn fx-btn-" + btnFx : "",
+              elFx ? "fx-el fx-el-" + elFx : "",
             ]
               .filter(Boolean)
               .join(" ")}
@@ -217,6 +225,7 @@ export function Scene({
               "--ms": m.size + "cqw",
               "--stagger-i": elIndex,
               ...(btnFx ? { "--btn-fx-speed": String(n.btnEffectSpeed ?? 1) } : {}),
+              ...(elFx ? { "--el-fx-speed": String(n.elEffectSpeed ?? 1) } : {}),
               textAlign: n.align,
               color: frame ? undefined : n.color,
             }}

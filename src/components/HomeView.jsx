@@ -1,257 +1,52 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import {
   Paperclip,
+  ArrowUp,
   ArrowRight,
-  ArrowUpRight,
   X,
   Heart,
   Eye,
   LayoutTemplate,
-  RotateCcw,
-  Check,
-  Search,
-  ShoppingCart,
+  SlidersHorizontal,
+  ChevronRight,
+  Sparkles,
 } from "lucide-react";
-import { templates } from "../design";
-import { getTemplateMeta } from "../catalog";
+import { templates, suggest } from "../design";
+import {
+  TOPICS,
+  FILTER_FACETS,
+  filterTemplates,
+  getTemplateMeta,
+} from "../catalog";
 import { Scene } from "../Page";
 import { sample } from "../io";
 
-const FEATURED_IDS = [0, 2, 4, 1, 6, 7];
-
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-    const onChange = (e) => setReduced(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return reduced;
-}
-
-function PulseHeroMini({ edited = false, compact = false, phase = 3, isRight = false }) {
-  return (
-    <div
-      className={[
-        "pulse-mini",
-        compact ? "is-compact" : "",
-        isRight ? "is-right-reveal" : "",
-        `phase-${phase}`,
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
-      <div className="pulse-mini-bg" />
-      <img
-        src="/11.jpg"
-        alt=""
-        className="pulse-mini-img"
-        draggable="false"
-      />
-      <div className="pulse-mini-top">
-        <span className="pulse-mini-brand">PULSE</span>
-        <span className="pulse-mini-nav" aria-hidden="true">
-          <span>Sản phẩm</span>
-          <span>Công nghệ</span>
-          {!compact && <span>Về PULSE</span>}
-        </span>
-        <span className="pulse-mini-icons" aria-hidden="true">
-          <Search size={compact ? 8 : 10} />
-          <ShoppingCart size={compact ? 8 : 10} />
-        </span>
-      </div>
-      {edited === "selecting" && (
-        <span className="pulse-edit-tag">Đang sửa chữ</span>
-      )}
-      {edited === "done" && (
-        <span className="pulse-edit-tag done">
-          <Check size={9} /> Đã cập nhật
-        </span>
-      )}
-      <div className="pulse-mini-copy">
-        <div className="pulse-mini-title">PULSE</div>
-        <div
-          className={
-            "pulse-mini-sub " +
-            (edited === "selecting"
-              ? "is-selecting"
-              : edited === "done"
-                ? "is-edited"
-                : "")
-          }
-        >
-          {edited === "done"
-            ? "Âm thanh chuẩn studio.\nThiết kế tối giản."
-            : "Âm thanh vượt chuẩn.\nPhong cách vượt thời gian."}
-        </div>
-        <span className="pulse-mini-cta">Mua ngay →</span>
-      </div>
-    </div>
-  );
-}
-
-function PulseWireMini({ phase = 3 }) {
-  return (
-    <div className={`wire-mini phase-${phase}`} aria-hidden="true">
-      <div className="wire-mini-top">
-        <span className="wire-mini-brand">PULSE</span>
-        <span className="wire-mini-bars">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className="wire-mini-icons">
-          <Search size={8} />
-          <ShoppingCart size={8} />
-        </span>
-      </div>
-      <div className="wire-mini-body">
-        <div className="wire-mini-left">
-          <div className="wire-bar title-bar" />
-          <div className="wire-bar sub-bar" />
-          <div className="wire-bar sub-bar short" />
-          <div className="wire-bar cta-bar" />
-        </div>
-        <div className="wire-mini-media">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-            <line x1="0" y1="0" x2="100" y2="100" />
-            <line x1="100" y1="0" x2="0" y2="100" />
-          </svg>
-          <span>ẢNH</span>
-        </div>
-      </div>
-      {phase >= 2 && (
-        <span className="wire-approved-pill">
-          <Check size={9} /> Đã duyệt
-        </span>
-      )}
-    </div>
-  );
-}
-
-function QuickDemoStage({ reduced }) {
-  const [step, setStep] = useState(reduced ? 2 : 0);
-  const timers = useRef([]);
-
-  const runOnce = () => {
-    timers.current.forEach(clearTimeout);
-    if (reduced) {
-      setStep(2);
-      return;
-    }
-    setStep(0);
-    timers.current = [
-      setTimeout(() => setStep(1), 650),
-      setTimeout(() => setStep(2), 1850),
-      setTimeout(() => setStep(3), 3300),
-    ];
-  };
-
-  useEffect(() => {
-    runOnce();
-    return () => timers.current.forEach(clearTimeout);
-  }, [reduced]);
-
-  const editState =
-    step === 1 ? "selecting" : step >= 2 ? "done" : false;
-
-  return (
-    <div
-      className="method-stage method-stage-quick"
-      onMouseEnter={() => {
-        if (!reduced && step === 3) runOnce();
-      }}
-    >
-      <div className="method-quick-frame">
-        <PulseHeroMini edited={reduced ? "done" : editState} />
-      </div>
-      <button
-        type="button"
-        className="stage-replay-btn"
-        onClick={(e) => {
-          e.stopPropagation();
-          runOnce();
-        }}
-        title="Phát lại minh họa"
-        aria-label="Phát lại minh họa tạo nhanh từ mẫu"
-      >
-        <RotateCcw size={13} />
-      </button>
-    </div>
-  );
-}
-
-function WireframeDemoStage({ reduced }) {
-  const [step, setStep] = useState(reduced ? 3 : 0);
-  const timers = useRef([]);
-
-  const runOnce = () => {
-    timers.current.forEach(clearTimeout);
-    if (reduced) {
-      setStep(3);
-      return;
-    }
-    setStep(0);
-    timers.current = [
-      setTimeout(() => setStep(1), 450),
-      setTimeout(() => setStep(2), 1300),
-      setTimeout(() => setStep(3), 2150),
-    ];
-  };
-
-  useEffect(() => {
-    runOnce();
-    return () => timers.current.forEach(clearTimeout);
-  }, [reduced]);
-
-  return (
-    <div
-      className="method-stage method-stage-wire"
-      onMouseEnter={() => {
-        if (!reduced && step === 3) runOnce();
-      }}
-    >
-      <div className="wire-split-wrap">
-        <PulseWireMini phase={reduced ? 3 : step} />
-        <span
-          className={
-            "wire-arrow " + ((reduced ? 3 : step) >= 2 ? "is-active" : "")
-          }
-          aria-hidden="true"
-        >
-          <ArrowRight size={18} />
-        </span>
-        <div className="wire-result-frame">
-          <PulseHeroMini
-            compact
-            isRight
-            phase={reduced ? 3 : step}
-          />
-        </div>
-      </div>
-      <button
-        type="button"
-        className="stage-replay-btn"
-        onClick={(e) => {
-          e.stopPropagation();
-          runOnce();
-        }}
-        title="Phát lại minh họa"
-        aria-label="Phát lại minh họa dựng khung trước"
-      >
-        <RotateCcw size={13} />
-      </button>
-    </div>
-  );
-}
+const STARTER_PROMPTS = [
+  {
+    label: "Landing tai nghe",
+    text: "Trang giới thiệu tai nghe không dây chuẩn studio kèm ảnh sản phẩm và bảng giá",
+  },
+  {
+    label: "Studio thiết kế",
+    text: "Website doanh nghiệp studio kiến trúc tối giản, trưng bày dự án và nhận báo giá",
+  },
+  {
+    label: "Cửa hàng nội thất",
+    text: "Cửa hàng trực tuyến bán đồ nội thất gỗ tối giản có bộ sưu tập và xem nhanh sản phẩm",
+  },
+  {
+    label: "Portfolio cá nhân",
+    text: "Portfolio nhà thiết kế giao diện giới thiệu dự án chọn lọc và liên hệ hợp tác",
+  },
+];
 
 export default function HomeView({
   prompt,
   setPrompt,
   files,
   setFiles,
+  query,
+  setQuery,
   me,
   run,
   examples,
@@ -260,34 +55,113 @@ export default function HomeView({
   onOpenPreview,
   onQuickStart,
   onWireframeStart,
-  onExploreAll,
   inputRef,
 }) {
-  const reduced = useReducedMotion();
-  const [hintStart, setHintStart] = useState(false);
-  const quickBtnRef = useRef();
+  const [startMode, setStartMode] = useState("wire"); // "wire" | "quick"
+  const [topicId, setTopicId] = useState("all");
+  const [sort, setSort] = useState("featured");
+  const [styleFilter, setStyleFilter] = useState("");
+  const [colorFilter, setColorFilter] = useState("");
+  const [layoutFilter, setLayoutFilter] = useState("");
+  const [effectFilter, setEffectFilter] = useState("");
+  const [componentFilter, setComponentFilter] = useState("");
+  const [filterOpen, setFilterOpen] = useState(false);
 
-  const featured = FEATURED_IDS.map((id) => getTemplateMeta(templates[id]));
+  const railRef = useRef();
+
+  const topicCounts = useMemo(() => {
+    const counts = {};
+    TOPICS.forEach((tp) => {
+      counts[tp.id] = 0;
+    });
+    templates.forEach((t) => {
+      const m = getTemplateMeta(t);
+      counts[m.topicId] = (counts[m.topicId] || 0) + 1;
+    });
+    return counts;
+  }, []);
+
+  const suggestedIdx = prompt.trim() ? suggest(prompt) : -1;
+
+  const list = useMemo(() => {
+    let items = filterTemplates({
+      query,
+      topicId,
+      style: styleFilter,
+      color: colorFilter,
+      layout: layoutFilter,
+      effect: effectFilter,
+      component: componentFilter,
+      sort,
+    });
+    if (sort === "featured" && suggestedIdx >= 0) {
+      const idx = items.findIndex((x) => x.id === suggestedIdx);
+      if (idx > 0) {
+        items = [items[idx], ...items.slice(0, idx), ...items.slice(idx + 1)];
+      }
+    }
+    return items;
+  }, [
+    query,
+    topicId,
+    styleFilter,
+    colorFilter,
+    layoutFilter,
+    effectFilter,
+    componentFilter,
+    sort,
+    suggestedIdx,
+  ]);
+
+  const activeFacetCount = [
+    styleFilter,
+    colorFilter,
+    layoutFilter,
+    effectFilter,
+    componentFilter,
+  ].filter(Boolean).length;
+
+  const hasAnyFilter =
+    Boolean(query.trim()) || topicId !== "all" || activeFacetCount > 0;
+
+  function clearAllFilters() {
+    setQuery("");
+    setTopicId("all");
+    setStyleFilter("");
+    setColorFilter("");
+    setLayoutFilter("");
+    setEffectFilter("");
+    setComponentFilter("");
+  }
+
+  function handleSubmit() {
+    if (startMode === "wire") {
+      onWireframeStart();
+    } else {
+      onQuickStart();
+    }
+  }
 
   return (
-    <div className="home-view">
-      <section className="home-hero">
-        <h1 className="editorial-heading home-title">
-          Bạn muốn tạo <em>website</em> gì?
-        </h1>
+    <div className="unified-home">
+      <section className="motion-hero" aria-label="Tạo website bằng AI">
+        <div className="hero-heading-group">
+          <h1 className="hero-title">Mô tả website bạn muốn dựng</h1>
+          <p className="hero-subtitle">
+            Nhập ý tưởng, đính kèm ảnh hoặc video để dựng khung trắng đen trước,
+            hoặc chọn ngay một mẫu bên dưới để giữ nguyên nội dung đã viết.
+          </p>
+        </div>
 
-        <div className="composer-card">
+        <div className="ai-chat-box">
           <textarea
             ref={inputRef}
             maxLength={1400}
             rows={2}
             aria-label="Ý tưởng website"
-            placeholder="Mô tả ý tưởng của bạn…"
+            placeholder="Ví dụ: Trang giới thiệu tai nghe không dây kèm ảnh sản phẩm, bảng giá và đặt lịch trải nghiệm…"
             value={prompt}
-            onChange={(e) => {
-              setPrompt(e.target.value);
-              if (hintStart) setHintStart(false);
-            }}
+            onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => {
               if (
                 e.key === "Enter" &&
@@ -295,8 +169,7 @@ export default function HomeView({
                 !e.nativeEvent.isComposing
               ) {
                 e.preventDefault();
-                setHintStart(true);
-                quickBtnRef.current?.focus();
+                handleSubmit();
               }
             }}
           />
@@ -319,169 +192,445 @@ export default function HomeView({
             </div>
           )}
 
-          <div className="composer-foot">
-            <label className="composer-attach">
-              <Paperclip size={16} />
-              <span>Đính kèm ảnh, video</span>
-              <input
-                hidden
-                type="file"
-                accept="image/*,video/*"
-                multiple
-                onChange={(e) => {
-                  const a = [...e.target.files];
-                  e.target.value = "";
-                  run(async () => {
-                    const all = [
-                      ...files,
-                      ...(await Promise.all(a.slice(0, 3).map(sample))),
-                    ];
-                    if (
-                      all.flatMap((x) => x.frames).length > 6 ||
-                      all.length > 3
-                    )
-                      throw Error("Tối đa 2 ảnh và 1 video hoặc 3 ảnh");
-                    setFiles(all);
-                  }, "Đang xử lý tệp đính kèm…");
-                }}
-              />
-            </label>
-            {hintStart && (
-              <span className="composer-hint" role="status">
-                Chọn một cách bắt đầu bên dưới
+          <div className="ai-chat-foot">
+            <div className="ai-chat-left">
+              <label className="chat-attach-btn">
+                <Paperclip size={15} />
+                <span>Đính kèm</span>
+                <input
+                  hidden
+                  type="file"
+                  accept="image/*,video/*"
+                  multiple
+                  onChange={(e) => {
+                    const a = [...e.target.files];
+                    e.target.value = "";
+                    run(async () => {
+                      const all = [
+                        ...files,
+                        ...(await Promise.all(a.slice(0, 3).map(sample))),
+                      ];
+                      if (
+                        all.flatMap((x) => x.frames).length > 6 ||
+                        all.length > 3
+                      )
+                        throw Error("Tối đa 2 ảnh và 1 video hoặc 3 ảnh");
+                      setFiles(all);
+                    }, "Đang xử lý tệp đính kèm…");
+                  }}
+                />
+              </label>
+
+              <div
+                className="mode-pill-switch"
+                role="group"
+                aria-label="Chọn lối bắt đầu"
+              >
+                <button
+                  type="button"
+                  aria-pressed={startMode === "wire"}
+                  className={startMode === "wire" ? "is-active" : ""}
+                  onClick={() => setStartMode("wire")}
+                >
+                  Dựng khung trước
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={startMode === "quick"}
+                  className={startMode === "quick" ? "is-active" : ""}
+                  onClick={() => setStartMode("quick")}
+                >
+                  Tạo nhanh từ mẫu
+                </button>
+              </div>
+            </div>
+
+            <div className="ai-chat-right">
+              <span className="chat-status-tag">
+                {me.model ? me.model : "Chế độ cục bộ"}
               </span>
-            )}
+              <button
+                type="button"
+                className="chat-send-btn"
+                aria-label={
+                  startMode === "wire"
+                    ? "Dựng khung trắng đen"
+                    : "Bắt đầu từ mẫu gợi ý"
+                }
+                title={
+                  startMode === "wire"
+                    ? "Dựng khung trắng đen"
+                    : "Mở mẫu phù hợp"
+                }
+                onClick={handleSubmit}
+              >
+                <ArrowUp size={17} strokeWidth={2.2} />
+              </button>
+            </div>
           </div>
         </div>
 
-        {files.length > 0 && (
-          <p className="composer-notice">
-            {me.model
-              ? "Ảnh và 4 khung hình mỗi video sẽ được gửi tới " +
-                me.model +
-                " khi tạo."
-              : "Chế độ cục bộ lưu ảnh và 4 khung hình video, chưa phân tích AI."}
-          </p>
+        <div className="hero-starters" aria-label="Gợi ý nhanh">
+          {STARTER_PROMPTS.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              className="starter-chip"
+              onClick={() => {
+                setPrompt(item.text);
+                inputRef?.current?.focus();
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {(prompt.trim() || files.length > 0) && (
+          <div className="hero-brief-line" role="status">
+            <Sparkles size={13} />
+            <span>
+              Đang giữ ý tưởng
+              {files.length > 0 ? ` · ${files.length} tệp đính kèm` : ""}
+              {suggestedIdx >= 0
+                ? ` · Gợi ý đầu danh sách: ${templates[suggestedIdx].name}`
+                : ""}
+              {files.length > 0 && me.model
+                ? ` · Gửi ảnh & 4 khung video tới ${me.model} khi tạo`
+                : ""}
+            </span>
+            <button
+              type="button"
+              className="brief-reset-btn"
+              onClick={() => {
+                setPrompt("");
+                setFiles([]);
+              }}
+            >
+              Xóa nháp
+            </button>
+          </div>
         )}
       </section>
 
       <section
-        className={"start-section " + (hintStart ? "is-highlighted" : "")}
-        aria-labelledby="start-methods-heading"
+        id="template-gallery"
+        className="showcase-section"
+        aria-label="Kho mẫu giao diện"
       >
-        <h2 id="start-methods-heading" className="start-heading">
-          Chọn cách bắt đầu
-        </h2>
-
-        <div className="start-grid">
-          <article className="method-card">
-            <QuickDemoStage reduced={reduced} />
-            <div className="method-body">
-              <h3>Tạo nhanh từ mẫu</h3>
-              <p>Chọn mẫu có sẵn và chỉnh sửa ngay.</p>
+        <div className="discovery-bar">
+          <div
+            className="sort-seg"
+            role="group"
+            aria-label="Sắp xếp mẫu"
+          >
+            {[
+              ["featured", "Nổi bật"],
+              ["az", "A–Z"],
+              ["za", "Z–A"],
+            ].map(([key, label]) => (
               <button
-                ref={quickBtnRef}
+                key={key}
                 type="button"
-                className="btn-primary method-cta"
-                onClick={() => {
-                  setHintStart(false);
-                  onQuickStart();
-                }}
+                className={sort === key ? "is-active" : ""}
+                onClick={() => setSort(key)}
               >
-                Chọn mẫu <ArrowRight size={16} />
+                {label}
               </button>
-            </div>
-          </article>
+            ))}
+          </div>
 
-          <article className="method-card">
-            <WireframeDemoStage reduced={reduced} />
-            <div className="method-body">
-              <h3>Dựng khung trước</h3>
-              <p>Duyệt bố cục trắng đen, rồi để AI thiết kế.</p>
+          <div className="topic-rail-wrap">
+            <div
+              ref={railRef}
+              className="topic-rail"
+              role="tablist"
+              aria-label="13 chủ đề website"
+            >
               <button
                 type="button"
-                className="btn-primary method-cta"
-                onClick={() => {
-                  setHintStart(false);
-                  onWireframeStart();
-                }}
+                role="tab"
+                aria-selected={topicId === "all"}
+                className={"pill-btn " + (topicId === "all" ? "is-active" : "")}
+                onClick={() => setTopicId("all")}
               >
-                Dựng khung <ArrowRight size={16} />
+                Tất cả
               </button>
+              {TOPICS.map((tp) => (
+                <button
+                  key={tp.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={topicId === tp.id}
+                  className={
+                    "pill-btn " + (topicId === tp.id ? "is-active" : "")
+                  }
+                  onClick={() => setTopicId(tp.id)}
+                >
+                  {tp.shortLabel}
+                </button>
+              ))}
             </div>
-          </article>
-        </div>
-      </section>
+            <button
+              type="button"
+              className="rail-scroll-btn"
+              aria-label="Xem thêm chủ đề"
+              onClick={() =>
+                railRef.current?.scrollBy({ left: 260, behavior: "smooth" })
+              }
+            >
+              <ChevronRight size={15} />
+            </button>
+          </div>
 
-      <section className="featured-section" aria-labelledby="featured-heading">
-        <div className="section-head">
-          <h2 id="featured-heading">Mẫu nổi bật</h2>
           <button
             type="button"
-            className="text-link"
-            onClick={onExploreAll}
+            className={
+              "pill-btn filter-pill " +
+              (filterOpen || activeFacetCount > 0 ? "is-active" : "")
+            }
+            aria-expanded={filterOpen}
+            onClick={() => setFilterOpen((v) => !v)}
           >
-            Khám phá tất cả <ArrowUpRight size={16} />
+            <SlidersHorizontal size={14} />
+            <span>Bộ lọc</span>
+            {activeFacetCount > 0 && (
+              <span className="count-pill">{activeFacetCount}</span>
+            )}
           </button>
         </div>
 
-        <div className="template-grid">
-          {featured.map((t) => {
-            const saved = isSavedTemplate(t.id);
-            return (
-              <article className="tpl-card" key={t.id}>
-                <div className="tpl-preview-wrap">
+        {filterOpen && (
+          <div
+            className="filter-drawer"
+            role="region"
+            aria-label="Bảng bộ lọc chi tiết"
+          >
+            <div className="filter-drawer-head">
+              <strong>Lọc kết hợp ({list.length} mẫu phù hợp)</strong>
+              <div className="row">
+                {hasAnyFilter && (
                   <button
                     type="button"
-                    className="tpl-thumb"
-                    aria-label={"Mở " + t.name}
-                    onClick={() => onOpenPreview(t, "design")}
+                    className="text-btn"
+                    onClick={clearAllFilters}
                   >
-                    <div className="site">
-                      <Scene wide b={examples[t.id].blocks[0]} />
-                    </div>
+                    Xóa bộ lọc
                   </button>
-                  <div className="tpl-overlay-actions">
+                )}
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Đóng bảng bộ lọc"
+                  onClick={() => setFilterOpen(false)}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+
+            <div className="filter-facets-grid">
+              <div className="facet-group">
+                <span className="facet-title">Phong cách</span>
+                <div className="facet-chips">
+                  {FILTER_FACETS.style.map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      className={
+                        "chip-btn " + (styleFilter === v ? "is-active" : "")
+                      }
+                      onClick={() => setStyleFilter(styleFilter === v ? "" : v)}
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="facet-group">
+                <span className="facet-title">Màu sắc</span>
+                <div className="facet-chips">
+                  {FILTER_FACETS.color.map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      className={
+                        "chip-btn " + (colorFilter === v ? "is-active" : "")
+                      }
+                      onClick={() => setColorFilter(colorFilter === v ? "" : v)}
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="facet-group">
+                <span className="facet-title">Bố cục</span>
+                <div className="facet-chips">
+                  {FILTER_FACETS.layout.map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      className={
+                        "chip-btn " + (layoutFilter === v ? "is-active" : "")
+                      }
+                      onClick={() =>
+                        setLayoutFilter(layoutFilter === v ? "" : v)
+                      }
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="facet-group">
+                <span className="facet-title">Chuyển động</span>
+                <div className="facet-chips">
+                  {FILTER_FACETS.effect.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      className={
+                        "chip-btn " + (effectFilter === v.id ? "is-active" : "")
+                      }
+                      onClick={() =>
+                        setEffectFilter(effectFilter === v.id ? "" : v.id)
+                      }
+                    >
+                      {v.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="facet-group">
+                <span className="facet-title">Thành phần</span>
+                <div className="facet-chips">
+                  {FILTER_FACETS.component.map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      className={
+                        "chip-btn " +
+                        (componentFilter === v ? "is-active" : "")
+                      }
+                      onClick={() =>
+                        setComponentFilter(componentFilter === v ? "" : v)
+                      }
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {list.length > 0 ? (
+          <div className="showcase-grid">
+            {list.map((t) => {
+              const saved = isSavedTemplate(t.id);
+              const isSuggested = suggestedIdx === t.id;
+              return (
+                <article
+                  className={
+                    "motion-card " + (isSuggested ? "is-suggested" : "")
+                  }
+                  key={t.id}
+                >
+                  <div className="motion-card-media">
                     <button
                       type="button"
+                      className="tpl-thumb"
+                      aria-label={"Mở " + t.name}
                       onClick={() => onOpenPreview(t, "design")}
                     >
-                      <Eye size={14} /> Xem giao diện
+                      <div className="site">
+                        <Scene wide b={examples[t.id].blocks[0]} />
+                      </div>
                     </button>
-                    <span className="tpl-divider" aria-hidden="true" />
+
+                    {isSuggested && (
+                      <span className="suggested-badge">Phù hợp ý tưởng</span>
+                    )}
+
                     <button
                       type="button"
-                      onClick={() => onOpenPreview(t, "wire")}
+                      className={
+                        "card-heart-btn " + (saved ? "is-saved" : "")
+                      }
+                      aria-label={
+                        saved ? "Bỏ lưu mẫu " + t.name : "Lưu mẫu " + t.name
+                      }
+                      onClick={() => onToggleSaveTemplate(t, "website")}
                     >
-                      <LayoutTemplate size={14} /> Xem khung
+                      <Heart
+                        size={14}
+                        fill={saved ? "currentColor" : "none"}
+                      />
                     </button>
+
+                    <div className="tpl-overlay-actions">
+                      <button
+                        type="button"
+                        onClick={() => onOpenPreview(t, "design")}
+                      >
+                        <Eye size={13} /> Giao diện
+                      </button>
+                      <span className="tpl-divider" aria-hidden="true" />
+                      <button
+                        type="button"
+                        onClick={() => onOpenPreview(t, "wire")}
+                      >
+                        <LayoutTemplate size={13} /> Khung
+                      </button>
+                    </div>
                   </div>
-                </div>
-                <div className="tpl-meta">
+
                   <button
                     type="button"
-                    className="tpl-title-btn"
+                    className="motion-card-foot"
                     onClick={() => onOpenPreview(t, "design")}
                   >
-                    <strong>{t.name}</strong>
-                    <span className="dot" aria-hidden="true">
-                      •
+                    <span className="motion-card-name">{t.name}</span>
+                    <span className="motion-card-cat">
+                      {t.topic.shortLabel}
                     </span>
-                    <span className="tpl-topic">{t.topic.shortLabel}</span>
                   </button>
-                  <button
-                    type="button"
-                    className={"icon-heart " + (saved ? "is-saved" : "")}
-                    aria-label={saved ? "Bỏ lưu mẫu " + t.name : "Lưu mẫu " + t.name}
-                    onClick={() => onToggleSaveTemplate(t, "website")}
-                  >
-                    <Heart size={17} fill={saved ? "currentColor" : "none"} />
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="empty-state">
+            <h3>Chưa có mẫu phù hợp với bộ lọc hiện tại</h3>
+            <p>
+              {topicId !== "all" && (topicCounts[topicId] || 0) === 0
+                ? `Nhóm chủ đề “${TOPICS.find((x) => x.id === topicId)?.label}” hiện chưa có mẫu dựng sẵn trong kho v1. Bạn có thể bỏ lọc hoặc nhập ý tưởng phía trên để dựng khung.`
+                : "Thử nới lỏng điều kiện lọc hoặc tìm theo từ khóa khác."}
+            </p>
+            <div className="empty-actions">
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={clearAllFilters}
+              >
+                Xóa bộ lọc
+              </button>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={onWireframeStart}
+              >
+                Dựng khung từ ý tưởng <ArrowRight size={15} />
+              </button>
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );

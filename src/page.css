@@ -207,6 +207,54 @@
   transform: translateY(0);
 }
 
+/* Hiệu ứng liên kết & văn bản (Preview -> Editor -> Xuất ZIP) */
+.scene .node.fx-el-underline-slide {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1.5px;
+  padding-bottom: 0.12em;
+  transition: background-size calc(0.28s / var(--el-fx-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.scene .node.fx-el-underline-slide:hover,
+.scene .node.fx-el-underline-slide:focus-visible {
+  background-size: 100% 1.5px;
+}
+.scene .node.fx-el-text-highlight {
+  border-radius: 0.25em;
+  padding: 0.08em 0.22em;
+  transition: background-color calc(0.24s / var(--el-fx-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.scene .node.fx-el-text-highlight:hover,
+.scene .node.fx-el-text-highlight:focus-visible {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+.scene.light .node.fx-el-text-highlight:hover,
+.scene.plain .node.fx-el-text-highlight:hover {
+  background-color: rgba(17, 17, 17, 0.08);
+}
+.scene .node.fx-el-link-shift {
+  transition: transform calc(0.24s / var(--el-fx-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+.scene .node.fx-el-link-shift:hover,
+.scene .node.fx-el-link-shift:focus-visible {
+  transform: translateX(0.24em);
+  opacity: 0.82;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .play .node.fx-el-text-fade-up {
+    animation: enter calc(0.7s / var(--el-fx-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene .button.fx-btn,
+  .scene .button.fx-btn *,
+  .scene .node.fx-el {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
 .scene.wire {
   background: white;
   color: black;

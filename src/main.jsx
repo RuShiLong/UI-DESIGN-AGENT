@@ -2,7 +2,6 @@ import React, { useState as state, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Heart,
-  Plus,
   X,
   Monitor,
   Smartphone,
@@ -14,31 +13,26 @@ import {
   Sparkles,
   FolderOpen,
   Bookmark,
+  Search,
 } from "lucide-react";
 import "@fontsource-variable/manrope";
 import { api } from "./io";
 import { templates, makeProject, suggest, uid, applySkin } from "./design";
-import {
-  getTemplateMeta,
-  EFFECT_LABELS,
-} from "./catalog";
+import { getTemplateMeta, EFFECT_LABELS } from "./catalog";
 import { Scene } from "./Page";
 import Editor from "./Editor";
 import HomeView from "./components/HomeView";
-import ExploreView from "./components/ExploreView";
 import EffectsView from "./components/EffectsView";
-import {
-  ProjectsView,
-  SavedView,
-} from "./components/ProjectsAndSavedView";
+import { ProjectsView, SavedView } from "./components/ProjectsAndSavedView";
 import "./style.css";
 
 const examples = templates.map((t) => makeProject(t.id));
 
-const VALID_PAGES = ["home", "explore", "effects", "projects", "saved"];
+const VALID_PAGES = ["home", "effects", "projects", "saved"];
 
 function pageFromHash() {
   const h = location.hash.replace(/^#\/?/, "").toLowerCase();
+  if (h === "explore") return "home";
   return VALID_PAGES.includes(h) ? h : "home";
 }
 
@@ -48,9 +42,15 @@ function Brand({ onClick }) {
       type="button"
       className="brandmark"
       onClick={onClick}
-      aria-label="Forma — Về trang chủ"
+      aria-label="Forma — Về trang chính"
     >
-      <svg width="26" height="25" viewBox="0 0 36 34" fill="currentColor" aria-hidden="true">
+      <svg
+        width="22"
+        height="21"
+        viewBox="0 0 36 34"
+        fill="currentColor"
+        aria-hidden="true"
+      >
         <path d="M2 31 13 5Q14 2 17 2H35L32 9H19L10 31Z" />
         <path d="M13 31 21 12H31L28 19H25L20 31Z" />
       </svg>
@@ -146,15 +146,12 @@ function App() {
     [prompt, setPrompt] = state(""),
     [files, setFiles] = state([]),
     [page, setPage] = state(pageFromHash),
+    [searchQuery, setSearchQuery] = state(""),
     [menu, setMenu] = state(""),
     [preview, setPreview] = state(null), // { template, mode: "design" | "wire" }
     [previewMobile, setPreviewMobile] = state(false),
     [wirePickerOpen, setWirePickerOpen] = state(false),
-    [effectsTarget, setEffectsTarget] = state({
-      subTab: "site",
-      effectId: "zoom",
-      compId: "arrow-slide",
-    }),
+    [effectsTarget, setEffectsTarget] = state({ compId: "", fromSaved: false }),
     [project, open] = state(),
     [toast, notify] = state(""),
     [busy, setBusy] = state(""),
@@ -209,10 +206,12 @@ function App() {
   }, [page, items]);
 
   function go(nextPage) {
-    setPage(nextPage);
+    const normalized = nextPage === "explore" ? "home" : nextPage;
+    setPage(normalized);
+    setSearchQuery("");
     setMenu("");
-    if (location.hash !== "#" + nextPage) {
-      history.pushState(null, "", "#" + nextPage);
+    if (location.hash !== "#" + normalized) {
+      history.pushState(null, "", "#" + normalized);
     }
     window.scrollTo(0, 0);
   }
@@ -330,17 +329,24 @@ function App() {
     }
   }
 
-  function handleQuickStart() {
-    go("explore");
-  }
-
   function handleWireframeStart() {
     if (prompt.trim() || files.length > 0) {
-      const idx = Math.max(suggest(prompt), 1); // Mặc định Pulse nếu không khớp từ khóa
+      const idx = Math.max(suggest(prompt), 1);
       run(() => create(templates[idx], true), "Đang dựng khung trắng đen…");
       return;
     }
     setWirePickerOpen(true);
+  }
+
+  function handleQuickStart() {
+    if (prompt.trim() || files.length > 0) {
+      const idx = Math.max(suggest(prompt), 1);
+      openPreviewModal(templates[idx], "design");
+      return;
+    }
+    document
+      .getElementById("template-gallery")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function openPreviewModal(t, mode = "design") {
@@ -386,8 +392,13 @@ function App() {
 
   const user = me.user;
   const navItems = [
-    { id: "explore", label: "Khám phá", mobileLabel: "Khám phá", Icon: Compass },
-    { id: "effects", label: "Hiệu ứng", mobileLabel: "Hiệu ứng", Icon: Sparkles },
+    { id: "home", label: "Khám phá", mobileLabel: "Khám phá", Icon: Compass },
+    {
+      id: "effects",
+      label: "Hiệu ứng website",
+      mobileLabel: "Hiệu ứng",
+      Icon: Sparkles,
+    },
     {
       id: "projects",
       label: "Dự án của tôi",
@@ -396,6 +407,15 @@ function App() {
     },
     { id: "saved", label: "Đã lưu", mobileLabel: "Đã lưu", Icon: Bookmark },
   ];
+
+  const searchPlaceholder =
+    page === "effects"
+      ? "Tìm hiệu ứng website…"
+      : page === "projects"
+        ? "Tìm dự án…"
+        : page === "saved"
+          ? "Tìm mục đã lưu…"
+          : "Tìm mẫu website…";
 
   return (
     <div
@@ -406,39 +426,49 @@ function App() {
     >
       <header className="app-header">
         <div className="header-inner">
-          <Brand onClick={() => go("home")} />
+          <div className="header-left">
+            <Brand onClick={() => go("home")} />
+            <div className="header-search">
+              <Search size={14} aria-hidden="true" />
+              <input
+                type="search"
+                aria-label={searchPlaceholder}
+                placeholder={searchPlaceholder}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="clear-inline"
+                  aria-label="Xóa từ khóa tìm kiếm"
+                  onClick={() => setSearchQuery("")}
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+          </div>
 
-          <nav className="desktop-nav" aria-label="Điều hướng chính">
-            {navItems.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                className={page === id ? "current" : ""}
-                aria-current={page === id ? "page" : undefined}
-                onClick={() => go(id)}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
-
-          <div className="header-actions">
-            <button
-              type="button"
-              className="btn-primary header-cta"
-              onClick={() => {
-                go("home");
-                setTimeout(() => input.current?.focus(), 60);
-              }}
-            >
-              <Plus size={16} />
-              <span>Tạo website</span>
-            </button>
+          <div className="header-right">
+            <nav className="desktop-nav" aria-label="Điều hướng chính">
+              {navItems.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={page === id ? "current" : ""}
+                  aria-current={page === id ? "page" : undefined}
+                  onClick={() => go(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
 
             <div className="drop">
               <button
                 type="button"
-                className="avatar"
+                className="account-pill"
                 title={"Tài khoản: " + user.name}
                 aria-label="Mở menu tài khoản"
                 aria-expanded={menu === "user"}
@@ -447,9 +477,14 @@ function App() {
                   setMenu(menu === "user" ? "" : "user");
                 }}
               >
-                {user.name.startsWith("Khách")
-                  ? "K"
-                  : user.name[0].toUpperCase()}
+                <span className="account-dot">
+                  {user.name.startsWith("Khách")
+                    ? "K"
+                    : user.name[0].toUpperCase()}
+                </span>
+                <span className="account-label">
+                  {user.name.startsWith("Khách") ? "Đăng nhập" : user.name}
+                </span>
               </button>
               {menu === "user" && (
                 <div className="pop user" role="menu">
@@ -513,6 +548,8 @@ function App() {
             setPrompt={setPrompt}
             files={files}
             setFiles={setFiles}
+            query={searchQuery}
+            setQuery={setSearchQuery}
             me={me}
             run={run}
             examples={examples}
@@ -521,31 +558,15 @@ function App() {
             onOpenPreview={openPreviewModal}
             onQuickStart={handleQuickStart}
             onWireframeStart={handleWireframeStart}
-            onExploreAll={() => go("explore")}
             inputRef={input}
-          />
-        )}
-
-        {page === "explore" && (
-          <ExploreView
-            prompt={prompt}
-            files={files}
-            onClearBrief={() => {
-              setPrompt("");
-              setFiles([]);
-            }}
-            examples={examples}
-            isSavedTemplate={isSavedTemplate}
-            onToggleSaveTemplate={toggleSaveTemplate}
-            onOpenPreview={openPreviewModal}
-            onStartWireframe={handleWireframeStart}
           />
         )}
 
         {page === "effects" && (
           <EffectsView
-            examples={examples}
             items={items}
+            query={searchQuery}
+            setQuery={setSearchQuery}
             save={save}
             run={run}
             msg={msg}
@@ -554,10 +575,9 @@ function App() {
             isSavedItem={isSavedItem}
             onToggleSaveItem={toggleSaveItem}
             onOpenProject={(proj) => open(proj)}
-            onGoExplore={() => go("explore")}
-            initialSubTab={effectsTarget.subTab}
-            initialEffectId={effectsTarget.effectId}
+            onGoExplore={() => go("home")}
             initialCompId={effectsTarget.compId}
+            focusCategory={effectsTarget.fromSaved}
           />
         )}
 
@@ -566,6 +586,8 @@ function App() {
             items={items}
             covers={covers}
             examples={examples}
+            query={searchQuery}
+            setQuery={setSearchQuery}
             Modal={Modal}
             onCreateNew={() => {
               go("home");
@@ -613,6 +635,8 @@ function App() {
             items={items}
             covers={covers}
             examples={examples}
+            query={searchQuery}
+            setQuery={setSearchQuery}
             onOpenTemplate={(tpl, mode) => openPreviewModal(tpl, mode)}
             onOpenPart={(item) =>
               run(async () => {
@@ -626,20 +650,8 @@ function App() {
                 open(created);
               }, "Đang mở khối giao diện…")
             }
-            onOpenEffect={(fxId) => {
-              setEffectsTarget((prev) => ({
-                ...prev,
-                subTab: "site",
-                effectId: fxId,
-              }));
-              go("effects");
-            }}
             onOpenComponent={(compId) => {
-              setEffectsTarget((prev) => ({
-                ...prev,
-                subTab: "components",
-                compId,
-              }));
+              setEffectsTarget({ compId, fromSaved: true });
               go("effects");
             }}
             onRemoveSaved={(id) =>
@@ -648,7 +660,7 @@ function App() {
                 msg("Đã xóa khỏi mục đã lưu");
               })
             }
-            onGoExplore={() => go("explore")}
+            onGoExplore={() => go("home")}
             onGoEffects={() => go("effects")}
           />
         )}
@@ -663,7 +675,7 @@ function App() {
             aria-current={page === id ? "page" : undefined}
             onClick={() => go(id)}
           >
-            <Icon size={19} />
+            <Icon size={18} />
             <span>{mobileLabel}</span>
           </button>
         ))}
@@ -681,7 +693,7 @@ function App() {
                   </span>
                   <span className="meta-pill">{preview.template.styleTag}</span>
                   <span className="meta-pill">
-                    Hiệu ứng:{" "}
+                    Chuyển động:{" "}
                     {EFFECT_LABELS[preview.template.effect] ||
                       preview.template.effect}
                   </span>
@@ -689,7 +701,11 @@ function App() {
               </div>
 
               <div className="preview-controls">
-                <div className="seg-toggle" role="group" aria-label="Chế độ xem mẫu">
+                <div
+                  className="seg-toggle"
+                  role="group"
+                  aria-label="Chế độ xem mẫu"
+                >
                   <button
                     type="button"
                     className={preview.mode === "wire" ? "is-active" : ""}
@@ -710,7 +726,11 @@ function App() {
                   </button>
                 </div>
 
-                <div className="device-toggle" role="group" aria-label="Thiết bị xem">
+                <div
+                  className="device-toggle"
+                  role="group"
+                  aria-label="Thiết bị xem"
+                >
                   <button
                     type="button"
                     className={!previewMobile ? "is-active" : ""}

@@ -37,8 +37,13 @@ import {
   txt,
   BLOCK_EFFECTS,
   BUTTON_EFFECTS,
+  TEXT_LINK_EFFECTS,
 } from "./design";
-import { EFFECT_LABELS, BUTTON_EFFECT_LABELS } from "./catalog";
+import {
+  EFFECT_LABELS,
+  BUTTON_EFFECT_LABELS,
+  TEXT_LINK_EFFECT_LABELS,
+} from "./catalog";
 import { Scene, placement, download } from "./Page";
 import { api, sample } from "./io";
 export default function Editor({
@@ -599,6 +604,22 @@ export default function Editor({
                       </select>
                     </label>
                   )}
+                  {!p.frame &&
+                    ["link", "title", "text"].includes(n.type) && (
+                      <label>
+                        Hiệu ứng chữ / liên kết
+                        <select
+                          value={n.elEffect || "none"}
+                          onChange={(e) => edit({ elEffect: e.target.value })}
+                        >
+                          {TEXT_LINK_EFFECTS.map((fx) => (
+                            <option key={fx} value={fx}>
+                              {TEXT_LINK_EFFECT_LABELS[fx] || fx}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
                   {!p.frame && (
                     <label>
                       Màu chữ{" "}

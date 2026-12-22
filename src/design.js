@@ -23,6 +23,14 @@ export const BUTTON_EFFECTS = [
   "press-depth",
 ];
 
+export const TEXT_LINK_EFFECTS = [
+  "none",
+  "underline-slide",
+  "text-highlight",
+  "link-shift",
+  "text-fade-up",
+];
+
 export const templates = [
   [
     "Alpine",
@@ -445,6 +453,37 @@ export function applyButtonEffect(
             ...el,
             btnEffect,
             btnEffectSpeed: safeSpeed,
+          };
+        }),
+      };
+    }),
+  };
+}
+export function applyElementEffect(
+  project,
+  blockId,
+  elementId,
+  elEffect,
+  elEffectSpeed = 1,
+) {
+  if (!TEXT_LINK_EFFECTS.includes(elEffect)) return project;
+  const safeSpeed = clampNum(elEffectSpeed, 0.35, 2.5) ?? 1;
+  return {
+    ...project,
+    blocks: project.blocks.map((b) => {
+      if (b.locked || b.id !== blockId) return b;
+      return {
+        ...b,
+        elements: b.elements.map((el) => {
+          if (
+            el.id !== elementId ||
+            !["link", "title", "text"].includes(el.type)
+          )
+            return el;
+          return {
+            ...el,
+            elEffect,
+            elEffectSpeed: safeSpeed,
           };
         }),
       };

@@ -23,6 +23,8 @@
 
 ## Nhật ký
 
+- 2026-12-22 · [Thử nghiệm học gu cục bộ](training/README.md) · Bổ sung công cụ đo các khung 001 và 002 ở 1440 và 390 px, học lựa chọn riêng cho bố cục, dự án và chữ, kiểm tra chéo từng bài. Hồ sơ và trọng số ở ngoài Git. 15/15 test và build đạt. Chưa áp dụng tự động trên web, chưa tinh chỉnh model nhà cung cấp. Tiếp theo cần bài độc lập có thứ tự phương án được xáo trộn.
+
 - 2026-12-22 · [Bài 002D](architecture-002.md) · Toàn cảnh tương tác kết hợp bố cục A, danh mục B và typography C. Đã kiểm tra 12/12 test, build, smoke Edge, bốn ZIP ở 7 độ rộng 320–1920 px, bàn phím, cảm ứng mô phỏng và giảm chuyển động. Chờ đánh giá D. Chưa triển khai công khai.
 
 - 2026-12-22 · [Bài 002 · Nếp Studio](architecture-002.md) · Ba khung HTML/CSS nhóm 1 trong Khung sườn mẫu. A toàn cảnh, B mục lục đổi công trình, C tạp chí với sáu hồ sơ cùng cỡ. Build, 12/12 test, smoke Edge đạt. Thử ba gói ZIP với bàn phím, cảm ứng mô phỏng, giảm chuyển động, 7 độ rộng 320–1920 px. Chờ đánh giá theo vùng. Chưa triển khai công khai hay tinh chỉnh model.

@@ -91,7 +91,11 @@ export function HtmlPreviewFrame({
         <iframe
           sandbox=""
           title={title || "Xem trước toàn trang"}
-          srcDoc={wrapHtmlDocument(html, title)}
+          // Fragment links in srcdoc otherwise resolve against the host app URL.
+          srcDoc={wrapHtmlDocument(html, title).replace(
+            /(<a\b[^>]*?\shref=["'])#/gi,
+            "$1about:srcdoc#",
+          )}
           className="html-preview-iframe"
         />
       )}

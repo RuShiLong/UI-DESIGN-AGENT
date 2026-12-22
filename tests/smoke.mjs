@@ -169,8 +169,20 @@ try {
   // Switch to Khung sườn mẫu -> verify published wireframe
   await p.getByRole("tab", { name: /Khung sườn mẫu/ }).click();
   await p.getByRole("button", { name: "Mở Khung Studio Kiến Trúc" }).waitFor();
-  assert.equal(await p.locator(".wireframe-grid .wire-card").count(), 1);
+  assert.equal(await p.locator(".wireframe-grid .wire-card").count(), 4);
   await p.screenshot({ path: ".tmp/designs-user-wireframes.png" });
+  for (const label of ["A · Sát bố cục clip", "B · Dự án trước", "C · Chân dung tạp chí"]) {
+    await click("Mở " + label);
+    const frame = p.frameLocator(".html-preview-iframe");
+    await frame.locator('nav a').last().press("Enter");
+    const contact = frame.locator("#contact");
+    const deadline = Date.now() + 5000;
+    while (await contact.evaluate(el => el.getBoundingClientRect().top >= innerHeight)) {
+      assert.ok(Date.now() < deadline, label + " contact not visible");
+      await p.waitForTimeout(100);
+    }
+    await click("Đóng");
+  }
 
   // Hover card to reveal quick overlay and open wireframe from catalog into Editor
   await p.locator(".wireframe-grid .wire-card").first().hover();

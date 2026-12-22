@@ -50,4 +50,4 @@ export const USER_TEMPLATES = [
   },
 ];
 
-export const USER_WIREFRAMES = [];
+export { portfolioFrames as USER_WIREFRAMES } from "./portfolioFrames.js";

@@ -10,6 +10,7 @@ import {
   ArrowRight,
   LoaderCircle,
   Compass,
+  LayoutTemplate,
   Sparkles,
   FolderOpen,
   Bookmark,
@@ -17,18 +18,34 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/manrope";
 import { api } from "./io";
-import { templates, makeProject, suggest, uid, applySkin } from "./design";
-import { getTemplateMeta, EFFECT_LABELS } from "./catalog";
+import {
+  templates,
+  makeProject,
+  makeWireframeProject,
+  suggest,
+  uid,
+  applySkin,
+} from "./design";
+import {
+  getTemplateMeta,
+  getWireframeMeta,
+  WIREFRAME_BLUEPRINTS,
+  EFFECT_LABELS,
+} from "./catalog";
 import { Scene } from "./Page";
 import Editor from "./Editor";
 import HomeView from "./components/HomeView";
+import DesignsView from "./components/DesignsView";
 import EffectsView from "./components/EffectsView";
 import { ProjectsView, SavedView } from "./components/ProjectsAndSavedView";
 import "./style.css";
 
 const examples = templates.map((t) => makeProject(t.id));
+const wireframeExamples = Object.fromEntries(
+  WIREFRAME_BLUEPRINTS.map((wf) => [wf.id, makeWireframeProject(wf)]),
+);
 
-const VALID_PAGES = ["home", "effects", "projects", "saved"];
+const VALID_PAGES = ["home", "designs", "effects", "projects", "saved"];
 
 function pageFromHash() {
   const h = location.hash.replace(/^#\/?/, "").toLowerCase();
@@ -329,6 +346,28 @@ function App() {
     }
   }
 
+  async function createFromBlueprint(wf) {
+    const s = prompt.trim();
+    const pictures = files.filter((f) => !f.video).map((f) => f.frames[0]);
+    const refs = files.flatMap((f) => f.frames);
+    let plan;
+    if (me.model && (s || refs.length))
+      plan = await agent("frame", s || "Tùy chỉnh khung " + wf.name, wf.name, refs);
+    const p = makeWireframeProject(wf, s, plan, pictures);
+    if (files.length) p.refs = refs;
+    await save(p);
+    await refresh();
+    open(p);
+    setPreview(null);
+    setWirePickerOpen(false);
+    setFiles([]);
+    setPrompt("");
+    setMenu("");
+    if (!me.model) {
+      msg("Đã mở khung sườn cục bộ · AI chưa kết nối");
+    }
+  }
+
   function handleWireframeStart() {
     if (prompt.trim() || files.length > 0) {
       const idx = Math.max(suggest(prompt), 1);
@@ -351,7 +390,12 @@ function App() {
 
   function openPreviewModal(t, mode = "design") {
     setPreviewMobile(false);
-    setPreview({ template: getTemplateMeta(t), mode });
+    setPreview({ kind: "template", template: getTemplateMeta(t), mode });
+  }
+
+  function openBlueprintModal(wf) {
+    setPreviewMobile(false);
+    setPreview({ kind: "blueprint", blueprint: getWireframeMeta(wf) });
   }
 
   const note = (
@@ -394,6 +438,12 @@ function App() {
   const navItems = [
     { id: "home", label: "Khám phá", mobileLabel: "Khám phá", Icon: Compass },
     {
+      id: "designs",
+      label: "Thiết kế website",
+      mobileLabel: "Thiết kế",
+      Icon: LayoutTemplate,
+    },
+    {
       id: "effects",
       label: "Hiệu ứng website",
       mobileLabel: "Hiệu ứng",
@@ -409,13 +459,15 @@ function App() {
   ];
 
   const searchPlaceholder =
-    page === "effects"
-      ? "Tìm hiệu ứng website…"
-      : page === "projects"
-        ? "Tìm dự án…"
-        : page === "saved"
-          ? "Tìm mục đã lưu…"
-          : "Tìm mẫu website…";
+    page === "designs"
+      ? "Tìm giao diện hoặc khung sườn…"
+      : page === "effects"
+        ? "Tìm hiệu ứng website…"
+        : page === "projects"
+          ? "Tìm dự án…"
+          : page === "saved"
+            ? "Tìm mục đã lưu…"
+            : "Tìm mẫu website…";
 
   return (
     <div
@@ -562,6 +614,34 @@ function App() {
           />
         )}
 
+        {page === "designs" && (
+          <DesignsView
+            prompt={prompt}
+            files={files}
+            onClearBrief={() => {
+              setPrompt("");
+              setFiles([]);
+            }}
+            query={searchQuery}
+            setQuery={setSearchQuery}
+            examples={examples}
+            wireframeExamples={wireframeExamples}
+            isSavedTemplate={isSavedTemplate}
+            isSavedItem={isSavedItem}
+            onToggleSaveTemplate={toggleSaveTemplate}
+            onToggleSaveItem={toggleSaveItem}
+            onOpenPreview={openPreviewModal}
+            onOpenBlueprint={openBlueprintModal}
+            onUseBlueprint={(wf) =>
+              run(
+                () => createFromBlueprint(wf),
+                "Đang mở khung sườn " + wf.name + "…",
+              )
+            }
+            onStartWireframe={handleWireframeStart}
+          />
+        )}
+
         {page === "effects" && (
           <EffectsView
             items={items}
@@ -635,9 +715,11 @@ function App() {
             items={items}
             covers={covers}
             examples={examples}
+            wireframeExamples={wireframeExamples}
             query={searchQuery}
             setQuery={setSearchQuery}
             onOpenTemplate={(tpl, mode) => openPreviewModal(tpl, mode)}
+            onOpenBlueprint={(wf) => openBlueprintModal(wf)}
             onOpenPart={(item) =>
               run(async () => {
                 const full = await api("items/" + item.id);
@@ -660,7 +742,7 @@ function App() {
                 msg("Đã xóa khỏi mục đã lưu");
               })
             }
-            onGoExplore={() => go("home")}
+            onGoExplore={() => go("designs")}
             onGoEffects={() => go("effects")}
           />
         )}
@@ -681,7 +763,117 @@ function App() {
         ))}
       </nav>
 
-      {preview && (
+      {preview && preview.kind === "blueprint" && (
+        <Modal large close={() => setPreview(null)}>
+          <div className="preview-modal">
+            <div className="preview-modal-bar">
+              <div className="preview-title-group">
+                <h2>{preview.blueprint.name}</h2>
+                <div className="preview-tags">
+                  <span className="meta-pill">
+                    {preview.blueprint.topic.shortLabel}
+                  </span>
+                  <span className="meta-pill">
+                    {preview.blueprint.blockCount} khối khung trắng đen
+                  </span>
+                  {preview.blueprint.tags.map((tg) => (
+                    <span className="meta-pill" key={tg}>
+                      {tg}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="preview-controls">
+                <div
+                  className="device-toggle"
+                  role="group"
+                  aria-label="Thiết bị xem"
+                >
+                  <button
+                    type="button"
+                    className={!previewMobile ? "is-active" : ""}
+                    title="Xem trên máy tính"
+                    aria-label="Xem trên máy tính"
+                    onClick={() => setPreviewMobile(false)}
+                  >
+                    <Monitor size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    className={previewMobile ? "is-active" : ""}
+                    title="Xem điện thoại"
+                    aria-label="Xem điện thoại"
+                    onClick={() => setPreviewMobile(true)}
+                  >
+                    <Smartphone size={16} />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className={
+                    "icon-heart " +
+                    (isSavedItem(preview.blueprint.id) ? "is-saved" : "")
+                  }
+                  title="Lưu khung sườn"
+                  aria-label="Lưu khung sườn"
+                  onClick={() =>
+                    toggleSaveItem({
+                      id: preview.blueprint.id,
+                      name: preview.blueprint.name,
+                      theme: preview.blueprint.defaultTemplate,
+                      savedType: "frame",
+                      blueprintId: preview.blueprint.id,
+                    })
+                  }
+                >
+                  <Heart
+                    size={17}
+                    fill={
+                      isSavedItem(preview.blueprint.id) ? "currentColor" : "none"
+                    }
+                  />
+                </button>
+              </div>
+            </div>
+
+            <div className="viewport">
+              <div
+                className="site play"
+                style={{ maxWidth: previewMobile ? 380 : undefined }}
+                key={`${preview.blueprint.id}-${previewMobile}`}
+              >
+                {wireframeExamples[preview.blueprint.id].blocks.map((b, i) => (
+                  <Scene key={b.id} b={b} idx={i} frame />
+                ))}
+              </div>
+            </div>
+
+            <div className="preview-modal-foot">
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => setPreview(null)}
+              >
+                Đóng
+              </button>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={act(
+                  () => createFromBlueprint(preview.blueprint),
+                  "Đang mở khung sườn…",
+                )}
+              >
+                Lấy khung này <ArrowRight size={16} />
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {preview && preview.kind !== "blueprint" && (
         <Modal large close={() => setPreview(null)}>
           <div className="preview-modal">
             <div className="preview-modal-bar">

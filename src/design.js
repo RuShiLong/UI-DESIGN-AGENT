@@ -395,6 +395,86 @@ export function section(title, body, photo, i) {
     ],
   };
 }
+export function makeWireframeProject(
+  blueprint,
+  brief = "",
+  plan = {},
+  photos = [],
+) {
+  const themeIdx =
+    typeof blueprint?.defaultTemplate === "number" &&
+    templates[blueprint.defaultTemplate]
+      ? blueprint.defaultTemplate
+      : 1;
+  const t = templates[themeIdx];
+  const heroTitle = txt(
+    plan?.title,
+    brief
+      ? brief
+          .replace(
+            /^(tạo|làm|thiết kế)?\s*(một )?(website|trang web|trang giới thiệu|landing page)\s*(cho )?/i,
+            "",
+          )
+          .slice(0, 55) || brief.slice(0, 50)
+      : blueprint.heroTitle,
+  );
+  const brand = txt(
+    plan?.brand,
+    brief ? heroTitle.split(" ").slice(0, 3).join(" ") : blueprint.brand,
+  );
+  const heroSub = txt(plan?.subtitle, blueprint.heroSubtitle);
+  const heroCta = txt(plan?.button, blueprint.ctaLabel);
+  const hero = {
+    id: uid(),
+    name: blueprint.heroBlockName || "Đầu trang",
+    photo: photos[0] || "/" + t.img + ".jpg",
+    look: themeIdx,
+    style: skin(t),
+    elements: [
+      element("brand", brand, 5, 5, 34, 2.6),
+      element("link", blueprint.navText || "Giới thiệu    Dịch vụ    Liên hệ ↗", 52, 6, 43, 1.45, {
+        align: "right",
+        url: "#more",
+      }),
+      element(
+        "title",
+        heroTitle,
+        6,
+        28,
+        50,
+        heroTitle.length > 28 ? 4.4 : 5.6,
+        { align: "left" },
+      ),
+      element("text", heroSub, 6, 57, 48, 1.85, { align: "left" }),
+      element("button", heroCta, 6, 76, 26, 1.6, { url: "#more" }),
+    ],
+  };
+  const srcSections =
+    Array.isArray(plan?.sections) && plan.sections.length
+      ? plan.sections.slice(0, 4)
+      : blueprint.sections || [];
+  const blocks = [
+    hero,
+    ...srcSections.map((s, j) =>
+      section(
+        txt(s?.title, "Khối nội dung"),
+        txt(s?.subtitle, brief || "Nội dung khung sườn có thể chỉnh sửa."),
+        s?.hasPhoto === false ? null : photos[j + 1] || "/" + t.img + ".jpg",
+        themeIdx,
+      ),
+    ),
+  ];
+  return {
+    kind: "project",
+    id: uid(),
+    name: brief ? heroTitle : blueprint.name,
+    theme: themeIdx,
+    brief,
+    frame: true,
+    blueprintId: blueprint.id,
+    blocks,
+  };
+}
 export function applySkin(p, i, style) {
   return {
     ...p,

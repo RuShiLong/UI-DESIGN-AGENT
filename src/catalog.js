@@ -1414,6 +1414,276 @@ export const COMPONENT_EFFECTS = [
   },
 ];
 
+// Bộ 13 khung sườn trắng đen chuẩn phủ đủ 13/13 chủ đề đã duyệt trong AGENTS.md & ui-agent-training-priorities.md
+export const WIREFRAME_BLUEPRINTS = [
+  {
+    id: "wf-business",
+    topicId: "business",
+    name: "Khung Doanh nghiệp & Dịch vụ",
+    brand: "TEN CONG TY",
+    navText: "Dịch vụ    Dự án    Báo giá ↗",
+    heroBlockName: "Giới thiệu & Uy tín",
+    heroTitle: "Giải pháp chuyên môn cho doanh nghiệp",
+    heroSubtitle: "Trình bày năng lực cốt lõi, hồ sơ dự án tiêu biểu và nhận yêu cầu báo giá.",
+    ctaLabel: "Nhận báo giá ↗",
+    defaultTemplate: 3,
+    tags: ["Dịch vụ", "Dự án", "Đánh giá", "Báo giá"],
+    sections: [
+      { title: "Dịch vụ cốt lõi", subtitle: "Danh sách 3–4 dịch vụ chính kèm mô tả ngắn và lợi ích đo được.", hasPhoto: true },
+      { title: "Hồ sơ dự án & Đánh giá", subtitle: "Trưng bày dự án đã thực hiện, số liệu kiểm chứng và phản hồi khách hàng.", hasPhoto: true },
+      { title: "Nhận báo giá nhanh", subtitle: "Biểu mẫu liên hệ rõ ràng, giữ dữ liệu khi nhập thiếu và xác nhận gửi.", hasPhoto: false },
+    ],
+  },
+  {
+    id: "wf-product",
+    topicId: "product",
+    name: "Khung Landing page sản phẩm",
+    brand: "SAN PHAM",
+    navText: "Tính năng    Demo    Bảng giá ↗",
+    heroBlockName: "Đầu trang & Demo",
+    heroTitle: "Kể chuyện sản phẩm rõ giá trị ngay màn đầu",
+    heroSubtitle: "Kết hợp ảnh sản phẩm nổi bật, demo trực quan, so sánh gói và lời kêu gọi hành động.",
+    ctaLabel: "Dùng thử ngay ↗",
+    defaultTemplate: 1,
+    tags: ["Demo", "So sánh", "Bảng giá", "FAQ"],
+    sections: [
+      { title: "Demo & Lợi ích chính", subtitle: "Ảnh sản phẩm lớn đi cùng 3 điểm khác biệt dễ quét nhanh.", hasPhoto: true },
+      { title: "Bảng giá Tháng / Năm", subtitle: "So sánh các gói dịch vụ rõ quyền lợi và nút đăng ký nổi bật.", hasPhoto: false },
+      { title: "Câu hỏi thường gặp", subtitle: "Giải đáp thắc mắc trước khi mua và nhắc lại hành động chính.", hasPhoto: false },
+    ],
+  },
+  {
+    id: "wf-ecommerce",
+    topicId: "ecommerce",
+    name: "Khung Cửa hàng trực tuyến",
+    brand: "CUA HANG",
+    navText: "Danh mục    Bộ lọc    Giỏ hàng ↗",
+    heroBlockName: "Bộ sưu tập nổi bật",
+    heroTitle: "Cửa hàng tối ưu tìm kiếm, chọn biến thể & mua nhanh",
+    heroSubtitle: "Hiển thị sản phẩm chủ lực, lọc theo nhu cầu, chọn kích cỡ/màu sắc và xem giỏ hàng.",
+    ctaLabel: "Xem bộ sưu tập ↗",
+    defaultTemplate: 2,
+    tags: ["Tìm & lọc", "Biến thể", "Giỏ hàng", "Thanh toán"],
+    sections: [
+      { title: "Danh mục & Bộ lọc", subtitle: "Lưới sản phẩm rõ giá, bộ lọc nhóm hàng, khoảng giá và sắp xếp.", hasPhoto: true },
+      { title: "Chi tiết & Biến thể", subtitle: "Ảnh góc nhìn, chọn màu/kích thước còn hàng và nút thêm vào giỏ.", hasPhoto: true },
+      { title: "Giỏ hàng & Chính sách", subtitle: "Tóm tắt số lượng, tổng tiền và cam kết giao nhận / đổi trả.", hasPhoto: false },
+    ],
+  },
+  {
+    id: "wf-saas",
+    topicId: "saas",
+    name: "Khung Dashboard, SaaS & CRM",
+    brand: "WORKSPACE",
+    navText: "Tổng quan    Bảng dữ liệu    Cài đặt",
+    heroBlockName: "Tổng quan chỉ số",
+    heroTitle: "Bảng điều khiển theo dõi dữ liệu & thao tác nhanh",
+    heroSubtitle: "Bố cục thanh bên gọn, thẻ chỉ số thẳng hàng, biểu đồ chính và trạng thái rỗng/lỗi minh bạch.",
+    ctaLabel: "Tạo bản ghi mới ↗",
+    defaultTemplate: 8,
+    tags: ["Chỉ số", "Bảng lọc", "Biểu mẫu", "Trạng thái lỗi/rỗng"],
+    sections: [
+      { title: "Biểu đồ & Chỉ số chính", subtitle: "Nhóm chỉ số KPI so sánh kỳ trước và một biểu đồ xu hướng chủ đạo.", hasPhoto: true },
+      { title: "Bảng dữ liệu & Bộ lọc", subtitle: "Tìm kiếm, lọc theo thời gian/trạng thái và mở nhanh khung sửa bên cạnh.", hasPhoto: false },
+      { title: "Quyền truy cập & Trạng thái", subtitle: "Hiển thị rõ phân quyền thành viên, trạng thái đang tải, rỗng và báo lỗi.", hasPhoto: false },
+    ],
+  },
+  {
+    id: "wf-booking",
+    topicId: "booking",
+    name: "Khung Dịch vụ đặt lịch",
+    brand: "BOOKING STUDIO",
+    navText: "Dịch vụ    Chuyên viên    Đặt lịch ↗",
+    heroBlockName: "Giới thiệu & Đặt hẹn",
+    heroTitle: "Đặt lịch hẹn nhanh theo chuyên viên & giờ trống",
+    heroSubtitle: "Dẫn dắt mạch lạc từ chọn gói dịch vụ, chọn người phụ trách, chọn khung giờ đến xác nhận.",
+    ctaLabel: "Chọn khung giờ ↗",
+    defaultTemplate: 3,
+    tags: ["Chọn dịch vụ", "Chọn người", "Giờ trống", "Xử lý xung đột"],
+    sections: [
+      { title: "Chọn dịch vụ & Chuyên viên", subtitle: "Hiển thị thời lượng, mức giá và hồ sơ chuyên viên phụ trách.", hasPhoto: true },
+      { title: "Lịch & Khung giờ trống", subtitle: "Phân biệt rõ giờ trống / giờ đã đặt và đề xuất khung giờ thay thế khi trùng.", hasPhoto: false },
+      { title: "Tóm tắt & Xác nhận hẹn", subtitle: "Giữ thông tin đã chọn qua từng bước và gửi mã xác nhận lịch hẹn.", hasPhoto: false },
+    ],
+  },
+  {
+    id: "wf-portfolio",
+    topicId: "portfolio",
+    name: "Khung Cá nhân, CV & Portfolio",
+    brand: "PORTFOLIO",
+    navText: "Dự án    Kinh nghiệm    Liên hệ ↗",
+    heroBlockName: "Tiêu đề cá nhân",
+    heroTitle: "Hồ sơ năng lực & thư viện dự án chọn lọc",
+    heroSubtitle: "Tập trung kiểu chữ sắc nét, lưới dự án dễ mở xem chi tiết và thông tin liên hệ trực tiếp.",
+    ctaLabel: "Xem dự án chọn lọc ↗",
+    defaultTemplate: 7,
+    tags: ["Kiểu chữ", "Thư viện dự án", "CV", "Liên hệ"],
+    sections: [
+      { title: "Thư viện dự án tiêu biểu", subtitle: "Lưới ảnh dự án có vai trò, năm thực hiện và mở chi tiết câu chuyện.", hasPhoto: true },
+      { title: "Kinh nghiệm & Kỹ năng", subtitle: "Tóm tắt quá trình làm việc, công cụ chuyên môn và giải thưởng.", hasPhoto: false },
+      { title: "Liên hệ hợp tác", subtitle: "Email, liên kết mạng nghề nghiệp và lời mời trao đổi dự án mới.", hasPhoto: false },
+    ],
+  },
+  {
+    id: "wf-education",
+    topicId: "education",
+    name: "Khung Giáo dục & Học trực tuyến",
+    brand: "HOC VIEN",
+    navText: "Khóa học    Đề cương    Tiến độ ↗",
+    heroBlockName: "Giới thiệu khóa học",
+    heroTitle: "Chương trình học có lộ trình, bài thử & theo dõi tiến độ",
+    heroSubtitle: "Trình bày mục tiêu đầu ra, đề cương thu gọn từng chương và phân biệt bài miễn phí / bài khóa.",
+    ctaLabel: "Học thử miễn phí ↗",
+    defaultTemplate: 2,
+    tags: ["Đề cương", "Bài học thử", "Tiến độ", "Đăng ký"],
+    sections: [
+      { title: "Đề cương chương trình", subtitle: "Danh sách chương và bài học thu gọn rõ thời lượng và trạng thái mở khóa.", hasPhoto: true },
+      { title: "Bài học thử & Giảng viên", subtitle: "Khung xem bài giảng mẫu kèm hồ sơ kinh nghiệm của giảng viên.", hasPhoto: true },
+      { title: "Tiến độ & Ghi danh", subtitle: "Thanh theo dõi hoàn thành, học phí minh bạch và đăng ký tham gia.", hasPhoto: false },
+    ],
+  },
+  {
+    id: "wf-ai-tools",
+    topicId: "ai-tools",
+    name: "Khung Công cụ AI",
+    brand: "AI STUDIO",
+    navText: "Không gian làm việc    Lịch sử    Gói dùng",
+    heroBlockName: "Ô nhập lệnh & Kết quả",
+    heroTitle: "Nhập yêu cầu, xem kết quả từng phần và chỉnh sửa ngay",
+    heroSubtitle: "Bố cục tối ưu cho ô prompt + tệp đính kèm, nút dừng/thử lại và so sánh phiên bản.",
+    ctaLabel: "Chạy thử lệnh ↗",
+    defaultTemplate: 8,
+    tags: ["Ô nhập lệnh", "Kết quả từng phần", "Dừng & thử lại", "Lịch sử"],
+    sections: [
+      { title: "Khung nhập lệnh & Đính kèm", subtitle: "Ô nhập prompt đa dòng, đính kèm tài liệu và bộ chọn chế độ chạy.", hasPhoto: true },
+      { title: "Vùng kết quả & Điều khiển", subtitle: "Hiển thị tiến độ từng bước, nút Dừng tạo, Sửa yêu cầu và Thử lại.", hasPhoto: false },
+      { title: "Lịch sử & So sánh phiên bản", subtitle: "Mở lại lượt chạy cũ, sao chép hoặc xuất kết quả đã duyệt.", hasPhoto: false },
+    ],
+  },
+  {
+    id: "wf-events",
+    topicId: "events",
+    name: "Khung Sự kiện & Hội nghị",
+    brand: "SU KIEN 2026",
+    navText: "Lịch trình    Diễn giả    Đặt vé ↗",
+    heroBlockName: "Áp phích sự kiện",
+    heroTitle: "Giới thiệu sự kiện, lịch trình & đăng ký tham dự",
+    heroSubtitle: "Nổi bật thời gian, địa điểm, danh sách diễn giả, hạng vé và xác nhận tham dự.",
+    ctaLabel: "Đăng ký vé ngay ↗",
+    defaultTemplate: 4,
+    tags: ["Áp phích", "Lịch trình", "Diễn giả", "Vé & Xác nhận"],
+    sections: [
+      { title: "Lịch trình & Sân khấu", subtitle: "Mốc giờ từng phiên theo múi giờ rõ ràng và chủ đề thảo luận.", hasPhoto: true },
+      { title: "Diễn giả & Khách mời", subtitle: "Ảnh chân dung, chức danh và nội dung chia sẻ nổi bật.", hasPhoto: true },
+      { title: "Hạng vé & Xác nhận tham dự", subtitle: "Hiển thị vé còn / đã hết hạng và biểu mẫu giữ chỗ nhanh.", hasPhoto: false },
+    ],
+  },
+  {
+    id: "wf-real-estate",
+    topicId: "real-estate",
+    name: "Khung Bất động sản",
+    brand: "DIA OC",
+    navText: "Dự án    Bản đồ    So sánh ↗",
+    heroBlockName: "Tìm kiếm & Dự án nổi bật",
+    heroTitle: "Tìm kiếm dự án theo khu vực, khoảng giá & so sánh trực quan",
+    heroSubtitle: "Kết hợp bộ lọc chi tiết, danh sách đồng bộ vị trí bản đồ và đặt lịch xem nhà.",
+    ctaLabel: "Đặt lịch xem dự án ↗",
+    defaultTemplate: 3,
+    tags: ["Bộ lọc", "Bản đồ", "Thư viện ảnh", "So sánh"],
+    sections: [
+      { title: "Bộ lọc & Danh sách khu vực", subtitle: "Lọc theo loại hình, diện tích, khoảng giá và khu vực đồng bộ bản đồ.", hasPhoto: true },
+      { title: "Thư viện ảnh & Mặt bằng", subtitle: "Ảnh thực tế căn hộ, tiện ích nội khu và bản vẽ mặt bằng rõ nét.", hasPhoto: true },
+      { title: "Bảng so sánh & Tư vấn", subtitle: "Đối chiếu thông số 2–3 căn và gửi yêu cầu hẹn xem trực tiếp.", hasPhoto: false },
+    ],
+  },
+  {
+    id: "wf-fnb",
+    topicId: "fnb",
+    name: "Khung Nhà hàng & F&B",
+    brand: "QUAN MOC",
+    navText: "Thực đơn    Không gian    Đặt bàn ↗",
+    heroBlockName: "Đầu trang ẩm thực",
+    heroTitle: "Thực đơn rõ món, tùy chọn linh hoạt & đặt bàn nhanh",
+    heroSubtitle: "Tối ưu thao tác trên điện thoại với menu theo nhóm, ghi chú món thêm và giữ bàn.",
+    ctaLabel: "Đặt bàn ngay ↗",
+    defaultTemplate: 6,
+    tags: ["Thực đơn", "Tùy chọn món", "Không gian", "Đặt bàn"],
+    sections: [
+      { title: "Thực đơn theo nhóm", subtitle: "Phân loại món chính, đồ uống, tráng miệng kèm giá và mô tả ngắn.", hasPhoto: true },
+      { title: "Món đặc trưng & Tùy chọn", subtitle: "Chọn kích cỡ, độ ngọt/đá hoặc món thêm và xem tổng tạm tính.", hasPhoto: true },
+      { title: "Đặt bàn & Giờ mở cửa", subtitle: "Chọn ngày, giờ, số khách, địa chỉ quán và bản đồ chỉ đường.", hasPhoto: false },
+    ],
+  },
+  {
+    id: "wf-blog",
+    topicId: "blog",
+    name: "Khung Blog, Tin tức & Tài liệu",
+    brand: "TAP CHI",
+    navText: "Chuyên mục    Bài mới    Tìm kiếm",
+    heroBlockName: "Bài viết tiêu điểm",
+    heroTitle: "Bố cục đọc dài dễ theo dõi, có mục lục & tìm kiếm",
+    heroSubtitle: "Ưu tiên độ thoáng dòng chữ, danh sách chuyên mục, mục lục bám theo bài và bài liên quan.",
+    ctaLabel: "Đọc bài tiêu điểm ↗",
+    defaultTemplate: 2,
+    tags: ["Đọc dài", "Mục lục", "Tìm kiếm", "Bài liên quan"],
+    sections: [
+      { title: "Danh sách chuyên mục & Tìm kiếm", subtitle: "Lọc bài theo chủ đề, tìm kiếm nhanh và xử lý rõ khi không có kết quả.", hasPhoto: true },
+      { title: "Nội dung bài đọc & Mục lục", subtitle: "Cột đọc tối ưu độ rộng dòng kèm mục lục chuyển nhanh từng phần.", hasPhoto: false },
+      { title: "Bài viết liên quan & Bản tin", subtitle: "Gợi ý đọc tiếp cùng chuyên mục và đăng ký nhận bài mới.", hasPhoto: false },
+    ],
+  },
+  {
+    id: "wf-travel",
+    topicId: "travel",
+    name: "Khung Du lịch & Lưu trú",
+    brand: "LUU TRU",
+    navText: "Điểm đến    Hạng phòng    Đặt chỗ ↗",
+    heroBlockName: "Điểm đến & Tìm phòng",
+    heroTitle: "Chọn khoảng ngày, số khách, so sánh phòng & tổng chi phí",
+    heroSubtitle: "Trình bày ảnh điểm đến ấn tượng, bộ lọc ngày/khách, hạng phòng và chi tiết phụ phí minh bạch.",
+    ctaLabel: "Kiểm tra phòng trống ↗",
+    defaultTemplate: 0,
+    tags: ["Khoảng ngày", "Số khách", "Hạng phòng", "Chi tiết giá"],
+    sections: [
+      { title: "Tìm theo ngày & Số khách", subtitle: "Chọn ngày nhận/trả phòng, số người lớn/trẻ em để lọc phòng phù hợp.", hasPhoto: true },
+      { title: "Danh sách hạng phòng & Ảnh", subtitle: "Ảnh không gian, diện tích, tiện nghi và chính sách hủy linh hoạt.", hasPhoto: true },
+      { title: "Chi tiết giá & Xác nhận đặt", subtitle: "Tách rõ giá theo đêm, phụ phí và tổng chi phí trước khi xác nhận.", hasPhoto: false },
+    ],
+  },
+];
+
+export function getWireframeMeta(wf) {
+  const topic = TOPICS.find((x) => x.id === wf.topicId) || TOPICS[0];
+  return { ...wf, topic, blockCount: 1 + (wf.sections?.length || 0) };
+}
+
+export function filterWireframes({ query = "", topicId = "all", sort = "featured" } = {}) {
+  const q = query.trim().toLowerCase();
+  let list = WIREFRAME_BLUEPRINTS.map(getWireframeMeta).filter((wf) => {
+    if (topicId !== "all" && wf.topicId !== topicId) return false;
+    if (q) {
+      const hay = [
+        wf.name,
+        wf.topic.label,
+        wf.topic.shortLabel,
+        wf.heroTitle,
+        wf.heroSubtitle,
+        ...(wf.tags || []),
+      ]
+        .join(" ")
+        .toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  if (sort === "az") {
+    list = [...list].sort((a, b) => a.name.localeCompare(b.name, "vi"));
+  } else if (sort === "za") {
+    list = [...list].sort((a, b) => b.name.localeCompare(a.name, "vi"));
+  }
+  return list;
+}
+
 // Phân loại mục Đã lưu (khớp định dạng ID của server.mjs không cần đổi schema)
 export const SAVED_GROUPS = [
   { id: "all", label: "Tất cả" },
@@ -1428,7 +1698,7 @@ export function classifySavedItem(item) {
   if (!item) return null;
   if (item.kind === "part") return "part";
   if (item.kind !== "saved") return null;
-  if (item.id.startsWith("frame-")) return "frame";
+  if (item.id.startsWith("frame-") || item.id.startsWith("wf-")) return "frame";
   if (item.id.startsWith("fx-")) return "effect";
   if (item.id.startsWith("comp-")) return "component";
   return "website"; // fav-* (tương thích 100% dữ liệu cũ)

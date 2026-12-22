@@ -168,6 +168,32 @@ try {
   await p.locator('[title="Xem hoặc ẩn mã"]').click();
   await p.locator(".snippet-box").waitFor();
 
+  // 5b. "Thiết kế website" page (2 tabs: Giao diện mẫu + 13/13 Khung sườn mẫu + Save/Open wireframe)
+  await click("Thiết kế website");
+  await p.getByRole("heading", { name: "Thiết kế website", exact: true }).waitFor();
+  assert.equal(await p.locator(".designs-view .motion-card").count(), 12);
+  await p.screenshot({ path: ".tmp/designs-templates.png" });
+
+  // Jump from empty design topic (SaaS & CRM) directly to its wireframe blueprint
+  await p.locator('.designs-view [role="tab"]', { hasText: "SaaS & CRM" }).click();
+  await p.getByRole("button", { name: /Xem khung sườn SaaS & CRM/ }).click();
+  await p.getByText("Khung Dashboard, SaaS & CRM").waitFor();
+
+  // Switch wireframe topic filter back to Tất cả -> verify all 13 industry wireframes
+  await p.locator('.designs-view .topic-rail [role="tab"]').first().click();
+  assert.equal(await p.locator(".wireframe-grid .wire-card").count(), 13);
+  await p.screenshot({ path: ".tmp/designs-wireframes.png" });
+
+  // Save a wireframe blueprint, reopen from Saved -> Khung sườn, open in Editor in wireframe mode
+  await p.getByRole("button", { name: "Lưu Khung Dashboard, SaaS & CRM" }).first().click();
+  await click("Đã lưu");
+  await p.locator('.saved-view [role="tab"]', { hasText: "Khung sườn" }).click();
+  await p.getByRole("button", { name: "Mở Khung Dashboard, SaaS & CRM" }).first().click();
+  await p.getByRole("button", { name: /Lấy khung này/ }).click();
+  await p.locator(".canvas .wire").first().waitFor();
+  assert.equal(await p.locator(".canvas .scene").count(), 4);
+  await click("Quay lại");
+
   // 6. Responsive overflow checks across 1440, 1024, 768, 390, 375px + reduced motion
   for (const [vw, vh] of [
     [1440, 940],
@@ -177,11 +203,14 @@ try {
     [375, 812],
   ]) {
     await p.setViewportSize({ width: vw, height: vh });
-    for (const target of ["home", "effects", "projects", "saved"]) {
+    for (const target of ["home", "designs", "effects", "projects", "saved"]) {
       await p.goto(`${root}/#${target}`);
       await p.waitForTimeout(160);
       const sw = await p.evaluate(() => document.documentElement.scrollWidth);
       assert.ok(sw <= vw, `Horizontal overflow at ${vw}px on #${target}: ${sw}`);
+      if (vw === 375 && target === "designs") {
+        await p.screenshot({ path: ".tmp/designs-mobile-375.png" });
+      }
     }
   }
   await p.emulateMedia({ reducedMotion: "reduce" });
@@ -189,7 +218,9 @@ try {
   await p.waitForTimeout(150);
 
   assert.deepEqual(errors, []);
-  console.log("Browser smoke passed (all flows + 16 Website Effects categories + 5 viewports)");
+  console.log(
+    "Browser smoke passed (all flows + Thiết kế website 13 wireframes + 16 Website Effects + 5 viewports)",
+  );
 } finally {
   await b.close();
 }

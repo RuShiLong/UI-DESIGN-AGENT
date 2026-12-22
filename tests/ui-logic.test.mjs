@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   makeProject,
+  makeWireframeProject,
+  applySkin,
   applyBlockEffect,
   applyButtonEffect,
   applyElementEffect,
@@ -11,6 +13,8 @@ import {
 import {
   TOPICS,
   filterTemplates,
+  WIREFRAME_BLUEPRINTS,
+  filterWireframes,
   classifySavedItem,
   COMPONENT_CATEGORIES,
   COMPONENT_EFFECTS,
@@ -108,6 +112,7 @@ test("applyElementEffect updates link/title/text, ignores button and respects lo
 test("classifySavedItem preserves legacy fav-*, fx-* & part items and classifies saved types", () => {
   assert.equal(classifySavedItem({ id: "fav-0", kind: "saved" }), "website");
   assert.equal(classifySavedItem({ id: "frame-1", kind: "saved" }), "frame");
+  assert.equal(classifySavedItem({ id: "wf-saas", kind: "saved" }), "frame");
   assert.equal(classifySavedItem({ id: "fx-zoom", kind: "saved" }), "effect");
   assert.equal(
     classifySavedItem({ id: "comp-arrow-slide", kind: "saved" }),
@@ -115,6 +120,30 @@ test("classifySavedItem preserves legacy fav-*, fx-* & part items and classifies
   );
   assert.equal(classifySavedItem({ id: "abc", kind: "part" }), "part");
   assert.equal(classifySavedItem({ id: "p1", kind: "project" }), null);
+});
+
+test("WIREFRAME_BLUEPRINTS covers all 13 approved topics and builds valid editable wireframe projects", () => {
+  assert.equal(WIREFRAME_BLUEPRINTS.length, 13);
+  const coveredTopics = new Set(WIREFRAME_BLUEPRINTS.map((w) => w.topicId));
+  for (const tp of TOPICS) {
+    assert.ok(coveredTopics.has(tp.id), `Missing wireframe blueprint for topic ${tp.id}`);
+  }
+  const saasList = filterWireframes({ topicId: "saas" });
+  assert.equal(saasList.length, 1);
+  assert.equal(saasList[0].id, "wf-saas");
+
+  const proj = makeWireframeProject(saasList[0], "Bảng điều khiển quản lý đơn hàng");
+  assert.equal(proj.frame, true);
+  assert.equal(proj.blueprintId, "wf-saas");
+  assert.equal(proj.blocks.length, 4);
+  assert.ok(proj.name.includes("Bảng điều khiển"));
+
+  // Locked block remains untouched when applying style skin to wireframe project
+  proj.blocks[0].locked = true;
+  const lockedBefore = structuredClone(proj.blocks[0]);
+  const styled = applySkin(proj, 1);
+  assert.equal(styled.frame, false);
+  assert.deepEqual(styled.blocks[0], lockedBefore);
 });
 
 test("Website Effects defines 16 categories with real items, valid engine mappings and reduced-motion snippets", () => {

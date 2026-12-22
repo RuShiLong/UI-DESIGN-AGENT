@@ -19,7 +19,9 @@ import {
   SAVED_GROUPS,
   classifySavedItem,
   COMPONENT_EFFECTS,
+  WIREFRAME_BLUEPRINTS,
   getTemplateMeta,
+  getWireframeMeta,
 } from "../catalog";
 import { Scene } from "../Page";
 
@@ -342,9 +344,11 @@ export function SavedView({
   items,
   covers,
   examples,
+  wireframeExamples = {},
   query = "",
   setQuery,
   onOpenTemplate,
+  onOpenBlueprint,
   onOpenPart,
   onOpenComponent,
   onRemoveSaved,
@@ -400,6 +404,13 @@ export function SavedView({
       return;
     }
     if (item.savedGroup === "frame") {
+      if (item.id.startsWith("wf-")) {
+        const wf = WIREFRAME_BLUEPRINTS.find((x) => x.id === item.id);
+        if (wf && onOpenBlueprint) {
+          onOpenBlueprint(getWireframeMeta(wf));
+          return;
+        }
+      }
       const t = templates[item.theme] || templates[0];
       onOpenTemplate(getTemplateMeta(t), "wire");
       return;
@@ -501,7 +512,11 @@ export function SavedView({
                           b={
                             grp === "part" && covers[item.id]?.blocks?.[0]
                               ? covers[item.id].blocks[0]
-                              : examples[tpl.id].blocks[0]
+                              : grp === "frame" &&
+                                  item.id.startsWith("wf-") &&
+                                  wireframeExamples[item.id]?.blocks?.[0]
+                                ? wireframeExamples[item.id].blocks[0]
+                                : examples[tpl.id].blocks[0]
                           }
                         />
                       </div>

@@ -22,29 +22,60 @@ try {
     p.getByRole("button", { name: s, exact: true }).first().click();
   const root = process.env.URL || "http://127.0.0.1:4173";
 
-  // 1. Clean-slate Home + Explore page (zero built-in templates, zero 404s)
+  // 1. Home + Explore page shows curated Oat & Ember template (zero legacy samples, zero 404s)
   await p.goto(root);
   await p.getByRole("heading", { name: /Mô tả website bạn muốn dựng/i }).waitFor();
   await p.locator(".ai-chat-box textarea").waitFor();
-  await p.getByRole("heading", { name: /Kho mẫu đang trống/i }).waitFor();
-  assert.equal(await p.locator(".motion-card").count(), 0);
+  await p.getByRole("button", { name: "Mở Oat & Ember — Pour in Spirals" }).waitFor();
+  await p.locator(".html-thumb-img").first().evaluate((img) =>
+    img.complete ? true : new Promise((res) => { img.onload = res; img.onerror = res; }),
+  );
+  assert.equal(await p.locator(".motion-card").count(), 1);
   assert.equal(await p.locator(".starter-chip").count(), 0);
-  await p.screenshot({ path: ".tmp/home-clean-slate.png" });
+  await p.screenshot({ path: ".tmp/home-with-oat.png" });
+
+  // Verify Oat & Ember live interactive modal preview, classification analysis & standalone ZIP export
+  await p.getByRole("button", { name: "Mở Oat & Ember — Pour in Spirals" }).first().click();
+  await p.locator('.html-preview-iframe[src="/templates/oat-and-ember/index.html"]').waitFor();
+  await p.locator(".preview-analysis summary").click();
+  await p.getByText(/Phân loại vào nhóm #2/i).waitFor();
+  await p.waitForTimeout(2400);
+  await p.screenshot({ path: ".tmp/oat-preview-modal.png" });
+  const oatZipPromise = p.waitForEvent("download");
+  await p.getByRole("button", { name: /Tải gói ZIP/i }).click();
+  const oatZipFiles = unzipSync(fs.readFileSync(await (await oatZipPromise).path()));
+  const oatExportedHtml = strFromU8(oatZipFiles["index.html"]);
+  assert.ok(oatExportedHtml.includes("OAT &amp;"));
+  assert.ok(oatExportedHtml.includes("data:model/gltf-binary;base64,"));
+  assert.ok(oatZipFiles["README.txt"]);
+  await click("Đóng");
 
   // Verify legacy #explore hash opens unified page cleanly
   await p.goto(root + "/#explore");
   await p.locator(".ai-chat-box textarea").waitFor();
 
-  // 2. Add a custom HTML/CSS template via "+ Thêm mẫu đầu tiên"
-  await p.getByRole("button", { name: /Thêm mẫu đầu tiên/i }).click();
+  // 2. Add a custom HTML/CSS template via Thiết kế website -> "+ Thêm mẫu mới"
+  await click("Thiết kế website");
+  await p.getByRole("heading", { name: "Thiết kế website", exact: true }).waitFor();
+  const productTab = p.getByRole("tab", { name: /^Sản phẩm/ });
+  await productTab.click();
+  assert.equal(await productTab.getAttribute("aria-selected"), "true");
+  await p.getByRole("button", { name: "Mở Oat & Ember — Pour in Spirals" }).waitFor();
+  assert.equal(await p.locator(".designs-view .motion-card").count(), 1);
+  await p.waitForTimeout(220);
+  await p.screenshot({ path: ".tmp/designs-oat-classified.png" });
+  await p.getByRole("tab", { name: /^Tất cả/ }).click();
+
+  await p.getByRole("button", { name: /Thêm mẫu mới/i }).click();
   await p.getByRole("heading", { name: /Thêm mẫu mới vào kho Forma/i }).waitFor();
   await p.getByLabel("Tên mẫu *").fill("Studio Ánh Sáng");
   await p.getByRole("button", { name: /Chèn khung HTML cơ bản/i }).click();
   await p.getByRole("button", { name: "Lưu vào kho mẫu", exact: true }).click();
 
-  // Verify new HTML template appears immediately in Home gallery
+  // Verify new HTML template appears alongside Oat & Ember in Home gallery
+  await click("Khám phá");
   await p.getByRole("button", { name: "Mở Studio Ánh Sáng" }).waitFor();
-  assert.equal(await p.locator(".motion-card").count(), 1);
+  assert.equal(await p.locator(".motion-card").count(), 2);
   await p.screenshot({ path: ".tmp/home-with-html-template.png" });
 
   // Bookmark HTML template, open preview modal, toggle mobile & download standalone ZIP
@@ -127,11 +158,12 @@ try {
   assert.equal(await p.locator(".project-card").count(), 1);
   await p.screenshot({ path: ".tmp/projects-clean.png" });
 
-  // 5. "Thiết kế website" page: verify HTML design template + published Forma wireframe
+  // 5. "Thiết kế website" page: verify Oat & Ember + custom HTML template + published Forma wireframe
   await click("Thiết kế website");
   await p.getByRole("heading", { name: "Thiết kế website", exact: true }).waitFor();
   await p.getByRole("button", { name: "Mở Studio Ánh Sáng" }).waitFor();
-  assert.equal(await p.locator(".designs-view .motion-card").count(), 1);
+  await p.getByRole("button", { name: "Mở Oat & Ember — Pour in Spirals" }).waitFor();
+  assert.equal(await p.locator(".designs-view .motion-card").count(), 2);
   await p.screenshot({ path: ".tmp/designs-user-templates.png" });
 
   // Switch to Khung sườn mẫu -> verify published wireframe

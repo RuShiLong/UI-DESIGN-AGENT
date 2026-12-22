@@ -24,12 +24,25 @@ import {
 } from "../src/catalog.js";
 import { generateEffectSnippet } from "../src/effectSnippets.js";
 
-test("Clean-slate catalog keeps 13 approved topics with zero built-in templates or wireframes", () => {
+test("Catalog keeps 13 approved topics, zero legacy wireframes, and curated user templates", () => {
   assert.equal(TOPICS.length, 13);
-  assert.equal(templates.length, 0);
+  assert.equal(templates.length, 1);
   assert.equal(WIREFRAME_BLUEPRINTS.length, 0);
-  assert.equal(filterTemplates().length, 0);
   assert.equal(filterWireframes().length, 0);
+
+  const oat = filterTemplates({ topicId: "product" });
+  assert.equal(oat.length, 1);
+  assert.equal(oat[0].id, "oat-and-ember-pour-in-spirals");
+  assert.equal(oat[0].format, "html");
+  assert.equal(oat[0].interactive, true);
+  assert.equal(oat[0].previewUrl, "/templates/oat-and-ember/index.html");
+  assert.equal(oat[0].styleTag, "Sản phẩm nổi bật");
+  assert.equal(oat[0].colorTone, "Tông ấm");
+  assert.equal(oat[0].layoutTag, "Editorial");
+  assert.equal(filterTemplates({ query: "cà phê 3D" }).length, 0);
+  assert.equal(filterTemplates({ query: "cà phê" }).length, 1);
+  assert.equal(filterTemplates({ query: "Three.js" }).length, 1);
+  assert.equal(filterTemplates({ topicId: "business" }).length, 0);
 });
 
 test("filterTemplates and filterWireframes support user-supplied HTML and Forma-block items", () => {

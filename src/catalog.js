@@ -161,7 +161,11 @@ export function getTemplateMeta(t) {
     colorTone: "Nền tối",
     layoutTag: "Căn trái",
     effect: "fade",
-    format: Array.isArray(t.blocks) ? "blocks" : t.html ? "html" : "blocks",
+    format: Array.isArray(t.blocks)
+      ? "blocks"
+      : t.html || t.previewUrl
+        ? "html"
+        : "blocks",
     components: ["Đầu trang + CTA", "Khối giới thiệu", "Khối liên hệ"],
     ...t,
     topicId: topic.id,

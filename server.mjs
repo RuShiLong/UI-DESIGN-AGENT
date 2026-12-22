@@ -39,13 +39,19 @@ const enabled =
   limit > 0 &&
   (tokenMode || !key.startsWith("sk-nhubcode-"));
 
+const APP_CSP =
+  "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'";
+const TEMPLATE_CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; connect-src 'self' data: blob: https://cdn.jsdelivr.net https://d8j0ntlcm91z4.cloudfront.net https://images.higgs.ai; img-src 'self' data: blob: https://images.higgs.ai https://d8j0ntlcm91z4.cloudfront.net; media-src 'self' data: blob: https://d8j0ntlcm91z4.cloudfront.net; font-src 'self' data:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-ancestors 'self'; object-src 'none'; base-uri 'none'";
+
 app.disable("x-powered-by");
 app.use((req, res, next) => {
+  const isStaticTemplate =
+    req.method === "GET" && req.path.startsWith("/templates/");
   res.set({
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
-    "Content-Security-Policy":
-      "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
+    "Content-Security-Policy": isStaticTemplate ? TEMPLATE_CSP : APP_CSP,
   });
   next();
 });

@@ -12,11 +12,20 @@ export function wrapHtmlDocument(html, title = "Forma Template") {
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle}</title><style>*,*::before,*::after{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#0b0b0d;color:#f4f4f6}</style></head><body>${raw}</body></html>`;
 }
 
-export function HtmlCardThumb({ html, title }) {
+function isSafeTemplateUrl(url) {
+  return (
+    typeof url === "string" &&
+    /^\/templates\/[a-z0-9/_-]+\.html$/i.test(url) &&
+    !url.includes("..")
+  );
+}
+
+export function HtmlCardThumb({ html, title, previewImage }) {
   const boxRef = useRef(null);
   const [scale, setScale] = useState(0.26);
 
   useEffect(() => {
+    if (previewImage) return;
     const el = boxRef.current;
     if (!el) return;
     const measure = () => {
@@ -29,7 +38,19 @@ export function HtmlCardThumb({ html, title }) {
       ro.observe(el);
       return () => ro.disconnect();
     }
-  }, []);
+  }, [previewImage]);
+
+  if (previewImage) {
+    return (
+      <div className="html-thumb-stage">
+        <img
+          src={previewImage}
+          alt={title || "Xem trước mẫu HTML"}
+          className="html-thumb-img"
+        />
+      </div>
+    );
+  }
 
   return (
     <div ref={boxRef} className="html-thumb-stage">
@@ -45,18 +66,35 @@ export function HtmlCardThumb({ html, title }) {
   );
 }
 
-export function HtmlPreviewFrame({ html, title, mobile = false }) {
+export function HtmlPreviewFrame({
+  html,
+  previewUrl,
+  interactive = false,
+  title,
+  mobile = false,
+}) {
+  const useLiveUrl = interactive && isSafeTemplateUrl(previewUrl);
   return (
     <div
       className={"html-preview-shell " + (mobile ? "is-mobile" : "")}
       style={{ maxWidth: mobile ? 380 : undefined }}
     >
-      <iframe
-        sandbox=""
-        title={title || "Xem trước toàn trang"}
-        srcDoc={wrapHtmlDocument(html, title)}
-        className="html-preview-iframe"
-      />
+      {useLiveUrl ? (
+        <iframe
+          key={`${previewUrl}-${mobile ? "m" : "d"}`}
+          sandbox="allow-scripts"
+          src={previewUrl}
+          title={title || "Xem trước mẫu tương tác"}
+          className="html-preview-iframe"
+        />
+      ) : (
+        <iframe
+          sandbox=""
+          title={title || "Xem trước toàn trang"}
+          srcDoc={wrapHtmlDocument(html, title)}
+          className="html-preview-iframe"
+        />
+      )}
     </div>
   );
 }

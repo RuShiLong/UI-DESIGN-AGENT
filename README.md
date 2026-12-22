@@ -33,7 +33,7 @@ Toàn bộ dữ liệu mẫu dựng sẵn và ảnh mẫu mặc định đã đ�
 
 - **Thêm trực tiếp trên giao diện (`+ Thêm mẫu mới`)**: hỗ trợ hai định dạng là **HTML/CSS tự do** (dán mã hoặc tải tệp `.html`, xem trước PC/Mobile trong `iframe sandbox=""`, sao chép HTML và tải ZIP độc lập) và **Khối Forma** (chỉnh kéo thả, khóa khối, đổi phong cách và xuất ZIP trong Editor).
 - **Lưu từ trình chỉnh sửa (`Lưu làm mẫu`)**: dựng xong một trang hoặc khung sườn trắng đen trong Editor rồi xuất bản thẳng vào kho `Thiết kế website`.
-- **Nạp cố định qua Git**: khai báo thêm mẫu lâu dài tại `src/userTemplates.js` (`USER_TEMPLATES` và `USER_WIREFRAMES`).
+- **Nạp cố định qua Git**: khai báo thêm mẫu lâu dài tại `src/userTemplates.js` (`USER_TEMPLATES` và `USER_WIREFRAMES`). Hiện có mẫu tương tác 3D/WebGL **Oat & Ember — Pour in Spirals** (`public/templates/oat-and-ember/index.html`, phân loại nhóm **#2 Giới thiệu sản phẩm, landing page**, hỗ trợ xem trực tiếp PC/Mobile, mở toàn màn hình, xem phân tích kiến trúc, sao chép HTML và tải ZIP độc lập).
 
 ## Thử hai quy trình
 

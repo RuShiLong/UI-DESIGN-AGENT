@@ -462,7 +462,11 @@ export default function DesignsView({
                       onClick={() => onOpenPreview(t, "design")}
                     >
                       {isHtml ? (
-                        <HtmlCardThumb html={t.html} title={t.name} />
+                        <HtmlCardThumb
+                          html={t.html}
+                          previewImage={t.previewImage}
+                          title={t.name}
+                        />
                       ) : (
                         <div className="site">
                           <Scene wide b={t.blocks?.[0]} />
@@ -473,8 +477,12 @@ export default function DesignsView({
                     {isSuggested ? (
                       <span className="suggested-badge">Phù hợp ý tưởng</span>
                     ) : isHtml ? (
-                      <span className="format-badge">
-                        <Code2 size={11} /> HTML
+                      <span
+                        className={
+                          "format-badge" + (t.interactive ? " is-interactive" : "")
+                        }
+                      >
+                        <Code2 size={11} /> {t.interactive ? "3D · HTML" : "HTML"}
                       </span>
                     ) : null}
 

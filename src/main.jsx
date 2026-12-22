@@ -17,6 +17,7 @@ import {
   Search,
   Copy,
   Download,
+  ExternalLink,
   Pencil,
   Trash2,
   Plus,
@@ -570,6 +571,16 @@ function App() {
     setCreatorModal({ defaultKind: "template", editingItem: null });
   }
 
+  async function resolveTemplateHtml(item) {
+    if (item?.html) return item.html;
+    if (item?.previewUrl) {
+      const r = await fetch(item.previewUrl);
+      if (!r.ok) throw Error("Không tải được mã nguồn mẫu (" + r.status + ")");
+      return await r.text();
+    }
+    throw Error("Mẫu chưa có mã HTML");
+  }
+
   function openPreviewModal(t, mode = "design") {
     setPreviewMobile(false);
     setPreview({
@@ -996,7 +1007,9 @@ function App() {
                   </span>
                   <span className="meta-pill">
                     {previewIsHtml
-                      ? "HTML / CSS tự do"
+                      ? previewItem.interactive
+                        ? "HTML tương tác · 3D / WebGL"
+                        : "HTML / CSS tự do"
                       : previewIsBlueprint
                         ? `${previewItem.blockCount} khối khung trắng đen`
                         : previewItem.styleTag || "Khối Forma"}
@@ -1101,6 +1114,8 @@ function App() {
               {previewIsHtml ? (
                 <HtmlPreviewFrame
                   html={previewItem.html}
+                  previewUrl={previewItem.previewUrl}
+                  interactive={Boolean(previewItem.interactive)}
                   title={previewItem.name}
                   mobile={previewMobile}
                 />
@@ -1121,6 +1136,47 @@ function App() {
                 </div>
               )}
             </div>
+
+            {previewItem.analysis && (
+              <details className="preview-analysis">
+                <summary>
+                  Phân tích kiến trúc &amp; phân loại Forma ({previewItem.topic?.rank ? `#${previewItem.topic.rank} · ` : ""}
+                  {previewItem.topic?.label})
+                </summary>
+                <div className="preview-analysis-body">
+                  <p>
+                    <strong>Lý do phân loại:</strong>{" "}
+                    {previewItem.analysis.primaryTopicReason}
+                  </p>
+                  {Array.isArray(previewItem.analysis.acts) && (
+                    <div>
+                      <strong>Cấu trúc 3 hồi chuyển động:</strong>
+                      <ul>
+                        {previewItem.analysis.acts.map((line, idx) => (
+                          <li key={idx}>{line}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {Array.isArray(previewItem.analysis.techStack) && (
+                    <div>
+                      <strong>Kỹ thuật &amp; tái sử dụng:</strong>
+                      <ul>
+                        {previewItem.analysis.techStack.map((line, idx) => (
+                          <li key={idx}>{line}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {previewItem.analysis.assetNote && (
+                    <p className="analysis-note">
+                      <strong>Tài nguyên &amp; bản quyền:</strong>{" "}
+                      {previewItem.analysis.assetNote}
+                    </p>
+                  )}
+                </div>
+              </details>
+            )}
 
             <div className="preview-modal-foot">
               <div className="row">
@@ -1156,32 +1212,39 @@ function App() {
               <div className="row">
                 {previewIsHtml ? (
                   <>
+                    {previewItem.previewUrl && (
+                      <a
+                        className="btn-outline"
+                        href={previewItem.previewUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <ExternalLink size={14} /> Mở toàn màn hình
+                      </a>
+                    )}
                     <button
                       type="button"
                       className="btn-outline"
-                      onClick={async () => {
+                      onClick={act(async () => {
+                        const rawHtml = await resolveTemplateHtml(previewItem);
                         try {
-                          await navigator.clipboard?.writeText(
-                            previewItem.html,
-                          );
-                          msg("Đã sao chép mã HTML/CSS");
+                          await navigator.clipboard?.writeText(rawHtml);
+                          msg("Đã sao chép mã HTML độc lập");
                         } catch {
                           msg("Không thể truy cập clipboard — hãy tải gói ZIP");
                         }
-                      }}
+                      }, "Đang chuẩn bị mã HTML…")}
                     >
                       <Copy size={14} /> Sao chép HTML
                     </button>
                     <button
                       type="button"
                       className="btn-primary"
-                      onClick={() => {
-                        downloadHtmlTemplate(
-                          previewItem.name,
-                          previewItem.html,
-                        );
+                      onClick={act(async () => {
+                        const rawHtml = await resolveTemplateHtml(previewItem);
+                        downloadHtmlTemplate(previewItem.name, rawHtml);
                         msg("Đã xuất gói ZIP độc lập");
-                      }}
+                      }, "Đang đóng gói tệp ZIP…")}
                     >
                       <Download size={15} /> Tải gói ZIP
                     </button>

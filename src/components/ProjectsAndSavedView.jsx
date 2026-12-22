@@ -522,7 +522,11 @@ export function SavedView({
                         </div>
                       )
                     ) : target?.format === "html" ? (
-                      <HtmlCardThumb html={target.html} title={item.name} />
+                      <HtmlCardThumb
+                        html={target.html}
+                        previewImage={target.previewImage}
+                        title={item.name}
+                      />
                     ) : grp === "part" && covers[item.id]?.blocks?.[0] ? (
                       <div className="site">
                         <Scene

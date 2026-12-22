@@ -594,7 +594,7 @@ function InteractiveWidgetDemo({
         </div>
       );
 
-    // 10. Gallery
+    // 10. Gallery (self-contained vector graphics, zero dependency on deleted public/*.jpg)
     case "gallery-frame-zoom":
       return (
         <div
@@ -605,7 +605,7 @@ function InteractiveWidgetDemo({
             setOn((v) => !v);
           }}
         >
-          <img src="/11.jpg" alt="" draggable="false" />
+          <div className="w-gal-art art-a" aria-hidden="true" />
           <span className="w-gal-cap">{label}</span>
         </div>
       );
@@ -613,7 +613,7 @@ function InteractiveWidgetDemo({
       return (
         <div style={style} className="w-compare" onClick={stop}>
           <div className="w-compare-stage">
-            <img src="/11.jpg" alt="" draggable="false" />
+            <div className="w-gal-art art-a" aria-hidden="true" />
             <div className="w-compare-wire" style={{ width: `${num}%` }}>
               <span>KHUNG</span>
             </div>
@@ -640,7 +640,7 @@ function InteractiveWidgetDemo({
             setOn((v) => !v);
           }}
         >
-          <img src="/4.jpg" alt="" draggable="false" />
+          <div className="w-gal-art art-b" aria-hidden="true" />
           <span className="w-gal-cap">{on ? "Thu gọn" : "Nhấn mở ảnh"}</span>
         </button>
       );

@@ -1,11 +1,11 @@
 import express from "express";
-import { DatabaseSync } from "node:sqlite";
 import { randomBytes, scrypt, timingSafeEqual, createHash } from "node:crypto";
 import { promisify } from "node:util";
-import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { runAgent, prices, nhubModel } from "./agent.mjs";
+import { createStore } from "./db.mjs";
 import { rateLimit } from "express-rate-limit";
+
 const app = express(),
   env = process.env,
   host = env.HOST || "127.0.0.1";
@@ -13,15 +13,10 @@ const local =
   ["127.0.0.1", "localhost", "::1"].includes(host) && !env.INVITE_CODE;
 if (!local && !env.INVITE_CODE) throw Error("INVITE_CODE required");
 const secure = env.SECURE_COOKIE === "1";
-mkdirSync("data", { recursive: true });
-const db = new DatabaseSync(env.DB_PATH || "data/forma.sqlite");
-db.exec(`PRAGMA journal_mode=WAL;
-CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY,name TEXT UNIQUE,salt TEXT,pass BLOB,spent REAL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS token_usage(uid INTEGER PRIMARY KEY,spent INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY,uid INTEGER,expires INTEGER);
-CREATE TABLE IF NOT EXISTS items(uid INTEGER,id TEXT,kind TEXT,updated INTEGER,body TEXT,PRIMARY KEY(uid,id));`);
-const sql = (s) => db.prepare(s),
-  rnd = () => randomBytes(32).toString("hex"),
+
+const store = await createStore(env);
+
+const rnd = () => randomBytes(32).toString("hex"),
   hash = (x) => createHash("sha256").update(x).digest("hex");
 function check(ok, msg, status = 400) {
   if (!ok) throw Object.assign(Error(msg), { status });
@@ -43,6 +38,7 @@ const enabled =
   Number.isFinite(limit) &&
   limit > 0 &&
   (tokenMode || !key.startsWith("sk-nhubcode-"));
+
 app.disable("x-powered-by");
 app.use((req, res, next) => {
   res.set({
@@ -56,7 +52,7 @@ app.use((req, res, next) => {
 app.use(
   "/api/v1",
   rateLimit({ windowMs: 60000, limit: 180 }),
-  (req, res, next) => {
+  async (req, res, next) => {
     res.set("Cache-Control", "no-store");
     if (req.method !== "GET") {
       check(req.headers["x-forma"] === "1", "Yêu cầu không hợp lệ", 403);
@@ -71,23 +67,19 @@ app.use(
     req.token = hash(
       req.headers.cookie?.match(/(?:^|; )forma=([a-f0-9]{64})/)?.[1] || "",
     );
-    req.user = sql(
-      "SELECT users.id,name,spent FROM sessions JOIN users ON uid=users.id WHERE token=? AND expires>?",
-    ).get(req.token, Date.now());
+    req.user = await store.getSessionUser(req.token, Date.now());
     next();
   },
   express.json({ limit: "12mb" }),
 );
+
 const api = express.Router();
 app.use("/api/v1", api);
-function session(res, uid) {
+
+async function session(res, uid) {
   const token = rnd();
-  sql("DELETE FROM sessions WHERE expires<=?").run(Date.now());
-  sql("INSERT INTO sessions VALUES(?,?,?)").run(
-    hash(token),
-    uid,
-    Date.now() + 604800000,
-  );
+  const now = Date.now();
+  await store.createSession(hash(token), uid, now + 604800000, now);
   res.cookie("forma", token, {
     httpOnly: true,
     sameSite: "strict",
@@ -95,24 +87,25 @@ function session(res, uid) {
     maxAge: 604800000,
   });
 }
-api.get("/me", (req, res) => {
+
+api.get("/me", async (req, res) => {
   if (!req.user && local) {
     let name = "Khách " + rnd().slice(0, 6);
-    let id = sql("INSERT INTO users(name) VALUES(?)").run(name).lastInsertRowid;
-    session(res, id);
+    let id = await store.createGuestUser(name);
+    await session(res, id);
     req.user = { id, name, spent: 0 };
   }
   if (tokenMode && req.user)
-    req.user.tokens =
-      sql("SELECT spent FROM token_usage WHERE uid=?").get(req.user.id)
-        ?.spent ?? 0;
+    req.user.tokens = await store.getTokensSpent(req.user.id);
   res.json({
     user: req.user,
     local,
     model: enabled ? (tokenMode ? nhubModel : model) : null,
     limit,
+    dbEngine: store.engine,
   });
 });
+
 api.post(
   "/auth",
   rateLimit({ windowMs: 60000, limit: 12 }),
@@ -126,25 +119,17 @@ api.post(
         password.length <= 160,
       "Tên 3–40 ký tự, không khoảng trắng. Mật khẩu từ 8 ký tự.",
     );
-    let u = sql("SELECT * FROM users WHERE name=?").get(name);
+    let u = await store.getUserByName(name);
     if (register) {
       check(local || invite === env.INVITE_CODE, "Mã mời không đúng", 403);
       check(!u, "Tên đã có người dùng", 409);
       let salt = rnd(),
         pass = await promisify(scrypt)(password, salt, 64);
-      let id = sql("INSERT INTO users(name,salt,pass) VALUES(?,?,?)").run(
-        name,
-        salt,
-        pass,
-      ).lastInsertRowid;
-      if (
-        req.user &&
-        !sql("SELECT pass FROM users WHERE id=?").get(req.user.id).pass
-      ) {
-        sql("UPDATE items SET uid=? WHERE uid=?").run(id, req.user.id);
-        sql("UPDATE users SET spent=? WHERE id=?").run(req.user.spent, id);
+      let id = await store.createRegisteredUser(name, salt, pass);
+      if (req.user && !(await store.getUserPass(req.user.id))) {
+        await store.migrateGuestData(req.user.id, id, req.user.spent);
       }
-      session(res, id);
+      await session(res, id);
     } else {
       check(
         u?.pass &&
@@ -155,77 +140,91 @@ api.post(
         "Sai thông tin đăng nhập",
         401,
       );
-      session(res, u.id);
+      await session(res, u.id);
     }
-    sql("DELETE FROM sessions WHERE token=?").run(req.token);
+    await store.deleteSession(req.token);
     res.json({ ok: true });
   },
 );
+
 api.use((req, res, next) => {
   check(req.user, "Hãy đăng nhập", 401);
   next();
 });
-api.delete("/session", (req, res) => {
-  sql("DELETE FROM sessions WHERE token=?").run(req.token);
+
+api.delete("/session", async (req, res) => {
+  await store.deleteSession(req.token);
   res.json({ ok: true });
 });
-api.get("/items", (req, res) => {
-  res.json(
-    sql(
-      "SELECT id,kind,updated,json_extract(body,'$.name') name,json_extract(body,'$.theme') theme FROM items WHERE uid=? ORDER BY updated DESC",
-    ).all(req.user.id),
-  );
+
+api.get("/items", async (req, res) => {
+  res.json(await store.listItems(req.user.id));
 });
-api.get("/items/:id", (req, res) => {
-  const item = sql("SELECT body,updated FROM items WHERE uid=? AND id=?").get(
-    req.user.id,
-    req.params.id,
-  );
+
+api.get("/items/:id", async (req, res) => {
+  const item = await store.getItem(req.user.id, req.params.id);
   check(item, "Không tìm thấy", 404);
   res.json({ ...JSON.parse(item.body), updated: item.updated });
 });
-api.put("/items/:id", (req, res) => {
+
+const ALLOWED_KINDS = ["project", "saved", "part", "template", "wireframe"];
+
+api.put("/items/:id", async (req, res) => {
   const { id } = req.params,
-    { kind, name, theme, blocks, updated } = req.body,
+    { kind, name, theme = 0, blocks, format, html, updated } = req.body,
     uid = req.user.id;
   check(
     /^[\w-]{1,80}$/.test(id) &&
-      ["project", "saved", "part"].includes(kind) &&
+      ALLOWED_KINDS.includes(kind) &&
       typeof name === "string" &&
+      name.trim().length > 0 &&
       name.length <= 160 &&
       Number.isInteger(theme) &&
       theme >= 0 &&
-      theme < 12,
+      theme <= 9999,
     "Dữ liệu không hợp lệ",
   );
+  if (kind === "project" || kind === "part") {
+    check(
+      Array.isArray(blocks) && blocks.length >= 1 && blocks.length <= 60,
+      "Cần 1–60 khối",
+    );
+  } else if (kind === "template" || kind === "wireframe") {
+    const isHtml = format === "html";
+    if (isHtml) {
+      check(
+        typeof html === "string" && html.trim().length > 0 && html.length <= 2_000_000,
+        "Cần mã HTML/CSS hợp lệ",
+      );
+    } else {
+      check(
+        Array.isArray(blocks) && blocks.length >= 1 && blocks.length <= 60,
+        "Cần 1–60 khối cho mẫu",
+      );
+    }
+  }
+  const oldUpdated = await store.getItemUpdated(uid, id);
   check(
-    kind === "saved" ||
-      (Array.isArray(blocks) && blocks.length >= 1 && blocks.length <= 60),
-    "Cần 1–60 khối",
-  );
-  const old = sql("SELECT updated FROM items WHERE uid=? AND id=?").get(
-    uid,
-    id,
-  );
-  check(
-    !old || old.updated === updated || kind === "saved",
-    "Dự án đã đổi ở tab khác. Hãy tải lại trang.",
+    oldUpdated === null || oldUpdated === updated || kind === "saved",
+    "Dữ liệu đã đổi ở tab khác. Hãy tải lại trang.",
     409,
   );
-  let now = Date.now();
-  sql("INSERT OR REPLACE INTO items VALUES(?,?,?,?,?)").run(
+  const now = Date.now();
+  await store.upsertItem(
     uid,
     id,
     kind,
     now,
-    JSON.stringify({ ...req.body, id }),
+    JSON.stringify({ ...req.body, id, theme }),
   );
   res.json({ updated: now });
 });
-api.delete("/items/:id", (req, res) => {
-  sql("DELETE FROM items WHERE uid=? AND id=?").run(req.user.id, req.params.id);
+
+api.delete("/items/:id", async (req, res) => {
+  await store.deleteItem(req.user.id, req.params.id);
   res.json({ ok: true });
 });
+
 api.post(
   "/agent",
   rateLimit({ windowMs: 60000, limit: 15 }),
@@ -252,11 +251,8 @@ api.post(
       const uid = req.user.id;
       const hold =
         Buffer.byteLength(prompt + context) + 10240 + images.length * 2000;
-      sql("INSERT OR IGNORE INTO token_usage(uid) VALUES(?)").run(uid);
       check(
-        sql(
-          "UPDATE token_usage SET spent=spent+? WHERE uid=? AND spent+?<=?",
-        ).run(hold, uid, hold, limit).changes,
+        await store.reserveTokens(uid, hold, limit),
         "Không đủ hạn mức dự phòng " + hold + " token.",
         402,
       );
@@ -270,29 +266,17 @@ api.post(
           context,
         });
         const used = result.tokens ?? hold;
-        sql("UPDATE token_usage SET spent=spent+? WHERE uid=?").run(
-          used - hold,
-          uid,
-        );
+        await store.adjustTokens(uid, used - hold);
         return res.json({ ...result, accounted: used });
       } catch (e) {
-        if (e.status === 503)
-          sql("UPDATE token_usage SET spent=spent-? WHERE uid=?").run(
-            hold,
-            uid,
-          );
+        if (e.status === 503) await store.adjustTokens(uid, -hold);
         throw e;
       }
     }
     const [a, b] = prices[model],
       hold = (20000 * a + 2048 * b) / 1e6;
     check(
-      sql("UPDATE users SET spent=spent+? WHERE id=? AND spent+?<=?").run(
-        hold,
-        req.user.id,
-        hold,
-        limit,
-      ).changes,
+      await store.reserveUsd(req.user.id, hold, limit),
       "Tạm dừng. Hạn mức còn lại dưới mức dự phòng " +
         hold.toFixed(4) +
         " USD/lượt.",
@@ -307,13 +291,11 @@ api.post(
       context,
     });
     let cost = result.cost ?? hold;
-    sql("UPDATE users SET spent=spent+? WHERE id=?").run(
-      cost - hold,
-      req.user.id,
-    );
+    await store.adjustUsd(req.user.id, cost - hold);
     res.json({ ...result, cost });
   },
 );
+
 app.use("/api", (req, res) => res.sendStatus(404));
 app.use(express.static(resolve("dist")));
 app.use((err, req, res, next) => {
@@ -327,6 +309,9 @@ app.use((err, req, res, next) => {
           : "Không hoàn tất được yêu cầu. Kiểm tra dịch vụ và cấu hình.",
   });
 });
+
 app.listen(Number(env.PORT || 4173), host, () =>
-  console.log("Forma http://" + host + ":" + (env.PORT || 4173)),
+  console.log(
+    `Forma http://${host}:${env.PORT || 4173} [${store.engine}: ${store.target}]`,
+  ),
 );

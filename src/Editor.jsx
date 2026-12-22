@@ -25,10 +25,11 @@ import {
   Palette,
   PanelLeft,
   Sparkles,
+  LayoutTemplate,
 } from "lucide-react";
 import {
-  templates,
-  makeProject,
+  DEFAULT_LOOK,
+  STYLE_PRESETS,
   uid,
   element,
   section,
@@ -40,12 +41,15 @@ import {
   TEXT_LINK_EFFECTS,
 } from "./design";
 import {
+  TOPICS,
+  FILTER_FACETS,
   EFFECT_LABELS,
   BUTTON_EFFECT_LABELS,
   TEXT_LINK_EFFECT_LABELS,
 } from "./catalog";
 import { Scene, placement, download } from "./Page";
 import { api, sample } from "./io";
+
 export default function Editor({
   initial,
   me,
@@ -57,6 +61,8 @@ export default function Editor({
   exit,
   refresh,
   Modal,
+  templatesList = [],
+  onPublishTemplate,
 }) {
   const [p, set] = state(initial),
     [bid, block] = state(initial.blocks[0].id),
@@ -69,6 +75,16 @@ export default function Editor({
     [future, fut] = state([]),
     [rev, play] = state(0),
     [dirty, flag] = state(false);
+
+  // Trạng thái hộp thoại "Lưu làm mẫu"
+  const [pubName, setPubName] = state(initial.name || "");
+  const [pubKind, setPubKind] = state(initial.frame ? "wireframe" : "template");
+  const [pubTopicId, setPubTopicId] = state(TOPICS[0].id);
+  const [pubStyle, setPubStyle] = state(FILTER_FACETS.style[0]);
+  const [pubColor, setPubColor] = state(FILTER_FACETS.color[0]);
+  const [pubLayout, setPubLayout] = state(FILTER_FACETS.layout[0]);
+  const [pubTags, setPubTags] = state("");
+
   React.useEffect(() => {
     function warn(e) {
       if (dirty) {
@@ -79,12 +95,24 @@ export default function Editor({
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
+
   const ref = useRef(),
     version = useRef(initial.updated);
   const b = p.blocks.find((x) => x.id === bid) || p.blocks[0],
     n = b.elements.find((x) => x.id === nid),
     i = p.blocks.indexOf(b),
     small = mobile || window.innerWidth <= 570;
+
+  const blockTemplates = templatesList.filter(
+    (t) => t.format === "blocks" && Array.isArray(t.blocks) && t.blocks.length > 0,
+  );
+
+  function openPublishDialog() {
+    setPubName(p.name || "Mẫu Forma");
+    setPubKind(p.frame ? "wireframe" : "template");
+    dialog("publish");
+  }
+
   function begin() {
     hist((h) => [...h.slice(-29), p]);
     fut([]);
@@ -126,11 +154,15 @@ export default function Editor({
     node(key);
   }
   function insert(x) {
-    x = { ...x, id: uid() };
+    const cloned = {
+      ...structuredClone(x),
+      id: uid(),
+      elements: (x.elements || []).map((el) => ({ ...structuredClone(el), id: uid() })),
+    };
     const blocks = p.blocks.slice();
-    blocks.splice(i + 1, 0, x);
+    blocks.splice(i + 1, 0, cloned);
     update({ blocks });
-    select(x.id);
+    select(cloned.id);
     panel("");
   }
   function move(dir) {
@@ -140,10 +172,18 @@ export default function Editor({
     blocks.splice(i + dir, 0, b);
     update({ blocks });
   }
-  function apply(t, style) {
+  function apply(source, style) {
     if (!p.blocks.some((x) => !x.locked))
       return msg("Hãy mở khóa ít nhất một khối");
-    update(applySkin(p, t.id, style));
+    const look =
+      source?.blocks?.[0]?.style
+        ? {
+            ...DEFAULT_LOOK,
+            ...source.blocks[0].style,
+            layout: source.blocks[0].layout || "left",
+          }
+        : source;
+    update(applySkin(p, look, style));
     dialog("");
     panel("");
     play(rev + 1);
@@ -161,7 +201,7 @@ export default function Editor({
       name: b.name,
       id: uid(),
       blocks: [b],
-      theme: b.look,
+      theme: 0,
       frame: p.frame,
     });
     await refresh();
@@ -189,7 +229,7 @@ export default function Editor({
         size: Math.max(1, n.size + (q.toLowerCase() === "to hơn" ? 1 : -1)),
       });
     else if (/^thêm khối /i.test(q))
-      insert(section(q.slice(10), "Nhập nội dung", null, p.theme));
+      insert(section(q.slice(10), "Nhập nội dung", null, DEFAULT_LOOK));
     else if (n && validHex(q) && !p.frame) edit({ color: q });
     else
       return msg(
@@ -282,7 +322,21 @@ export default function Editor({
           {icon(Monitor, "Máy tính", () => phone(false), false, !mobile)}
           {icon(Smartphone, "Điện thoại", () => phone(true), false, mobile)}
         </div>
-        <button className="push" onClick={act(persist)} title="Lưu dự án">
+        {onPublishTemplate && (
+          <button
+            className="push"
+            onClick={openPublishDialog}
+            title="Lưu vào kho Thiết kế website"
+          >
+            <LayoutTemplate />
+            <span>Lưu làm mẫu</span>
+          </button>
+        )}
+        <button
+          className={onPublishTemplate ? "" : "push"}
+          onClick={act(persist)}
+          title="Lưu dự án"
+        >
           <Save />
           <span>Lưu{dirty ? " *" : ""}</span>
         </button>
@@ -303,7 +357,9 @@ export default function Editor({
               className="push"
               title="Thêm khối"
               onClick={() =>
-                insert(section("Khối mới", "Nội dung của bạn", null, p.theme))
+                insert(
+                  section("Khối mới", "Nội dung của bạn", null, DEFAULT_LOOK),
+                )
               }
             >
               <Plus />
@@ -592,9 +648,7 @@ export default function Editor({
                       Hiệu ứng nút
                       <select
                         value={n.btnEffect || "none"}
-                        onChange={(e) =>
-                          edit({ btnEffect: e.target.value })
-                        }
+                        onChange={(e) => edit({ btnEffect: e.target.value })}
                       >
                         {BUTTON_EFFECTS.map((fx) => (
                           <option key={fx} value={fx}>
@@ -644,49 +698,63 @@ export default function Editor({
           )}
           <button className="primary" onClick={() => dialog("style")}>
             <Palette />
-            {p.frame ? "Duyệt & chọn mẫu" : "Đổi phong cách"}
+            {p.frame ? "Duyệt & chọn phong cách" : "Đổi phong cách"}
           </button>
         </aside>
       </div>
       {view === "mix" && (
         <Modal large close={() => dialog("")}>
-          <h2>Chèn khối từ mẫu</h2>
+          <h2>Chèn khối từ mẫu khối Forma</h2>
           <p>
-            Chèn sau khối đang chọn. Mỗi mẫu có thể dùng riêng phần đầu trang
-            hoặc giới thiệu.
+            Chèn sau khối đang chọn từ các mẫu khối Forma bạn đã thêm hoặc lưu
+            vào kho Thiết kế website.
           </p>
-          <div className="choices">
-            {templates.map((t) => (
-              <div key={t.id}>
-                <img src={"/" + t.img + ".jpg"} />
-                <h4>{t.name}</h4>
-                <div className="row">
-                  {["Đầu trang", "Giới thiệu"].map((v, k) => (
-                    <button
-                      key={v}
-                      onClick={() => {
-                        insert(makeProject(t.id).blocks[k]);
-                        dialog("");
-                      }}
-                    >
-                      {v}
-                    </button>
-                  ))}
+          {blockTemplates.length > 0 ? (
+            <div className="choices">
+              {blockTemplates.map((t) => (
+                <div key={t.id}>
+                  <div className="choice-thumb">
+                    <div className="site">
+                      <Scene wide b={t.blocks[0]} />
+                    </div>
+                  </div>
+                  <h4>{t.name}</h4>
+                  <div className="row">
+                    {t.blocks.slice(0, 3).map((blk, k) => (
+                      <button
+                        key={blk.id || k}
+                        type="button"
+                        onClick={() => {
+                          insert(blk);
+                          dialog("");
+                        }}
+                      >
+                        {blk.name || `Khối ${k + 1}`}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="creator-blocks-note">
+              Chưa có mẫu khối Forma nào trong kho. Bạn có thể bấm “Lưu làm mẫu”
+              trên thanh công cụ hoặc tạo mẫu định dạng “Khối Forma” ở trang
+              Thiết kế website.
+            </div>
+          )}
         </Modal>
       )}
       {view === "style" && (
         <Modal large close={() => dialog("")}>
           <h2>Chọn phong cách</h2>
           <p>
-            Giữ bố cục, ảnh, nội dung và khối đã khóa. Áp dụng màu sắc, phông
+            Giữ bố cục, ảnh, nội dung và khối đã khóa. Áp dụng bảng màu, phông
             chữ và hiệu ứng.
           </p>
           <div className="row">
             <button
+              type="button"
               onClick={() => {
                 update({ frame: false });
                 dialog("");
@@ -696,15 +764,16 @@ export default function Editor({
             </button>
             {me.model && (
               <button
+                type="button"
                 className="primary"
                 onClick={act(async () => {
                   let plan = await agent(
                     "style",
                     question || p.brief || p.name,
-                    templates[p.theme].name,
+                    p.name,
                     p.refs || [],
                   );
-                  apply(templates[p.theme], plan);
+                  apply(DEFAULT_LOOK, plan);
                   msg(txt(plan.reason, "Đã áp dụng"));
                 })}
               >
@@ -714,13 +783,184 @@ export default function Editor({
             )}
           </div>
           <div className="choices">
-            {templates.map((t) => (
-              <button key={t.id} onClick={() => apply(t)}>
-                <img src={"/" + t.img + ".jpg"} />
-                {t.name}
+            {STYLE_PRESETS.map((pr) => (
+              <button
+                key={pr.id}
+                type="button"
+                className="preset-swatch-card"
+                onClick={() => apply(pr)}
+              >
+                <div
+                  className="preset-swatch-bar"
+                  style={{
+                    background:
+                      pr.layout === "serif" || pr.layout === "product"
+                        ? "#f5f4f0"
+                        : "#141418",
+                    color: pr.color,
+                    fontFamily:
+                      pr.font === "serif"
+                        ? "Georgia, serif"
+                        : "var(--font-sans)",
+                  }}
+                >
+                  <span>Aa</span>
+                  <i style={{ background: pr.accent }} />
+                </div>
+                <strong>{pr.name}</strong>
+              </button>
+            ))}
+            {blockTemplates.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className="preset-swatch-card"
+                onClick={() => apply(t)}
+              >
+                <div className="choice-thumb">
+                  <div className="site">
+                    <Scene wide b={t.blocks[0]} />
+                  </div>
+                </div>
+                <strong>{t.name}</strong>
               </button>
             ))}
           </div>
+        </Modal>
+      )}
+      {view === "publish" && onPublishTemplate && (
+        <Modal close={() => dialog("")}>
+          <form
+            className="template-creator-form"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!pubName.trim()) return;
+              await onPublishTemplate({
+                project: p,
+                kind: pubKind,
+                name: pubName.trim(),
+                topicId: pubTopicId,
+                styleTag: pubStyle,
+                colorTone: pubColor,
+                layoutTag: pubLayout,
+                tags: pubTags
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+                  .slice(0, 8),
+              });
+              dialog("");
+            }}
+          >
+            <h2>Lưu trang này làm mẫu</h2>
+            <p>
+              Xuất bản trực tiếp các khối hiện tại vào kho Thiết kế website để
+              dùng lại nhiều lần.
+            </p>
+            <div className="field-block">
+              <span>Nhóm kho</span>
+              <div className="seg-toggle" role="group" aria-label="Nhóm lưu mẫu">
+                <button
+                  type="button"
+                  className={pubKind === "template" ? "is-active" : ""}
+                  onClick={() => setPubKind("template")}
+                >
+                  Giao diện mẫu
+                </button>
+                <button
+                  type="button"
+                  className={pubKind === "wireframe" ? "is-active" : ""}
+                  onClick={() => setPubKind("wireframe")}
+                >
+                  Khung sườn mẫu
+                </button>
+              </div>
+            </div>
+            <label className="field-block">
+              <span>Tên mẫu *</span>
+              <input
+                required
+                maxLength={120}
+                value={pubName}
+                onChange={(e) => setPubName(e.target.value)}
+              />
+            </label>
+            <label className="field-block">
+              <span>Chủ đề</span>
+              <select
+                value={pubTopicId}
+                onChange={(e) => setPubTopicId(e.target.value)}
+              >
+                {TOPICS.map((tp) => (
+                  <option key={tp.id} value={tp.id}>
+                    {tp.rank}. {tp.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="creator-grid-3">
+              <label className="field-block">
+                <span>Phong cách</span>
+                <select
+                  value={pubStyle}
+                  onChange={(e) => setPubStyle(e.target.value)}
+                >
+                  {FILTER_FACETS.style.map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field-block">
+                <span>Tông màu</span>
+                <select
+                  value={pubColor}
+                  onChange={(e) => setPubColor(e.target.value)}
+                >
+                  {FILTER_FACETS.color.map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field-block">
+                <span>Bố cục</span>
+                <select
+                  value={pubLayout}
+                  onChange={(e) => setPubLayout(e.target.value)}
+                >
+                  {FILTER_FACETS.layout.map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <label className="field-block">
+              <span>Nhãn (phân cách bằng dấu phẩy)</span>
+              <input
+                maxLength={160}
+                placeholder="Hero, Dịch vụ, Liên hệ"
+                value={pubTags}
+                onChange={(e) => setPubTags(e.target.value)}
+              />
+            </label>
+            <div className="modal-foot">
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => dialog("")}
+              >
+                Hủy
+              </button>
+              <button type="submit" className="btn-primary">
+                Lưu vào kho mẫu
+              </button>
+            </div>
+          </form>
         </Modal>
       )}
       {view === "preview" && (

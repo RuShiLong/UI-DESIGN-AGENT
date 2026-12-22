@@ -14,16 +14,12 @@ import {
   Clock,
   ShieldCheck,
 } from "lucide-react";
-import { templates } from "../design";
-import {
-  SAVED_GROUPS,
-  classifySavedItem,
-  COMPONENT_EFFECTS,
-  WIREFRAME_BLUEPRINTS,
-  getTemplateMeta,
-  getWireframeMeta,
-} from "../catalog";
+import { makeProject } from "../design";
+import { SAVED_GROUPS, classifySavedItem, COMPONENT_EFFECTS } from "../catalog";
 import { Scene } from "../Page";
+import { HtmlCardThumb } from "./TemplateCreatorModal";
+
+const FALLBACK_BLOCK = makeProject(null, "Dự án Forma", true).blocks[0];
 
 function formatDate(ts) {
   if (!ts) return "";
@@ -41,7 +37,6 @@ function formatDate(ts) {
 export function ProjectsView({
   items,
   covers,
-  examples,
   query = "",
   setQuery,
   onCreateNew,
@@ -80,8 +75,8 @@ export function ProjectsView({
         <div>
           <h1 className="page-title">Dự án của tôi</h1>
           <p className="page-sub">
-            {projects.length} dự án lưu cục bộ trong tài khoản · xuất bản tên
-            miền là bước riêng sau khi tải mã.
+            {projects.length} dự án lưu trong tài khoản · xuất bản tên miền là
+            bước riêng sau khi tải mã.
           </p>
         </div>
 
@@ -119,11 +114,8 @@ export function ProjectsView({
             <div className="site">
               <Scene
                 wide
-                frame={covers[recentProject.id]?.frame}
-                b={
-                  covers[recentProject.id]?.blocks[0] ||
-                  examples[recentProject.theme || 0].blocks[0]
-                }
+                frame={covers[recentProject.id]?.frame ?? true}
+                b={covers[recentProject.id]?.blocks?.[0] || FALLBACK_BLOCK}
               />
             </div>
           </div>
@@ -160,8 +152,7 @@ export function ProjectsView({
         <div className="showcase-grid projects-grid">
           {filtered.map((item) => {
             const cover = covers[item.id];
-            const isWire = cover?.frame === true;
-            const tpl = templates[item.theme] || templates[0];
+            const isWire = cover ? cover.frame === true : true;
             return (
               <article className="motion-card project-card" key={item.id}>
                 <div className="motion-card-media">
@@ -175,7 +166,7 @@ export function ProjectsView({
                       <Scene
                         wide
                         frame={isWire}
-                        b={cover?.blocks[0] || examples[tpl.id].blocks[0]}
+                        b={cover?.blocks?.[0] || FALLBACK_BLOCK}
                       />
                     </div>
                   </button>
@@ -247,7 +238,7 @@ export function ProjectsView({
           <p>
             {query
               ? "Thử tìm bằng tên khác hoặc xóa từ khóa trên thanh tìm kiếm."
-              : "Bắt đầu nhanh từ một mẫu có sẵn hoặc dựng khung trắng đen theo ý tưởng của bạn."}
+              : "Bắt đầu nhanh từ một mẫu trong kho của bạn hoặc dựng khung trắng đen theo ý tưởng."}
           </p>
           <div className="empty-actions">
             {query ? (
@@ -343,8 +334,8 @@ export function ProjectsView({
 export function SavedView({
   items,
   covers,
-  examples,
-  wireframeExamples = {},
+  allTemplates = [],
+  allWireframes = [],
   query = "",
   setQuery,
   onOpenTemplate,
@@ -354,12 +345,20 @@ export function SavedView({
   onRemoveSaved,
   onGoExplore,
   onGoEffects,
+  msg,
 }) {
   const [group, setGroup] = useState("all");
 
+  const catalogById = useMemo(() => {
+    const map = new Map();
+    allTemplates.forEach((t) => map.set(String(t.id), t));
+    allWireframes.forEach((w) => map.set(String(w.id), w));
+    return map;
+  }, [allTemplates, allWireframes]);
+
   const savedItems = useMemo(() => {
     return items
-      .filter((x) => x.kind !== "project")
+      .filter((x) => x.kind === "saved" || x.kind === "part")
       .map((item) => ({ ...item, savedGroup: classifySavedItem(item) }))
       .filter((x) => x.savedGroup);
   }, [items]);
@@ -397,22 +396,32 @@ export function SavedView({
     effect: "Hiệu ứng khối cũ",
   };
 
+  function resolveCatalogTarget(item) {
+    const rawId = item.id.replace(/^(fav-|frame-)/, "");
+    return catalogById.get(rawId) || catalogById.get(item.id) || null;
+  }
+
   function handleOpen(item) {
     if (item.savedGroup === "website") {
-      const t = templates[item.theme] || templates[0];
-      onOpenTemplate(getTemplateMeta(t), "design");
+      const target = resolveCatalogTarget(item);
+      if (target) {
+        onOpenTemplate(target, "design");
+      } else {
+        msg?.("Mẫu gốc đã bị xóa khỏi kho. Bạn có thể bỏ lưu mục này.");
+      }
       return;
     }
     if (item.savedGroup === "frame") {
-      if (item.id.startsWith("wf-")) {
-        const wf = WIREFRAME_BLUEPRINTS.find((x) => x.id === item.id);
-        if (wf && onOpenBlueprint) {
-          onOpenBlueprint(getWireframeMeta(wf));
-          return;
+      const target = resolveCatalogTarget(item);
+      if (target) {
+        if (target.kind === "wireframe") {
+          onOpenBlueprint?.(target);
+        } else {
+          onOpenTemplate(target, "wire");
         }
+      } else {
+        msg?.("Khung sườn gốc đã bị xóa khỏi kho. Bạn có thể bỏ lưu mục này.");
       }
-      const t = templates[item.theme] || templates[0];
-      onOpenTemplate(getTemplateMeta(t), "wire");
       return;
     }
     if (item.savedGroup === "part") {
@@ -475,7 +484,7 @@ export function SavedView({
         <div className="showcase-grid">
           {filtered.map((item) => {
             const grp = item.savedGroup;
-            const tpl = templates[item.theme] || templates[0];
+            const target = resolveCatalogTarget(item);
             const compObj =
               grp === "component"
                 ? COMPONENT_EFFECTS.find(
@@ -501,24 +510,28 @@ export function SavedView({
                           {compObj?.interactionLabel || "Hiệu ứng website"}
                         </small>
                       </div>
-                    ) : (
+                    ) : target?.format === "html" ? (
+                      <HtmlCardThumb html={target.html} title={item.name} />
+                    ) : grp === "part" && covers[item.id]?.blocks?.[0] ? (
                       <div className="site">
                         <Scene
                           wide
-                          frame={
-                            grp === "frame" ||
-                            (grp === "part" && covers[item.id]?.frame)
-                          }
-                          b={
-                            grp === "part" && covers[item.id]?.blocks?.[0]
-                              ? covers[item.id].blocks[0]
-                              : grp === "frame" &&
-                                  item.id.startsWith("wf-") &&
-                                  wireframeExamples[item.id]?.blocks?.[0]
-                                ? wireframeExamples[item.id].blocks[0]
-                                : examples[tpl.id].blocks[0]
-                          }
+                          frame={covers[item.id]?.frame}
+                          b={covers[item.id].blocks[0]}
                         />
+                      </div>
+                    ) : target?.blocks?.[0] ? (
+                      <div className="site">
+                        <Scene
+                          wide
+                          frame={grp === "frame"}
+                          b={target.blocks[0]}
+                        />
+                      </div>
+                    ) : (
+                      <div className="saved-comp-thumb">
+                        <span className="saved-comp-pill">{item.name}</span>
+                        <small>{groupLabels[grp]}</small>
                       </div>
                     )}
                   </button>
@@ -541,9 +554,7 @@ export function SavedView({
                       {item.name}
                     </button>
                     <small>
-                      {compObj
-                        ? compObj.interactionLabel
-                        : groupLabels[grp]}
+                      {compObj ? compObj.interactionLabel : groupLabels[grp]}
                     </small>
                   </div>
                   <button
@@ -590,7 +601,7 @@ export function SavedView({
                   className="btn-primary"
                   onClick={onGoExplore}
                 >
-                  Khám phá mẫu
+                  Mở Thiết kế website
                 </button>
                 <button
                   type="button"

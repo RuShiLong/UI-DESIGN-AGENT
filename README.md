@@ -1,6 +1,6 @@
 # Forma · UI Design Agent
 
-Ứng dụng tiếng Việt tạo trang giới thiệu từ mẫu hoặc từ khung trắng đen. React, Vite, Express và SQLite chạy cùng máy chủ. Phiên bản đầu dành cho thử nghiệm nhóm nhỏ.
+Ứng dụng tiếng Việt tạo trang giới thiệu từ mẫu của riêng bạn hoặc từ khung trắng đen. React, Vite, Express kết nối **Microsoft SQL Server Express** (tùy chọn qua `DB_ENGINE=mssql`) hoặc SQLite cục bộ chạy cùng máy chủ. Phiên bản đầu dành cho thử nghiệm nhóm nhỏ.
 
 ## Chạy trên máy
 
@@ -14,12 +14,33 @@ pnpm start
 
 Mở http://127.0.0.1:4173. Chạy lại lệnh build sau khi sửa frontend. Phiên khách trên máy có hiệu lực 7 ngày. Bấm avatar rồi đăng ký trong cùng phiên để chuyển dự án khách sang tài khoản. Nếu đăng nhập tài khoản khác, dự án khách sẽ không đi theo. Lưu trước khi đóng tab.
 
+## Cơ sở dữ liệu (SQL Server Express hoặc SQLite)
+
+Mặc định ứng dụng dùng SQLite cục bộ tại `data/forma.sqlite`. Để kết nối Microsoft SQL Server Express trên Windows (Windows Authentication), sao chép `.env.example` thành `.env` và cấu hình:
+
+~~~env
+DB_ENGINE=mssql
+MSSQL_SERVER=HOANGLONG\SQLEXPRESS
+MSSQL_DATABASE=UI DESIGN AGENT
+MSSQL_DRIVER=ODBC Driver 18 for SQL Server
+~~~
+
+Khởi chạy bằng `node --env-file=.env server.mjs`. Tầng `db.mjs` tự tạo 4 bảng (`dbo.users`, `dbo.token_usage`, `dbo.sessions`, `dbo.items`) nếu chưa tồn tại.
+
+## Kho mẫu riêng (không chứa dữ liệu mẫu dựng sẵn)
+
+Toàn bộ dữ liệu mẫu dựng sẵn và ảnh mẫu mặc định đã được gỡ bỏ để bạn chủ động nạp kho mẫu riêng theo 13 chủ đề:
+
+- **Thêm trực tiếp trên giao diện (`+ Thêm mẫu mới`)**: hỗ trợ hai định dạng là **HTML/CSS tự do** (dán mã hoặc tải tệp `.html`, xem trước PC/Mobile trong `iframe sandbox=""`, sao chép HTML và tải ZIP độc lập) và **Khối Forma** (chỉnh kéo thả, khóa khối, đổi phong cách và xuất ZIP trong Editor).
+- **Lưu từ trình chỉnh sửa (`Lưu làm mẫu`)**: dựng xong một trang hoặc khung sườn trắng đen trong Editor rồi xuất bản thẳng vào kho `Thiết kế website`.
+- **Nạp cố định qua Git**: khai báo thêm mẫu lâu dài tại `src/userTemplates.js` (`USER_TEMPLATES` và `USER_WIREFRAMES`).
+
 ## Thử hai quy trình
 
-- Chọn **Alpine → Dùng mẫu này** để mở trực tiếp trình sửa. Bấm một chữ rồi sửa ở Thuộc tính hoặc nhấp đúp. Kéo phần tử, dùng chấm ở góc để đổi kích thước, khóa cả khối. Lưu khối bằng biểu tượng đánh dấu. Chọn **Ghép từ mẫu khác** để chèn phần đầu hoặc phần giới thiệu.
-- Nhập ý tưởng, ví dụ trang giới thiệu tai nghe. **Tạo website** dựng khung trước. Thay nội dung, chuyển giữa điện thoại và máy tính, rồi **Duyệt & chọn mẫu**. Phong cách đổi độc lập với tọa độ và nội dung. Kiểm tra lại vị trí sau khi thay phông.
-- Ở màn hình nhỏ, hai nút bên cạnh tên bước mở các bảng điều khiển. **Xem & tải mã** tạo ZIP toàn trang hoặc khối đã chọn. Giải nén và mở index.html. Sửa liên kết mẫu trước khi xuất bản.
-- Các dự án và mẫu yêu thích nằm trong tài khoản riêng. Không có cộng tác thời gian thực. Xung đột phiên bản khi lưu sẽ được báo thay vì ghi đè.
+- Mở **Thiết kế website → + Thêm mẫu mới** (hoặc **Thêm mẫu đầu tiên** ở trang chính) để nạp mẫu HTML/CSS hoặc khối Forma theo 13 chủ đề. Với mẫu khối Forma, chọn **Dùng mẫu này** để mở trình sửa, kéo/đổi kích thước, khóa khối, lưu khối hoặc bấm **Lưu làm mẫu** để đưa ngược vào kho.
+- Nhập ý tưởng trực tiếp vào khung chat ở trang **Khám phá** (kèm ảnh/video tùy chọn) rồi gửi ở chế độ **Dựng khung trước** để mở khung trắng đen 3 khối, đổi sang bảng màu trong **Duyệt & chọn phong cách** và xuất gói ZIP độc lập.
+- Mục **Hiệu ứng website** giữ nguyên 63 hiệu ứng tương tác trên 16 nhóm thành phần UI (không phụ thuộc ảnh ngoài), cho thử trực tiếp, sao chép mã HTML/CSS và áp dụng trực tiếp cho Nút / Liên kết & Chữ.
+- Các dự án, mẫu riêng và mục đã lưu nằm theo từng tài khoản trong SQL Server hoặc SQLite. Xung đột phiên bản khi lưu sẽ được báo thay vì ghi đè.
 
 ## Bật AI tùy chọn
 
@@ -51,7 +72,7 @@ API cùng origin tại /api/v1. Gửi header X-Forma bằng 1 cho thay đổi. G
 
 Trình chỉnh sửa dùng khối định sẵn và vị trí tương đối. Văn bản dài hoặc kéo chồng cần duyệt thủ công. Hỗ trợ xuất trang tĩnh, chưa nhập URL, Figma hay mã ngoài, chưa tái hiện chính xác video, chưa tự sửa mọi lỗi responsive, chưa xuất bản tên miền và chưa học gu qua các lần dùng. Form nghiệp vụ và chức năng thanh toán của website xuất ra cần triển khai riêng.
 
-Ảnh minh họa [Unsplash](https://unsplash.com/license) được liệt kê theo thứ tự từ 0.jpg trong assets.txt. Font Manrope từ Fontsource. Biểu tượng Lucide.
+Font Manrope từ Fontsource. Biểu tượng Lucide. Kho mẫu mặc định trống để người dùng nạp mẫu có quyền sử dụng.
 
 ## Claude qua NHUB (tùy chọn)
 

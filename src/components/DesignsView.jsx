@@ -8,17 +8,20 @@ import {
   X,
   ArrowRight,
   Sparkles,
+  Plus,
+  Pencil,
+  Trash2,
+  Code2,
 } from "lucide-react";
-import { templates, suggest } from "../design";
+import { suggest } from "../design";
 import {
   TOPICS,
   FILTER_FACETS,
   filterTemplates,
   filterWireframes,
-  getTemplateMeta,
-  WIREFRAME_BLUEPRINTS,
 } from "../catalog";
 import { Scene } from "../Page";
+import { HtmlCardThumb } from "./TemplateCreatorModal";
 
 export default function DesignsView({
   prompt,
@@ -26,8 +29,8 @@ export default function DesignsView({
   onClearBrief,
   query = "",
   setQuery,
-  examples,
-  wireframeExamples,
+  templatesList = [],
+  wireframesList = [],
   isSavedTemplate,
   isSavedItem,
   onToggleSaveTemplate,
@@ -36,6 +39,9 @@ export default function DesignsView({
   onOpenBlueprint,
   onUseBlueprint,
   onStartWireframe,
+  onAddTemplate,
+  onEditTemplate,
+  onDeleteTemplate,
 }) {
   const [subTab, setSubTab] = useState("designs"); // "designs" | "wireframes"
   const [topicId, setTopicId] = useState("all");
@@ -50,30 +56,28 @@ export default function DesignsView({
   const railRef = useRef();
 
   const designTopicCounts = useMemo(() => {
-    const counts = { all: templates.length };
+    const counts = { all: templatesList.length };
     TOPICS.forEach((tp) => {
       counts[tp.id] = 0;
     });
-    templates.forEach((t) => {
-      const m = getTemplateMeta(t);
-      counts[m.topicId] = (counts[m.topicId] || 0) + 1;
+    templatesList.forEach((t) => {
+      counts[t.topicId] = (counts[t.topicId] || 0) + 1;
     });
     return counts;
-  }, []);
+  }, [templatesList]);
 
   const wireTopicCounts = useMemo(() => {
-    const counts = { all: WIREFRAME_BLUEPRINTS.length };
+    const counts = { all: wireframesList.length };
     TOPICS.forEach((tp) => {
-      counts[tp.id] = WIREFRAME_BLUEPRINTS.filter(
-        (wf) => wf.topicId === tp.id,
-      ).length;
+      counts[tp.id] = wireframesList.filter((wf) => wf.topicId === tp.id).length;
     });
     return counts;
-  }, []);
+  }, [wireframesList]);
 
-  const suggestedIdx = prompt.trim() ? suggest(prompt) : -1;
-  const suggestedTopicId =
-    suggestedIdx >= 0 ? getTemplateMeta(templates[suggestedIdx]).topicId : "";
+  const suggestedIdx = prompt.trim() ? suggest(prompt, templatesList) : -1;
+  const suggestedTemplate =
+    suggestedIdx >= 0 ? templatesList[suggestedIdx] : null;
+  const suggestedTopicId = suggestedTemplate?.topicId || "";
 
   const designList = useMemo(() => {
     let list = filterTemplates({
@@ -85,9 +89,10 @@ export default function DesignsView({
       effect: effectFilter,
       component: componentFilter,
       sort,
+      sourceList: templatesList,
     });
-    if (sort === "featured" && suggestedIdx >= 0) {
-      const idx = list.findIndex((x) => x.id === suggestedIdx);
+    if (sort === "featured" && suggestedTemplate) {
+      const idx = list.findIndex((x) => x.id === suggestedTemplate.id);
       if (idx > 0) {
         list = [list[idx], ...list.slice(0, idx), ...list.slice(idx + 1)];
       }
@@ -102,11 +107,17 @@ export default function DesignsView({
     effectFilter,
     componentFilter,
     sort,
-    suggestedIdx,
+    templatesList,
+    suggestedTemplate,
   ]);
 
   const wireframeList = useMemo(() => {
-    let list = filterWireframes({ query, topicId, sort });
+    let list = filterWireframes({
+      query,
+      topicId,
+      sort,
+      sourceList: wireframesList,
+    });
     if (sort === "featured" && suggestedTopicId) {
       const idx = list.findIndex((x) => x.topicId === suggestedTopicId);
       if (idx > 0) {
@@ -114,7 +125,7 @@ export default function DesignsView({
       }
     }
     return list;
-  }, [query, topicId, sort, suggestedTopicId]);
+  }, [query, topicId, sort, wireframesList, suggestedTopicId]);
 
   const activeFacetCount = [
     styleFilter,
@@ -146,41 +157,56 @@ export default function DesignsView({
         <div>
           <h1 className="page-title">Thiết kế website</h1>
           <p className="page-sub">
-            {templates.length} giao diện làm sẵn và{" "}
-            {WIREFRAME_BLUEPRINTS.length} khung sườn chuẩn phủ đủ 13 chủ đề —
-            xem trước hai màn hình và mở thẳng vào trình chỉnh sửa.
+            {templatesList.length} giao diện mẫu và {wireframesList.length} khung
+            sườn mẫu trong kho của bạn — hỗ trợ cả HTML/CSS và khối Forma theo
+            13 chủ đề.
           </p>
         </div>
 
-        <div
-          className="designs-tabs"
-          role="tablist"
-          aria-label="Loại mẫu thiết kế website"
-        >
+        <div className="designs-head-actions">
+          <div
+            className="designs-tabs"
+            role="tablist"
+            aria-label="Loại mẫu thiết kế website"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={subTab === "designs"}
+              className={subTab === "designs" ? "is-active" : ""}
+              onClick={() => setSubTab("designs")}
+            >
+              <Eye size={14} />
+              <span>Giao diện mẫu</span>
+              <span className="pill-count">{templatesList.length}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={subTab === "wireframes"}
+              className={subTab === "wireframes" ? "is-active" : ""}
+              onClick={() => {
+                setSubTab("wireframes");
+                setFilterOpen(false);
+              }}
+            >
+              <LayoutTemplate size={14} />
+              <span>Khung sườn mẫu</span>
+              <span className="pill-count">{wireframesList.length}</span>
+            </button>
+          </div>
+
           <button
             type="button"
-            role="tab"
-            aria-selected={subTab === "designs"}
-            className={subTab === "designs" ? "is-active" : ""}
-            onClick={() => setSubTab("designs")}
+            className="btn-primary"
+            onClick={() =>
+              onAddTemplate?.(
+                subTab === "wireframes" ? "wireframe" : "template",
+              )
+            }
           >
-            <Eye size={14} />
-            <span>Giao diện mẫu</span>
-            <span className="pill-count">{templates.length}</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={subTab === "wireframes"}
-            className={subTab === "wireframes" ? "is-active" : ""}
-            onClick={() => {
-              setSubTab("wireframes");
-              setFilterOpen(false);
-            }}
-          >
-            <LayoutTemplate size={14} />
-            <span>Khung sườn mẫu</span>
-            <span className="pill-count">{WIREFRAME_BLUEPRINTS.length}</span>
+            <Plus size={15} />
+            <span>Thêm mẫu mới</span>
           </button>
         </div>
       </div>
@@ -419,7 +445,8 @@ export default function DesignsView({
           <div className="showcase-grid">
             {designList.map((t) => {
               const saved = isSavedTemplate(t.id);
-              const isSuggested = suggestedIdx === t.id;
+              const isSuggested = suggestedTemplate?.id === t.id;
+              const isHtml = t.format === "html";
               return (
                 <article
                   className={
@@ -434,14 +461,22 @@ export default function DesignsView({
                       aria-label={"Mở " + t.name}
                       onClick={() => onOpenPreview(t, "design")}
                     >
-                      <div className="site">
-                        <Scene wide b={examples[t.id].blocks[0]} />
-                      </div>
+                      {isHtml ? (
+                        <HtmlCardThumb html={t.html} title={t.name} />
+                      ) : (
+                        <div className="site">
+                          <Scene wide b={t.blocks?.[0]} />
+                        </div>
+                      )}
                     </button>
 
-                    {isSuggested && (
+                    {isSuggested ? (
                       <span className="suggested-badge">Phù hợp ý tưởng</span>
-                    )}
+                    ) : isHtml ? (
+                      <span className="format-badge">
+                        <Code2 size={11} /> HTML
+                      </span>
+                    ) : null}
 
                     <button
                       type="button"
@@ -462,38 +497,90 @@ export default function DesignsView({
                         type="button"
                         onClick={() => onOpenPreview(t, "design")}
                       >
-                        <Eye size={13} /> Giao diện
+                        <Eye size={13} /> {isHtml ? "Xem mẫu" : "Giao diện"}
                       </button>
-                      <span className="tpl-divider" aria-hidden="true" />
-                      <button
-                        type="button"
-                        onClick={() => onOpenPreview(t, "wire")}
-                      >
-                        <LayoutTemplate size={13} /> Khung
-                      </button>
+                      {!isHtml && (
+                        <>
+                          <span className="tpl-divider" aria-hidden="true" />
+                          <button
+                            type="button"
+                            onClick={() => onOpenPreview(t, "wire")}
+                          >
+                            <LayoutTemplate size={13} /> Khung
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    className="motion-card-foot"
-                    onClick={() => onOpenPreview(t, "design")}
-                  >
-                    <span className="motion-card-name">{t.name}</span>
-                    <span className="motion-card-cat">
-                      {t.topic.shortLabel}
-                    </span>
-                  </button>
+                  <div className="motion-card-foot-bar">
+                    <button
+                      type="button"
+                      className="motion-card-foot"
+                      onClick={() => onOpenPreview(t, "design")}
+                    >
+                      <span className="motion-card-name">{t.name}</span>
+                      <span className="motion-card-cat">
+                        {t.topic.shortLabel}
+                      </span>
+                    </button>
+                    {t.source === "user" && (
+                      <div className="card-inline-tools">
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          title="Sửa mẫu"
+                          aria-label={"Sửa mẫu " + t.name}
+                          onClick={() => onEditTemplate?.(t)}
+                        >
+                          <Pencil size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn danger"
+                          title="Xóa mẫu"
+                          aria-label={"Xóa mẫu " + t.name}
+                          onClick={() => onDeleteTemplate?.(t)}
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </article>
               );
             })}
+          </div>
+        ) : templatesList.length === 0 ? (
+          <div className="empty-state">
+            <h3>Chưa có giao diện mẫu nào trong kho</h3>
+            <p>
+              Bạn có thể dán/tải tệp HTML/CSS, tạo mẫu khối Forma hoặc mở trình
+              chỉnh sửa để dựng trang rồi bấm “Lưu làm mẫu”.
+            </p>
+            <div className="empty-actions">
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => onAddTemplate?.("template")}
+              >
+                <Plus size={15} /> Thêm giao diện mẫu
+              </button>
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={onStartWireframe}
+              >
+                Dựng khung trắng từ đầu <ArrowRight size={14} />
+              </button>
+            </div>
           </div>
         ) : (
           <div className="empty-state">
             <h3>Chưa có giao diện mẫu cho bộ lọc hiện tại</h3>
             <p>
               {topicId !== "all" && (designTopicCounts[topicId] || 0) === 0
-                ? `Chủ đề “${TOPICS.find((x) => x.id === topicId)?.label}” hiện chưa có mẫu giao diện hoàn chỉnh trong kho v1 — nhưng đã có sẵn khung sườn trắng đen chuẩn ngành.`
+                ? `Chủ đề “${TOPICS.find((x) => x.id === topicId)?.label}” hiện chưa có giao diện mẫu nào trong kho của bạn.`
                 : "Thử nới lỏng điều kiện lọc hoặc tìm theo từ khóa khác."}
             </p>
             <div className="empty-actions">
@@ -517,10 +604,10 @@ export default function DesignsView({
               </button>
               <button
                 type="button"
-                className="btn-outline"
-                onClick={onStartWireframe}
+                className="btn-primary"
+                onClick={() => onAddTemplate?.("template")}
               >
-                Dựng khung từ ý tưởng <ArrowRight size={14} />
+                <Plus size={14} /> Thêm mẫu mới
               </button>
             </div>
           </div>
@@ -528,9 +615,10 @@ export default function DesignsView({
       ) : wireframeList.length > 0 ? (
         <div className="showcase-grid wireframe-grid">
           {wireframeList.map((wf) => {
-            const saved = isSavedItem(wf.id);
+            const saveKey = "frame-" + wf.id;
+            const saved = isSavedItem(saveKey);
             const isSuggested = suggestedTopicId === wf.topicId;
-            const wfProj = wireframeExamples[wf.id];
+            const isHtml = wf.format === "html";
             return (
               <article
                 className={
@@ -545,24 +633,32 @@ export default function DesignsView({
                     aria-label={"Mở " + wf.name}
                     onClick={() => onOpenBlueprint(wf)}
                   >
-                    <div className="site">
-                      <Scene wide frame b={wfProj.blocks[0]} />
-                    </div>
+                    {isHtml ? (
+                      <HtmlCardThumb html={wf.html} title={wf.name} />
+                    ) : (
+                      <div className="site">
+                        <Scene wide frame b={wf.blocks?.[0]} />
+                      </div>
+                    )}
                   </button>
+
+                  {isHtml && (
+                    <span className="format-badge">
+                      <Code2 size={11} /> HTML
+                    </span>
+                  )}
 
                   <button
                     type="button"
                     className={"card-heart-btn " + (saved ? "is-saved" : "")}
-                    aria-label={
-                      saved ? "Bỏ lưu " + wf.name : "Lưu " + wf.name
-                    }
+                    aria-label={saved ? "Bỏ lưu " + wf.name : "Lưu " + wf.name}
                     onClick={() =>
                       onToggleSaveItem({
-                        id: wf.id,
+                        id: saveKey,
                         name: wf.name,
-                        theme: wf.defaultTemplate,
+                        theme: 0,
                         savedType: "frame",
-                        blueprintId: wf.id,
+                        targetId: wf.id,
                       })
                     }
                   >
@@ -576,34 +672,92 @@ export default function DesignsView({
                     >
                       <Eye size={13} /> Xem khung
                     </button>
-                    <span className="tpl-divider" aria-hidden="true" />
-                    <button
-                      type="button"
-                      onClick={() => onUseBlueprint(wf)}
-                    >
-                      <ArrowRight size={13} /> Lấy khung
-                    </button>
+                    {!isHtml && (
+                      <>
+                        <span className="tpl-divider" aria-hidden="true" />
+                        <button
+                          type="button"
+                          onClick={() => onUseBlueprint(wf)}
+                        >
+                          <ArrowRight size={13} /> Lấy khung
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  className="motion-card-foot"
-                  onClick={() => onOpenBlueprint(wf)}
-                >
-                  <span className="motion-card-name">{wf.name}</span>
-                  <span className="motion-card-cat">{wf.topic.shortLabel}</span>
-                </button>
-                <div className="wire-card-tags">
-                  {wf.blockCount} khối · {wf.tags.join(" · ")}
+                <div className="motion-card-foot-bar">
+                  <button
+                    type="button"
+                    className="motion-card-foot"
+                    onClick={() => onOpenBlueprint(wf)}
+                  >
+                    <span className="motion-card-name">{wf.name}</span>
+                    <span className="motion-card-cat">
+                      {wf.topic.shortLabel}
+                    </span>
+                  </button>
+                  {wf.source === "user" && (
+                    <div className="card-inline-tools">
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        title="Sửa khung"
+                        aria-label={"Sửa " + wf.name}
+                        onClick={() => onEditTemplate?.(wf)}
+                      >
+                        <Pencil size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-btn danger"
+                        title="Xóa khung"
+                        aria-label={"Xóa " + wf.name}
+                        onClick={() => onDeleteTemplate?.(wf)}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  )}
                 </div>
+
+                {(wf.tags?.length > 0 || !isHtml) && (
+                  <div className="wire-card-tags">
+                    {isHtml ? "HTML/CSS" : `${wf.blockCount} khối`}
+                    {wf.tags?.length > 0 ? " · " + wf.tags.join(" · ") : ""}
+                  </div>
+                )}
               </article>
             );
           })}
         </div>
+      ) : wireframesList.length === 0 ? (
+        <div className="empty-state">
+          <h3>Chưa có khung sườn mẫu nào trong kho</h3>
+          <p>
+            Thêm khung sườn mẫu bằng nút “Thêm mẫu mới”, hoặc dựng khung trắng
+            đen trong Editor rồi chọn “Lưu làm mẫu”.
+          </p>
+          <div className="empty-actions">
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => onAddTemplate?.("wireframe")}
+            >
+              <Plus size={15} /> Thêm khung sườn mẫu
+            </button>
+            <button
+              type="button"
+              className="btn-outline"
+              onClick={onStartWireframe}
+            >
+              Dựng khung trắng từ đầu <ArrowRight size={14} />
+            </button>
+          </div>
+        </div>
       ) : (
         <div className="empty-state">
-          <h3>Không tìm thấy khung sườn khớp từ khóa</h3>
+          <h3>Không tìm thấy khung sườn khớp bộ lọc</h3>
           <p>Thử xóa từ khóa tìm kiếm hoặc chuyển về tất cả 13 chủ đề.</p>
           <div className="empty-actions">
             <button
@@ -611,7 +765,7 @@ export default function DesignsView({
               className="btn-outline"
               onClick={clearAllFilters}
             >
-              Hiển thị đủ 13 khung sườn
+              Hiển thị tất cả khung sườn
             </button>
           </div>
         </div>

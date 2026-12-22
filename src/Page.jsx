@@ -1,12 +1,16 @@
 import React from "react";
-import { ink, templates } from "./design";
+import { ink, getLook } from "./design";
 import { zipSync, strToU8 } from "fflate";
 import css from "./page.css?raw";
 import "./page.css";
 
+function resolveLayout(b) {
+  if (b?.layout) return b.layout;
+  return getLook(b?.look).layout || "left";
+}
+
 export function placement(n, b) {
-  const light =
-    ["serif", "product"].includes(templates[b.look].layout) && !b.plain;
+  const light = ["serif", "product"].includes(resolveLayout(b)) && !b.plain;
   const def = {
     title: light ? [6, 18, 88] : [n.x, n.y, n.w],
     text: light ? [6, 34, 88] : [n.x, n.y, n.w],
@@ -75,9 +79,9 @@ export function Scene({
   fxOverride,
   highlightZone,
 }) {
-  const t = templates[b.look],
-    s = b.style,
-    light = ["serif", "product"].includes(t.layout);
+  const layout = resolveLayout(b),
+    s = b.style || { color: "#ffffff", accent: "#f4f4f6", effect: "none", font: "sans" },
+    light = ["serif", "product"].includes(layout);
   const effectName =
     fxOverride?.effect !== undefined ? fxOverride.effect : s.effect;
   const fxSpeed =
@@ -139,7 +143,6 @@ export function Scene({
         wide ? "wide" : "",
         b.plain ? "plain" : "",
         light ? "light" : "",
-        b.look === 1 ? "sun" : "",
         frame ? "wire" : s.font,
         frame ? "" : effectName,
         active ? "active" : "",
@@ -170,11 +173,9 @@ export function Scene({
           : undefined
       }
     >
-      {b.photo &&
-        (frame ? (
-          <div
-            className={"placeholder " + (t.layout === "center" ? "center" : "")}
-          >
+      {b.photo ? (
+        frame ? (
+          <div className={"placeholder " + (layout === "center" ? "center" : "")}>
             ẢNH
           </div>
         ) : (
@@ -182,7 +183,12 @@ export function Scene({
             <img className="photo" draggable="false" src={b.photo} alt="" />
             {!b.plain && <div className="veil" />}
           </>
-        ))}
+        )
+      ) : frame && !b.plain ? (
+        <div className={"placeholder " + (layout === "center" ? "center" : "")}>
+          ẢNH
+        </div>
+      ) : null}
       {b.elements.map((n, elIndex) => {
         const m = placement(n, b),
           Tag = n.url && !edit && !wide ? "a" : "div",
@@ -310,6 +316,26 @@ export async function download(root, name, index) {
     new Blob([zipSync(files, { level: 1 })], { type: "application/zip" }),
   );
   a.download = name + ".zip";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+export function downloadHtmlTemplate(name, html) {
+  const safeName = (name || "forma-template").replace(/[\\/:*?"<>|]+/g, "-");
+  const fullHtml = /<!doctype|<html/i.test(html)
+    ? html
+    : `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeName}</title></head><body>${html}</body></html>`;
+  const files = {
+    "index.html": strToU8(fullHtml),
+    "README.txt": strToU8(
+      "Giải nén rồi mở index.html để xem mẫu độc lập. Xuất từ Forma.",
+    ),
+  };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([zipSync(files, { level: 1 })], { type: "application/zip" }),
+  );
+  a.download = safeName + ".zip";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }

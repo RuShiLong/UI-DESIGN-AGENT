@@ -1,3 +1,5 @@
+import { USER_TEMPLATES } from "./userTemplates.js";
+
 export const BLOCK_EFFECTS = [
   "none",
   "fade",
@@ -31,218 +33,125 @@ export const TEXT_LINK_EFFECTS = [
   "text-fade-up",
 ];
 
-export const templates = [
-  [
-    "Alpine",
-    "Du lịch",
-    10,
-    "ALPINE",
-    "ALPINE",
-    "The mountains are calling.",
-    "Explore journeys ↗",
-    "#ffffff",
-    "#ffffff",
-    "center",
-    "zoom",
-  ],
-  [
-    "Pulse",
-    "Sản phẩm",
-    11,
-    "pulse.",
-    "PULSE",
-    "Feel every beat.",
-    "Shop now ↗",
-    "#171108",
-    "#171108",
-    "product",
-    "rise",
-  ],
-  [
-    "Maison",
-    "Nội thất",
-    1,
-    "maison",
-    "Quiet Living",
-    "Timeless objects for modern spaces.",
-    "View collection ↗",
-    "#2a251e",
-    "#29251e",
-    "serif",
-    "fade",
-  ],
-  [
-    "Studio Nord",
-    "Nội thất",
-    4,
-    "NORD®",
-    "The Art of Space",
-    "Design for the way you live.",
-    "Our work ↗",
-    "#ffffff",
-    "#e5caae",
-    "center",
-    "rise",
-  ],
-  [
-    "Élan",
-    "Thời trang",
-    7,
-    "ÉLAN",
-    "ÉLAN",
-    "PARIS   /   COLLECTION 26",
-    "Explore ↗",
-    "#ffffff",
-    "#ffffff",
-    "center",
-    "fade",
-  ],
-  [
-    "Atlas",
-    "Du lịch",
-    9,
-    "Atlas®",
-    "Into the Wild",
-    "Discover a world beyond the road.",
-    "Plan a trip ↗",
-    "#ffffff",
-    "#ec7947",
-    "left",
-    "zoom",
-  ],
-  [
-    "Mộc",
-    "Ẩm thực",
-    5,
-    "MỘC",
-    "Cà phê Mộc",
-    "Từ những mùa hạt chín trên cao nguyên.",
-    "Khám phá ↗",
-    "#ffffff",
-    "#e9c6a3",
-    "center",
-    "fade",
-  ],
-  [
-    "Studio 08",
-    "Portfolio",
-    8,
-    "08 STUDIO",
-    "Independent Studio",
-    "Art direction and visual identities.",
-    "Selected work ↗",
-    "#ffffff",
-    "#ebfa69",
-    "left",
-    "rise",
-  ],
-  [
-    "Sonic",
-    "Sản phẩm",
-    3,
-    "sonic",
-    "Pure sound.",
-    "Wireless audio for everyday life.",
-    "View product ↗",
-    "#171717",
-    "#232323",
-    "product",
-    "zoom",
-  ],
-  [
-    "Altitude",
-    "Du lịch",
-    6,
-    "altitude",
-    "Go further",
-    "Guided hikes and intimate escapes.",
-    "Explore ↗",
-    "#ffffff",
-    "#ffffff",
-    "center",
-    "rise",
-  ],
-  [
-    "Via",
-    "Thời trang",
-    2,
-    "Via.",
-    "Via Milano",
-    "New season essentials.",
-    "Collection ↗",
-    "#ffffff",
-    "#ffffff",
-    "left",
-    "fade",
-  ],
-  [
-    "Horizon",
-    "Portfolio",
-    0,
-    "HORIZON",
-    "Horizon",
-    "Outdoor photography portfolio",
-    "Discover ↗",
-    "#ffffff",
-    "#d7fcac",
-    "center",
-    "zoom",
-  ],
-].map(
-  (
-    [
-      name,
-      cat,
-      img,
-      brand,
-      title,
-      subtitle,
-      button,
-      color,
-      accent,
-      layout,
-      effect,
-    ],
-    id,
-  ) => ({
-    id,
-    name,
-    cat,
-    img,
-    brand,
-    title,
-    subtitle,
-    button,
-    color,
-    accent,
-    layout,
-    effect,
-    font: layout === "serif" || id === 4 ? "serif" : "sans",
-  }),
-);
+// Cấu hình giao diện trung tính mặc định khi kho mẫu chưa có dữ liệu sẵn
+export const DEFAULT_LOOK = {
+  id: 0,
+  name: "Khung cơ bản",
+  cat: "Tùy chỉnh",
+  img: null,
+  brand: "FORMA",
+  title: "Tiêu đề website của bạn",
+  subtitle: "Mô tả ngắn gọn giá trị cốt lõi và hành động chính.",
+  button: "Bắt đầu ↗",
+  color: "#ffffff",
+  accent: "#f4f4f6",
+  layout: "left",
+  effect: "fade",
+  font: "sans",
+};
+
+// Bộ bảng màu & phông chữ trung tính dùng trong Editor khi kho mẫu đang trống
+export const STYLE_PRESETS = [
+  {
+    id: "graphite",
+    name: "Tối Graphite",
+    color: "#ffffff",
+    accent: "#f4f4f6",
+    font: "sans",
+    effect: "fade",
+    layout: "left",
+  },
+  {
+    id: "editorial-light",
+    name: "Sáng Editorial",
+    color: "#171717",
+    accent: "#171717",
+    font: "serif",
+    effect: "rise",
+    layout: "serif",
+  },
+  {
+    id: "warm-studio",
+    name: "Ấm Studio",
+    color: "#ffffff",
+    accent: "#e5caae",
+    font: "sans",
+    effect: "rise",
+    layout: "center",
+  },
+  {
+    id: "clean-product",
+    name: "Sản phẩm 2 cột",
+    color: "#171717",
+    accent: "#171717",
+    font: "sans",
+    effect: "zoom",
+    layout: "product",
+  },
+];
+
+// Kho mẫu tích hợp trong repo mặc định trống — nạp từ src/userTemplates.js
+export const templates = USER_TEMPLATES;
+
 export const uid = () => crypto.randomUUID();
-export function suggest(s) {
-  return [
-    /núi|travel|du lịch|tour|nghỉ|lưu trú|khách sạn/i,
-    /tai nghe|nhạc|điện tử|công nghệ|sản phẩm|loa|đồng hồ|landing/i,
-    /nội thất|ghế|gỗ|bán hàng|cửa hàng|shop/i,
-    /studio|kiến trúc|doanh nghiệp|công ty|dịch vụ|tư vấn|agency/i,
-    /thời trang|áo|quần|mỹ phẩm/i,
-    /phượt|dã ngoại/i,
-    /cà phê|cafe|ăn|coffee|bánh|nhà hàng|ẩm thực|f&b/i,
-    /portfolio|cá nhân|cv|freelancer|nhiếp ảnh/i,
-  ].findIndex((x) => x.test(s));
+
+export function getLook(source, list = templates) {
+  if (source && typeof source === "object") {
+    return { ...DEFAULT_LOOK, ...source };
+  }
+  if (typeof source === "number" && list[source]) {
+    return { ...DEFAULT_LOOK, ...list[source] };
+  }
+  return DEFAULT_LOOK;
 }
+
+export function suggest(s, list = templates) {
+  if (!s || !list.length) return -1;
+  const q = s.trim().toLowerCase();
+  if (!q) return -1;
+  const words = q.split(/\s+/).filter((w) => w.length > 1);
+  let bestIdx = -1;
+  let bestScore = 0;
+  list.forEach((t, idx) => {
+    const hay = [
+      t.name,
+      t.cat,
+      t.topicId,
+      t.topic?.label,
+      t.topic?.shortLabel,
+      t.styleTag,
+      t.title,
+      t.subtitle,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    let score = 0;
+    for (const w of words) {
+      if (hay.includes(w)) score += 1;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestIdx = idx;
+    }
+  });
+  return bestIdx;
+}
+
 export const validHex = (x) =>
   typeof x === "string" && /^#[a-f\d]{6}$/i.test(x);
+
 export const txt = (s, d) =>
   typeof s === "string" && s.trim() ? s.trim().slice(0, 240) : d;
+
 export function clampNum(v, min, max) {
   return typeof v === "number" && Number.isFinite(v)
     ? Math.min(max, Math.max(min, v))
     : undefined;
 }
-export function skin(t, p) {
+
+export function skin(source, p) {
+  const t = getLook(source);
   const out = {
     color: validHex(p?.color) ? p.color : t.color,
     accent: validHex(p?.accent) ? p.accent : t.accent,
@@ -255,21 +164,64 @@ export function skin(t, p) {
   if (intensity !== undefined) out.effectIntensity = intensity;
   return out;
 }
+
 export function element(type, text, x, y, w, size, extra = {}) {
   return { id: uid(), type, text, x, y, w, size, ...extra };
 }
+
 export function makeProject(
-  i,
+  source = null,
   brief = "",
   frame = false,
   plan = {},
   photos = [],
 ) {
-  const t = templates[i],
-    mid = t.layout === "center",
-    prod = t.layout === "product",
-    light = prod || t.layout === "serif";
-  let title = txt(
+  // Nếu source là mẫu người dùng có sẵn mảng blocks (format: "blocks"), nhân bản sạch
+  if (
+    source &&
+    typeof source === "object" &&
+    Array.isArray(source.blocks) &&
+    source.blocks.length > 0
+  ) {
+    const clonedBlocks = structuredClone(source.blocks).map((blk, idx) => ({
+      ...blk,
+      id: uid(),
+      photo: photos[idx] || blk.photo || null,
+      elements: (blk.elements || []).map((el) => ({ ...el, id: uid() })),
+    }));
+    if (brief && clonedBlocks[0]) {
+      const cleanTitle = txt(
+        plan?.title,
+        brief
+          .replace(
+            /^(tạo|làm|thiết kế)?\s*(một )?(website|trang web|trang giới thiệu|landing page)\s*(cho )?/i,
+            "",
+          )
+          .slice(0, 55) || brief.slice(0, 50),
+      );
+      const tNode = clonedBlocks[0].elements.find((e) => e.type === "title");
+      if (tNode) tNode.text = cleanTitle;
+      const sNode = clonedBlocks[0].elements.find((e) => e.type === "text");
+      if (sNode && plan?.subtitle) sNode.text = txt(plan.subtitle, sNode.text);
+      const bNode = clonedBlocks[0].elements.find((e) => e.type === "brand");
+      if (bNode && plan?.brand) bNode.text = txt(plan.brand, bNode.text);
+    }
+    return {
+      kind: "project",
+      id: uid(),
+      name: brief ? txt(plan?.title, brief.slice(0, 55)) : source.name,
+      theme: 0,
+      brief,
+      frame,
+      blocks: clonedBlocks,
+    };
+  }
+
+  const t = getLook(source);
+  const mid = t.layout === "center";
+  const prod = t.layout === "product";
+  const light = prod || t.layout === "serif";
+  const title = txt(
     plan?.title,
     brief
       ? brief
@@ -280,42 +232,44 @@ export function makeProject(
           .slice(0, 55) || brief.slice(0, 50)
       : t.title,
   );
-  const x = mid ? 5 : 6,
-    w = mid ? 90 : light ? 47 : 78,
-    sz = Math.min(
-      mid ? 14 : prod ? 12 : 8,
-      (w * 1.55) / Math.min(title.length, 14),
-    );
+  const x = mid ? 5 : 6;
+  const w = mid ? 90 : light ? 47 : 78;
+  const sz = Math.min(
+    mid ? 12 : prod ? 10 : 7.5,
+    (w * 1.5) / Math.min(Math.max(title.length, 4), 14),
+  );
   const brand = txt(
     plan?.brand,
     brief ? title.split(" ").slice(0, 3).join(" ") : t.brand,
   );
+  const basePhoto = photos[0] || t.coverPhoto || (t.img ? "/" + t.img + ".jpg" : null);
   const hero = {
     id: uid(),
     name: "Đầu trang",
-    photo: photos[0] || "/" + t.img + ".jpg",
-    look: i,
+    photo: basePhoto,
+    look: 0,
+    layout: t.layout || "left",
     style: skin(t),
     elements: [
       element("brand", brand, 5, 5, 32, 2.8),
       element(
         "link",
-        brief ? "Giới thiệu      Liên hệ ↗" : "About      Contact ↗",
-        59,
+        brief ? "Giới thiệu      Liên hệ ↗" : "Giới thiệu      Dịch vụ      Liên hệ ↗",
+        52,
         6,
-        36,
-        1.55,
+        43,
+        1.5,
         { align: "right", url: "#more" },
       ),
       element(
         "title",
         title,
         x,
-        mid ? 29 : 33,
+        mid ? 29 : 31,
         w,
         Math.max(
           2.6,
-          Math.min(sz, title.length > 30 ? 4.6 : title.length > 16 ? 6 : sz),
+          Math.min(sz, title.length > 30 ? 4.4 : title.length > 16 ? 5.8 : sz),
         ),
         { align: mid ? "center" : "left" },
       ),
@@ -328,7 +282,7 @@ export function makeProject(
             : t.subtitle,
         ),
         x,
-        61,
+        60,
         w,
         1.9,
         { align: mid ? "center" : "left" },
@@ -338,25 +292,23 @@ export function makeProject(
         txt(plan?.button, brief ? "Khám phá ↗" : t.button),
         mid ? 39 : x,
         77,
-        22,
+        24,
         1.65,
         { url: "#more" },
       ),
     ],
   };
-  let sections =
+  const sections =
     Array.isArray(plan?.sections) && plan.sections.length
       ? plan.sections.slice(0, 4)
       : [
           {
-            title: brief ? "Về " + brand : "About " + brand,
-            subtitle: brief ? brief : t.subtitle,
+            title: brief ? "Về " + brand : "Giới thiệu",
+            subtitle: brief || "Mô tả điểm nổi bật và nội dung chính của khối này.",
           },
           {
-            title: brief ? "Liên hệ" : "Get in touch",
-            subtitle: brief
-              ? "Hãy trò chuyện với chúng tôi."
-              : "Start a conversation.",
+            title: "Liên hệ",
+            subtitle: "Để lại thông tin hoặc kết nối trực tiếp với chúng tôi.",
           },
         ];
   const blocks = [
@@ -364,9 +316,9 @@ export function makeProject(
     ...sections.map((s, j) =>
       section(
         txt(s?.title, "Giới thiệu"),
-        txt(s?.subtitle, brief),
-        photos[j + 1] || (!j ? hero.photo : null),
-        i,
+        txt(s?.subtitle, brief || "Nội dung có thể chỉnh sửa trực tiếp."),
+        photos[j + 1] || null,
+        t,
       ),
     ),
   ];
@@ -374,20 +326,22 @@ export function makeProject(
     kind: "project",
     id: uid(),
     name: brief ? title : t.name,
-    theme: i,
+    theme: 0,
     brief,
     frame,
     blocks,
   };
 }
-export function section(title, body, photo, i) {
-  const t = templates[i];
+
+export function section(title, body, photo, source = null) {
+  const t = getLook(source);
   return {
     id: uid(),
     name: title.slice(0, 25),
     style: skin(t),
-    look: i,
-    photo,
+    look: 0,
+    layout: t.layout || "left",
+    photo: photo || null,
     plain: true,
     elements: [
       element("title", title, 6, 21, photo ? 44 : 88, 4.5),
@@ -395,96 +349,35 @@ export function section(title, body, photo, i) {
     ],
   };
 }
+
 export function makeWireframeProject(
   blueprint,
   brief = "",
   plan = {},
   photos = [],
 ) {
-  const themeIdx =
-    typeof blueprint?.defaultTemplate === "number" &&
-    templates[blueprint.defaultTemplate]
-      ? blueprint.defaultTemplate
-      : 1;
-  const t = templates[themeIdx];
-  const heroTitle = txt(
-    plan?.title,
-    brief
-      ? brief
-          .replace(
-            /^(tạo|làm|thiết kế)?\s*(một )?(website|trang web|trang giới thiệu|landing page)\s*(cho )?/i,
-            "",
-          )
-          .slice(0, 55) || brief.slice(0, 50)
-      : blueprint.heroTitle,
-  );
-  const brand = txt(
-    plan?.brand,
-    brief ? heroTitle.split(" ").slice(0, 3).join(" ") : blueprint.brand,
-  );
-  const heroSub = txt(plan?.subtitle, blueprint.heroSubtitle);
-  const heroCta = txt(plan?.button, blueprint.ctaLabel);
-  const hero = {
-    id: uid(),
-    name: blueprint.heroBlockName || "Đầu trang",
-    photo: photos[0] || "/" + t.img + ".jpg",
-    look: themeIdx,
-    style: skin(t),
-    elements: [
-      element("brand", brand, 5, 5, 34, 2.6),
-      element("link", blueprint.navText || "Giới thiệu    Dịch vụ    Liên hệ ↗", 52, 6, 43, 1.45, {
-        align: "right",
-        url: "#more",
-      }),
-      element(
-        "title",
-        heroTitle,
-        6,
-        28,
-        50,
-        heroTitle.length > 28 ? 4.4 : 5.6,
-        { align: "left" },
-      ),
-      element("text", heroSub, 6, 57, 48, 1.85, { align: "left" }),
-      element("button", heroCta, 6, 76, 26, 1.6, { url: "#more" }),
-    ],
-  };
-  const srcSections =
-    Array.isArray(plan?.sections) && plan.sections.length
-      ? plan.sections.slice(0, 4)
-      : blueprint.sections || [];
-  const blocks = [
-    hero,
-    ...srcSections.map((s, j) =>
-      section(
-        txt(s?.title, "Khối nội dung"),
-        txt(s?.subtitle, brief || "Nội dung khung sườn có thể chỉnh sửa."),
-        s?.hasPhoto === false ? null : photos[j + 1] || "/" + t.img + ".jpg",
-        themeIdx,
-      ),
-    ),
-  ];
-  return {
-    kind: "project",
-    id: uid(),
-    name: brief ? heroTitle : blueprint.name,
-    theme: themeIdx,
-    brief,
-    frame: true,
-    blueprintId: blueprint.id,
-    blocks,
-  };
+  return makeProject(blueprint, brief, true, plan, photos);
 }
-export function applySkin(p, i, style) {
+
+export function applySkin(p, source, style) {
+  const look = getLook(source);
+  const nextStyle = skin(look, style);
   return {
     ...p,
-    theme: i,
+    theme: 0,
     frame: false,
     blocks: p.blocks.map((b) =>
-      b.locked ? b : { ...b, style: skin(templates[i], style) },
+      b.locked
+        ? b
+        : {
+            ...b,
+            layout: look.layout || b.layout || "left",
+            style: nextStyle,
+          },
     ),
   };
 }
+
 export function applyBlockEffect(
   project,
   targetBlockIds,
@@ -512,6 +405,7 @@ export function applyBlockEffect(
     }),
   };
 }
+
 export function applyButtonEffect(
   project,
   blockId,
@@ -539,6 +433,7 @@ export function applyButtonEffect(
     }),
   };
 }
+
 export function applyElementEffect(
   project,
   blockId,
@@ -570,7 +465,10 @@ export function applyElementEffect(
     }),
   };
 }
+
 export function ink(c) {
+  if (typeof c !== "string" || !c.startsWith("#") || c.length < 7)
+    return "#ffffff";
   return parseInt(c.slice(1, 3), 16) * 0.299 +
     parseInt(c.slice(3, 5), 16) * 0.587 +
     parseInt(c.slice(5, 7), 16) * 0.114 >

@@ -10,35 +10,14 @@ import {
   SlidersHorizontal,
   ChevronRight,
   Sparkles,
+  Plus,
+  Code2,
 } from "lucide-react";
-import { templates, suggest } from "../design";
-import {
-  TOPICS,
-  FILTER_FACETS,
-  filterTemplates,
-  getTemplateMeta,
-} from "../catalog";
+import { suggest } from "../design";
+import { TOPICS, FILTER_FACETS, filterTemplates } from "../catalog";
 import { Scene } from "../Page";
 import { sample } from "../io";
-
-const STARTER_PROMPTS = [
-  {
-    label: "Landing tai nghe",
-    text: "Trang giới thiệu tai nghe không dây chuẩn studio kèm ảnh sản phẩm và bảng giá",
-  },
-  {
-    label: "Studio thiết kế",
-    text: "Website doanh nghiệp studio kiến trúc tối giản, trưng bày dự án và nhận báo giá",
-  },
-  {
-    label: "Cửa hàng nội thất",
-    text: "Cửa hàng trực tuyến bán đồ nội thất gỗ tối giản có bộ sưu tập và xem nhanh sản phẩm",
-  },
-  {
-    label: "Portfolio cá nhân",
-    text: "Portfolio nhà thiết kế giao diện giới thiệu dự án chọn lọc và liên hệ hợp tác",
-  },
-];
+import { HtmlCardThumb } from "./TemplateCreatorModal";
 
 export default function HomeView({
   prompt,
@@ -49,12 +28,13 @@ export default function HomeView({
   setQuery,
   me,
   run,
-  examples,
+  templatesList = [],
   isSavedTemplate,
   onToggleSaveTemplate,
   onOpenPreview,
   onQuickStart,
   onWireframeStart,
+  onAddTemplate,
   inputRef,
 }) {
   const [startMode, setStartMode] = useState("wire"); // "wire" | "quick"
@@ -74,14 +54,15 @@ export default function HomeView({
     TOPICS.forEach((tp) => {
       counts[tp.id] = 0;
     });
-    templates.forEach((t) => {
-      const m = getTemplateMeta(t);
-      counts[m.topicId] = (counts[m.topicId] || 0) + 1;
+    templatesList.forEach((t) => {
+      counts[t.topicId] = (counts[t.topicId] || 0) + 1;
     });
     return counts;
-  }, []);
+  }, [templatesList]);
 
-  const suggestedIdx = prompt.trim() ? suggest(prompt) : -1;
+  const suggestedIdx = prompt.trim() ? suggest(prompt, templatesList) : -1;
+  const suggestedTemplate =
+    suggestedIdx >= 0 ? templatesList[suggestedIdx] : null;
 
   const list = useMemo(() => {
     let items = filterTemplates({
@@ -93,9 +74,10 @@ export default function HomeView({
       effect: effectFilter,
       component: componentFilter,
       sort,
+      sourceList: templatesList,
     });
-    if (sort === "featured" && suggestedIdx >= 0) {
-      const idx = items.findIndex((x) => x.id === suggestedIdx);
+    if (sort === "featured" && suggestedTemplate) {
+      const idx = items.findIndex((x) => x.id === suggestedTemplate.id);
       if (idx > 0) {
         items = [items[idx], ...items.slice(0, idx), ...items.slice(idx + 1)];
       }
@@ -110,7 +92,8 @@ export default function HomeView({
     effectFilter,
     componentFilter,
     sort,
-    suggestedIdx,
+    templatesList,
+    suggestedTemplate,
   ]);
 
   const activeFacetCount = [
@@ -149,7 +132,7 @@ export default function HomeView({
           <h1 className="hero-title">Mô tả website bạn muốn dựng</h1>
           <p className="hero-subtitle">
             Nhập ý tưởng, đính kèm ảnh hoặc video để dựng khung trắng đen trước,
-            hoặc chọn ngay một mẫu bên dưới để giữ nguyên nội dung đã viết.
+            hoặc chọn ngay một mẫu trong kho riêng của bạn bên dưới.
           </p>
         </div>
 
@@ -159,7 +142,7 @@ export default function HomeView({
             maxLength={1400}
             rows={2}
             aria-label="Ý tưởng website"
-            placeholder="Ví dụ: Trang giới thiệu tai nghe không dây kèm ảnh sản phẩm, bảng giá và đặt lịch trải nghiệm…"
+            placeholder="Ví dụ: Trang giới thiệu dịch vụ kiến trúc kèm danh mục dự án, bảng giá và đặt lịch tư vấn…"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => {
@@ -270,30 +253,14 @@ export default function HomeView({
           </div>
         </div>
 
-        <div className="hero-starters" aria-label="Gợi ý nhanh">
-          {STARTER_PROMPTS.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              className="starter-chip"
-              onClick={() => {
-                setPrompt(item.text);
-                inputRef?.current?.focus();
-              }}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
         {(prompt.trim() || files.length > 0) && (
           <div className="hero-brief-line" role="status">
             <Sparkles size={13} />
             <span>
               Đang giữ ý tưởng
               {files.length > 0 ? ` · ${files.length} tệp đính kèm` : ""}
-              {suggestedIdx >= 0
-                ? ` · Gợi ý đầu danh sách: ${templates[suggestedIdx].name}`
+              {suggestedTemplate
+                ? ` · Gợi ý đầu danh sách: ${suggestedTemplate.name}`
                 : ""}
               {files.length > 0 && me.model
                 ? ` · Gửi ảnh & 4 khung video tới ${me.model} khi tạo`
@@ -319,11 +286,7 @@ export default function HomeView({
         aria-label="Kho mẫu giao diện"
       >
         <div className="discovery-bar">
-          <div
-            className="sort-seg"
-            role="group"
-            aria-label="Sắp xếp mẫu"
-          >
+          <div className="sort-seg" role="group" aria-label="Sắp xếp mẫu">
             {[
               ["featured", "Nổi bật"],
               ["az", "A–Z"],
@@ -534,7 +497,8 @@ export default function HomeView({
           <div className="showcase-grid">
             {list.map((t) => {
               const saved = isSavedTemplate(t.id);
-              const isSuggested = suggestedIdx === t.id;
+              const isSuggested = suggestedTemplate?.id === t.id;
+              const isHtml = t.format === "html";
               return (
                 <article
                   className={
@@ -549,20 +513,26 @@ export default function HomeView({
                       aria-label={"Mở " + t.name}
                       onClick={() => onOpenPreview(t, "design")}
                     >
-                      <div className="site">
-                        <Scene wide b={examples[t.id].blocks[0]} />
-                      </div>
+                      {isHtml ? (
+                        <HtmlCardThumb html={t.html} title={t.name} />
+                      ) : (
+                        <div className="site">
+                          <Scene wide b={t.blocks?.[0]} />
+                        </div>
+                      )}
                     </button>
 
-                    {isSuggested && (
+                    {isSuggested ? (
                       <span className="suggested-badge">Phù hợp ý tưởng</span>
-                    )}
+                    ) : isHtml ? (
+                      <span className="format-badge">
+                        <Code2 size={11} /> HTML
+                      </span>
+                    ) : null}
 
                     <button
                       type="button"
-                      className={
-                        "card-heart-btn " + (saved ? "is-saved" : "")
-                      }
+                      className={"card-heart-btn " + (saved ? "is-saved" : "")}
                       aria-label={
                         saved ? "Bỏ lưu mẫu " + t.name : "Lưu mẫu " + t.name
                       }
@@ -579,15 +549,19 @@ export default function HomeView({
                         type="button"
                         onClick={() => onOpenPreview(t, "design")}
                       >
-                        <Eye size={13} /> Giao diện
+                        <Eye size={13} /> {isHtml ? "Xem mẫu" : "Giao diện"}
                       </button>
-                      <span className="tpl-divider" aria-hidden="true" />
-                      <button
-                        type="button"
-                        onClick={() => onOpenPreview(t, "wire")}
-                      >
-                        <LayoutTemplate size={13} /> Khung
-                      </button>
+                      {!isHtml && (
+                        <>
+                          <span className="tpl-divider" aria-hidden="true" />
+                          <button
+                            type="button"
+                            onClick={() => onOpenPreview(t, "wire")}
+                          >
+                            <LayoutTemplate size={13} /> Khung
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
 
@@ -605,12 +579,37 @@ export default function HomeView({
               );
             })}
           </div>
+        ) : templatesList.length === 0 ? (
+          <div className="empty-state">
+            <h3>Kho mẫu đang trống — sẵn sàng nạp mẫu của bạn</h3>
+            <p>
+              Toàn bộ dữ liệu mẫu dựng sẵn đã được gỡ bỏ. Bạn có thể nạp tệp
+              HTML/CSS, tạo mẫu khối Forma hoặc dựng khung trắng đen từ ô nhập ý
+              tưởng phía trên.
+            </p>
+            <div className="empty-actions">
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => onAddTemplate?.("template")}
+              >
+                <Plus size={15} /> Thêm mẫu đầu tiên
+              </button>
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={onWireframeStart}
+              >
+                Dựng khung trắng từ đầu <ArrowRight size={15} />
+              </button>
+            </div>
+          </div>
         ) : (
           <div className="empty-state">
             <h3>Chưa có mẫu phù hợp với bộ lọc hiện tại</h3>
             <p>
               {topicId !== "all" && (topicCounts[topicId] || 0) === 0
-                ? `Nhóm chủ đề “${TOPICS.find((x) => x.id === topicId)?.label}” hiện chưa có mẫu dựng sẵn trong kho v1. Bạn có thể bỏ lọc hoặc nhập ý tưởng phía trên để dựng khung.`
+                ? `Chủ đề “${TOPICS.find((x) => x.id === topicId)?.label}” hiện chưa có mẫu nào trong kho của bạn.`
                 : "Thử nới lỏng điều kiện lọc hoặc tìm theo từ khóa khác."}
             </p>
             <div className="empty-actions">
@@ -624,9 +623,9 @@ export default function HomeView({
               <button
                 type="button"
                 className="btn-primary"
-                onClick={onWireframeStart}
+                onClick={() => onAddTemplate?.("template")}
               >
-                Dựng khung từ ý tưởng <ArrowRight size={15} />
+                <Plus size={15} /> Thêm mẫu mới
               </button>
             </div>
           </div>

@@ -1,4 +1,4 @@
-// Portfolio 001 — cùng nội dung mẫu để so sánh ba cách tổ chức thông tin.
+// Portfolio 001 — cùng nội dung mẫu để so sánh bốn cách tổ chức thông tin.
 const variants = [
   [
     "A",
@@ -17,6 +17,12 @@ const variants = [
     "Chân dung tạp chí",
     "Editorial",
     "Tên riêng là tiêu điểm. Ảnh lệch trục, chú thích nhỏ và danh mục dự án so le tạo khoảng nghỉ. Kiểm tra xem tiêu đề lớn có lấn át thông tin nghề nghiệp không.",
+  ],
+  [
+    "D",
+    "Chân dung & dự án",
+    "A + B + C",
+    "Giữ bố cục và thứ tự của A, trình bày một dự án chính cùng năm dự án phụ như B, dùng chữ serif và tiêu đề nghiêng của C.",
   ],
 ];
 const projects = [
@@ -71,10 +77,16 @@ const sections = {
   contact: `<div><h2>Liên hệ</h2><p>Bạn đang ấp ủ một dự án? Hãy kể cho tôi nghe về sản phẩm và thời gian dự kiến.</p><p class="strip">↗　an@example.com</p><p class="strip">⌖　Hà Nội, Việt Nam</p></div><div><h3>Gửi lời nhắn</h3><label>Họ tên<input placeholder="Tên của bạn"></label><label>Email<input type="email" placeholder="ban@example.com"></label><label>Nội dung<textarea placeholder="Giới thiệu dự án…"></textarea></label><button disabled>Gửi thư · Bản mẫu</button></div>`,
 };
 function render([id, name]) {
-  const order =
-    id === "A"
-      ? ["about", "services", "work", "skills", "contact"]
-      : ["work", "about", "services", "skills", "contact"];
+  const classic = id === "A" || id === "D";
+  const title =
+    id === "D"
+      ? "Minh <em>An.</em>"
+      : classic
+        ? "Tôi là Minh An."
+        : "Minh An.<br>Thiết kế &amp;<br>lập trình web.";
+  const order = classic
+    ? ["about", "services", "work", "skills", "contact"]
+    : ["work", "about", "services", "skills", "contact"];
   const labels = {
     work: "Dự án",
     about: "Về tôi",
@@ -85,10 +97,10 @@ function render([id, name]) {
   const intro =
     id === "C"
       ? `<h1>Minh <em>An.</em></h1><div class="lead"><small>01　/　HÀ NỘI</small><h3>Thiết kế &amp;<br>Lập trình web</h3><p>${bio}</p>${action}</div><div class="photo">${portrait}</div>${stats}`
-      : `<div class="lead"><small>${id === "A" ? "Xin chào" : "●　NHẬN DỰ ÁN MỚI"}</small><h1>${id === "A" ? "Tôi là Minh An." : "Minh An.<br>Thiết kế &amp;<br>lập trình web."}</h1><p>${bio}</p>${id === "A" ? stats : ""}<div class="actions">${id === "B" ? `<a class="btn" href="#work">Xem dự án ↓</a>` + action : action + `<a class="btn alt" href="#about">Hồ sơ cá nhân</a>`}</div>${id === "A" ? '<div class="social" aria-label="Vị trí liên kết mạng xã hội"><b>GH</b><b>IG</b><b>YT</b><b>in</b></div>' : ""}</div>
-  <div class="photo">${portrait}${id === "A" ? "<strong>▯　Responsive</strong><strong>〈/〉 Clean code</strong>" : ""}</div>${id === "B" ? stats : ""}`;
+      : `<div class="lead"><small>${classic ? "Xin chào" : "●　NHẬN DỰ ÁN MỚI"}</small><h1>${title}</h1><p>${bio}</p>${classic ? stats : ""}<div class="actions">${id === "B" ? `<a class="btn" href="#work">Xem dự án ↓</a>` + action : action + `<a class="btn alt" href="#about">Hồ sơ cá nhân</a>`}</div>${classic ? '<div class="social" aria-label="Vị trí liên kết mạng xã hội"><b>GH</b><b>IG</b><b>YT</b><b>in</b></div>' : ""}</div>
+  <div class="photo">${portrait}${classic ? "<strong>▯　Responsive</strong><strong>〈/〉 Clean code</strong>" : ""}</div>${id === "B" ? stats : ""}`;
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minh An — ${name}</title><style>${css}</style></head>
-  <body class="${id}" id="home"><header><a class="logo" href="#home">An.</a><nav aria-label="Mục lục"><a href="#home">Trang đầu</a>${order.map((key) => `<a href="#${key}">${labels[key]}</a>`).join("")}</nav></header>
+  <body class="${id === "D" ? "A D" : id}" id="home"><header><a class="logo" href="#home">An.</a><nav aria-label="Mục lục"><a href="#home">Trang đầu</a>${order.map((key) => `<a href="#${key}">${labels[key]}</a>`).join("")}</nav></header>
   <main><section class="hero">${intro}</section>${order.map((key) => `<section id="${key}">${sections[key]}</section>`).join("")}</main><footer>Minh An　 /　 Portfolio <a href="#home">Về đầu trang ↑</a></footer></body></html>`;
 }
 const css = `
@@ -160,19 +172,21 @@ footer{padding:32px 0;font-size:14px}
 .B .hero{row-gap:40px;padding:4vw 0 0}
 .B .stats{grid-column:1/-1;border-top:1px solid var(--line);margin:0;padding:24px 0;text-align:center}
 .B .stats div+div{border-left:1px solid var(--line)}
-.B #work article:first-child{grid-column:span 2;grid-row:span 2}
-.B #work article:first-child .art{aspect-ratio:1.2}
-.B article,.C article{padding:0;background:none}
+:is(.B,.D) #work article:first-child{grid-column:span 2;grid-row:span 2}
+:is(.B,.D) #work article:first-child .art{aspect-ratio:1.2}
+.D #work article{border:0}
+.D #work article,.B article,.C article{padding:0;background:none}
 .B #services article,.C #services article{padding:30px 0;border-top:1px solid var(--line)}
 .C{--bg:#f5f5f5}
-.C h1,.C h2,.C h3,.C .logo{font-family:"Times New Roman",serif;font-weight:400}
+:is(.C,.D) :is(h1,h2,h3,.logo){font-family:"Times New Roman",serif;font-weight:400}
 .C .hero{grid-template-columns:1fr 1.3fr;gap:0;padding:3vw 0}
 .C h1{grid-column:1/-1;position:relative;z-index:1;font-size:min(21vw,292px);line-height:1;margin:0;letter-spacing:-.08em}
 .C .photo{margin:-5vw 0 0}
 .C .lead{padding:30px 12% 0 0}
 .C .lead h3{font-size:clamp(36px,4vw,68px);margin-top:30px}
 .C .stats{grid-column:1/-1;border-top:1px solid var(--ink);padding-top:24px}
-.C h2{font-size:clamp(48px,8vw,130px);font-style:italic}
+.D h1{font-size:clamp(60px,10vw,144px);letter-spacing:-.08em;line-height:1}
+:is(.C,.D) h2{font-size:clamp(48px,8vw,130px);font-style:italic}
 .C #work .grid{grid-template-columns:1.3fr 1fr;gap:5vw}
 .C #work article:nth-child(even){margin-top:8vw}
 .C #work article:nth-child(even) .art{aspect-ratio:.95}
@@ -184,7 +198,7 @@ nav{gap:0}nav a{font-size:12px;padding:12px 8px}
 .A .hero{padding:5vw 0}
 .stats div{font-size:12px}
 #work .grid{grid-template-columns:1fr 1fr}
-.B #work article:first-child .art{aspect-ratio:1.6}
+:is(.B,.D) #work article:first-child .art{aspect-ratio:1.6}
 }
 @media(max-width:720px){
 html{scroll-padding-top:122px}
@@ -194,7 +208,7 @@ nav{display:grid;grid-template-columns:repeat(3,1fr)}
 nav a{padding:9px 0}
 section,.A .hero,.C .hero,.B .hero{padding:42px 0}
 .hero,#about,#contact,.C .hero,.grid,#work .grid,.C #work .grid{grid-template-columns:100%;gap:28px}
-.B #work article:first-child{grid-column:auto;grid-row:auto}
+:is(.B,.D) #work article:first-child{grid-column:auto;grid-row:auto}
 .C .photo{grid-row:2;margin:-14vw 0 0 14%;width:86%}
 .C .lead{padding:0}
 .C #about .photo{grid-row:auto}

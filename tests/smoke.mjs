@@ -169,9 +169,9 @@ try {
   // Switch to Khung sườn mẫu -> verify published wireframe
   await p.getByRole("tab", { name: /Khung sườn mẫu/ }).click();
   await p.getByRole("button", { name: "Mở Khung Studio Kiến Trúc" }).waitFor();
-  assert.equal(await p.locator(".wireframe-grid .wire-card").count(), 4);
+  assert.equal(await p.locator(".wireframe-grid .wire-card").count(), 5);
   await p.screenshot({ path: ".tmp/designs-user-wireframes.png" });
-  for (const label of ["A · Sát bố cục clip", "B · Dự án trước", "C · Chân dung tạp chí"]) {
+  for (const label of ["A · Sát bố cục clip", "B · Dự án trước", "C · Chân dung tạp chí", "D · Chân dung & dự án"]) {
     await click("Mở " + label);
     const frame = p.frameLocator(".html-preview-iframe");
     await frame.locator('nav a').last().press("Enter");

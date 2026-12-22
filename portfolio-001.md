@@ -18,5 +18,6 @@ Dùng cùng hồ sơ giả định Minh An. So sánh trên máy tính và điệ
 - **A · Sát bố cục clip** — Đối chiếu nhịp ảnh trái/phải, kích thước số liệu và độ dài trước khi thấy dự án. Bản này ưu tiên cấu trúc, không khớp từng pixel hay phông gốc.
 - **B · Dự án trước** — Thử nút Xem dự án và lưới phân cấp. Dự án đầu lớn hơn có giúp chọn nhanh hay che mất các dự án sau?
 - **C · Chân dung tạp chí** — Tên lớn, chữ nghiêng, ảnh lệch trục và lưới so le. Kiểm tra độ dễ đọc của nghề nghiệp và khoảng cách tới nút liên hệ.
+- **D · Chân dung & dự án** — Giữ nền tối, ảnh dọc và thứ tự của A. Mục dự án sau dịch vụ dùng lưới phân cấp của B. Tên và tiêu đề dùng chữ serif của C, thu cỡ tên để vừa cột trái. Đối chiếu độ nổi bật của tên và dự án đầu tiên trên cả hai màn hình.
 
-Ghi lại bản chọn, vùng nên giữ, vùng cần sửa và lý do. Chưa có kết quả chấm hoặc dữ liệu huấn luyện. Chưa xác minh quyền tái sử dụng tài sản gốc. Kho chỉ lưu liên kết, phân tích và [khung HTML/CSS tự dựng](src/portfolioFrames.js).
+Bản D đang chờ đánh giá. Chưa dùng phản hồi để huấn luyện model. Chưa xác minh quyền tái sử dụng tài sản gốc. Kho chỉ lưu liên kết, phân tích và [khung HTML/CSS tự dựng](src/portfolioFrames.js).

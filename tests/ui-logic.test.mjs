@@ -24,12 +24,12 @@ import {
 } from "../src/catalog.js";
 import { generateEffectSnippet } from "../src/effectSnippets.js";
 
-test("Catalog keeps 13 approved topics, three portfolio wireframes, and curated user templates", () => {
+test("Catalog keeps 13 approved topics, four portfolio wireframes, and curated user templates", () => {
   assert.equal(TOPICS.length, 13);
   assert.equal(templates.length, 1);
-  assert.equal(WIREFRAME_BLUEPRINTS.length, 3);
+  assert.equal(WIREFRAME_BLUEPRINTS.length, 4);
   const frames = filterWireframes({ topicId: "portfolio", query: "Portfolio 001" });
-  assert.deepEqual(frames.map(w => w.id), ["portfolio-001-a", "portfolio-001-b", "portfolio-001-c"]);
+  assert.deepEqual(frames.map(w => w.id), ["portfolio-001-a", "portfolio-001-b", "portfolio-001-c", "portfolio-001-d"]);
   for (const frame of frames) {
     assert.equal(frame.format, "html");
     assert.equal(frame.html.match(/<section/g).length, 6);

@@ -1008,7 +1008,7 @@ function App() {
                   <span className="meta-pill">
                     {previewIsHtml
                       ? previewItem.interactive
-                        ? "HTML tương tác · 3D / WebGL"
+                        ? previewIsBlueprint ? "Khung HTML tương tác" : "HTML tương tác · 3D / WebGL"
                         : "HTML / CSS tự do"
                       : previewIsBlueprint
                         ? `${previewItem.blockCount} khối khung trắng đen`

@@ -642,7 +642,7 @@ export default function DesignsView({
                     onClick={() => onOpenBlueprint(wf)}
                   >
                     {isHtml ? (
-                      <HtmlCardThumb html={wf.html} title={wf.name} />
+                      <HtmlCardThumb html={wf.thumbnailHtml || wf.html} title={wf.name} />
                     ) : (
                       <div className="site">
                         <Scene wide frame b={wf.blocks?.[0]} />

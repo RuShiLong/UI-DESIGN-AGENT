@@ -523,7 +523,7 @@ export function SavedView({
                       )
                     ) : target?.format === "html" ? (
                       <HtmlCardThumb
-                        html={target.html}
+                        html={target.thumbnailHtml || target.html}
                         previewImage={target.previewImage}
                         title={item.name}
                       />

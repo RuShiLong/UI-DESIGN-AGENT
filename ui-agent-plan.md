@@ -23,6 +23,8 @@
 
 ## Nhật ký
 
+- 2026-12-22 · [Bài 003 · Kora](dashboard-003.md) · Ba dashboard đơn sắc, nhóm 4, thứ tự đã xáo trộn A–C–B. Dự đoán Codex lưu riêng trước khi chấm, có dấu kiểm chứng. Bộ xếp hạng cục bộ không áp dụng cho dashboard. Kiểm tra build, 15/15 test, smoke Edge và ba ZIP ở 7 độ rộng từ 320 đến 1920 px. Thử chuột, bàn phím, cảm ứng mô phỏng, giảm chuyển động, lọc, trạng thái trống, lỗi và chỉ xem. Chờ chấm, chưa huấn luyện với bài này hay triển khai công khai.
+
 - 2026-12-22 · [Thử nghiệm học gu cục bộ](training/README.md) · Bổ sung công cụ đo các khung 001 và 002 ở 1440 và 390 px, học lựa chọn riêng cho bố cục, dự án và chữ, kiểm tra chéo từng bài. Hồ sơ và trọng số ở ngoài Git. 15/15 test và build đạt. Chưa áp dụng tự động trên web, chưa tinh chỉnh model nhà cung cấp. Tiếp theo cần bài độc lập có thứ tự phương án được xáo trộn.
 
 - 2026-12-22 · [Bài 002D](architecture-002.md) · Toàn cảnh tương tác kết hợp bố cục A, danh mục B và typography C. Đã kiểm tra 12/12 test, build, smoke Edge, bốn ZIP ở 7 độ rộng 320–1920 px, bàn phím, cảm ứng mô phỏng và giảm chuyển động. Chờ đánh giá D. Chưa triển khai công khai.

@@ -27,7 +27,15 @@ import { generateEffectSnippet } from "../src/effectSnippets.js";
 test("Catalog keeps 13 approved topics, four portfolio wireframes, and curated user templates", () => {
   assert.equal(TOPICS.length, 13);
   assert.equal(templates.length, 1);
-  assert.equal(WIREFRAME_BLUEPRINTS.length, 8);
+  assert.equal(WIREFRAME_BLUEPRINTS.length, 11);
+  const dashboards = filterWireframes({ topicId: "saas", query: "Bài 003" });
+  assert.deepEqual(dashboards.map(w => w.id), ["dashboard-003-a", "dashboard-003-c", "dashboard-003-b"]);
+  assert.equal(new Set(dashboards.map(w => w.html.match(/<tbody>.*?<\/tbody>/s)[0])).size, 1);
+  for (const frame of dashboards) {
+    assert.equal(frame.interactive, true);
+    assert.equal(frame.html.match(/<tr data-id=/g).length, 12);
+    assert.ok(!frame.html.includes("NaN"));
+  }
   const studios = filterWireframes({ topicId: "business", query: "Bài 002" });
   assert.deepEqual(studios.map(w => w.id), ["architecture-002-a", "architecture-002-b", "architecture-002-c", "architecture-002-d"]);
   for (const studio of studios) {

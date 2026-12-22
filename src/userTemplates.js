@@ -53,4 +53,6 @@ export const USER_TEMPLATES = [
 import { portfolioFrames } from "./portfolioFrames.js";
 import { architectureFrames } from "./architectureFrames.js";
 
-export const USER_WIREFRAMES = [...architectureFrames, ...portfolioFrames];
+import { dashboardFrames } from "./dashboardFrames.js";
+
+export const USER_WIREFRAMES = [...dashboardFrames, ...architectureFrames, ...portfolioFrames];

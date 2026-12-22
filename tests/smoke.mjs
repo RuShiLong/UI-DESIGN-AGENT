@@ -169,8 +169,22 @@ try {
   // Switch to Khung sườn mẫu -> verify published wireframe
   await p.getByRole("tab", { name: /Khung sườn mẫu/ }).click();
   await p.getByRole("button", { name: "Mở Khung Studio Kiến Trúc" }).waitFor();
-  assert.equal(await p.locator(".wireframe-grid .wire-card").count(), 9);
+  assert.equal(await p.locator(".wireframe-grid .wire-card").count(), 12);
   await p.screenshot({ path: ".tmp/designs-user-wireframes.png" });
+  for (const letter of ["A", "C", "B"]) {
+    await click("Mở 003" + letter + " · Quản lý đơn hàng");
+    const frame = p.frameLocator(".html-preview-iframe");
+    await frame.locator('#late[aria-pressed="false"]').press("Enter");
+    await frame.locator('#late[aria-pressed="true"]').waitFor();
+    assert.equal(await frame.locator("tbody tr:visible").count(), 2);
+    await frame.getByRole("button", { name: "Xem đơn 1078" }).press("Enter");
+    await frame.locator("[data-detail='1078'] textarea").fill("Đã gọi");
+    await frame.locator(".save:visible").click();
+    await frame.getByText("Đã lưu trong bản xem thử.").waitFor();
+    await frame.locator("#close").click();
+    assert.equal(await frame.locator("#status").inputValue(), "0");
+    await click("Đóng");
+  }
   for (const label of ["002A · Toàn cảnh", "002B · Mục lục công trình", "002C · Tạp chí kiến trúc", "002D · Toàn cảnh tương tác", "A · Sát bố cục clip", "B · Dự án trước", "C · Chân dung tạp chí", "D · Chân dung & dự án"]) {
     await click("Mở " + label);
     const frame = p.frameLocator(".html-preview-iframe");

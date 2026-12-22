@@ -1,5 +1,6 @@
 import { templates } from "./design.js";
 import { USER_WIREFRAMES } from "./userTemplates.js";
+import { USER_EFFECTS } from "./userEffects.js";
 
 // 13 chủ đề đã được chủ dự án phê duyệt (theo AGENTS.md và ui-agent-training-priorities.md)
 export const TOPICS = [
@@ -100,7 +101,13 @@ export const TOPICS = [
 export const TEMPLATE_META = {};
 
 export const FILTER_FACETS = {
-  style: ["Tối giản", "Ảnh toàn màn", "Sản phẩm nổi bật", "Editorial Serif", "Tùy chỉnh"],
+  style: [
+    "Tối giản",
+    "Ảnh toàn màn",
+    "Sản phẩm nổi bật",
+    "Editorial Serif",
+    "Tùy chỉnh",
+  ],
   color: ["Nền tối", "Nền sáng", "Tông ấm"],
   layout: ["Căn trái", "Căn giữa", "Sản phẩm 2 cột", "Editorial"],
   effect: [
@@ -112,6 +119,7 @@ export const FILTER_FACETS = {
   component: ["Đầu trang + CTA", "Khối giới thiệu", "Khối liên hệ"],
 };
 
+// Nhãn bộ hiệu ứng cơ bản dùng trong Trình chỉnh sửa (Editor) & xuất ZIP
 export const EFFECT_LABELS = {
   none: "Không hiệu ứng",
   fade: "Hiện dần",
@@ -162,45 +170,46 @@ export function getTemplateMeta(t) {
   };
 }
 
-export function filterTemplates(
-  {
-    query = "",
-    topicId = "all",
-    style = "",
-    color = "",
-    layout = "",
-    effect = "",
-    component = "",
-    sort = "featured",
-    sourceList = templates,
-  } = {},
-) {
+export function filterTemplates({
+  query = "",
+  topicId = "all",
+  style = "",
+  color = "",
+  layout = "",
+  effect = "",
+  component = "",
+  sort = "featured",
+  sourceList = templates,
+} = {}) {
   const q = query.trim().toLowerCase();
-  let list = sourceList.map(getTemplateMeta).filter(Boolean).filter((t) => {
-    if (topicId !== "all" && t.topicId !== topicId) return false;
-    if (style && t.styleTag !== style) return false;
-    if (color && t.colorTone !== color) return false;
-    if (layout && t.layoutTag !== layout) return false;
-    if (effect && t.effect !== effect) return false;
-    if (component && !(t.components || []).includes(component)) return false;
-    if (q) {
-      const hay = [
-        t.name,
-        t.cat,
-        t.topic.label,
-        t.topic.shortLabel,
-        t.styleTag,
-        t.title,
-        t.subtitle,
-        ...(t.tags || []),
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
+  let list = sourceList
+    .map(getTemplateMeta)
+    .filter(Boolean)
+    .filter((t) => {
+      if (topicId !== "all" && t.topicId !== topicId) return false;
+      if (style && t.styleTag !== style) return false;
+      if (color && t.colorTone !== color) return false;
+      if (layout && t.layoutTag !== layout) return false;
+      if (effect && t.effect !== effect) return false;
+      if (component && !(t.components || []).includes(component)) return false;
+      if (q) {
+        const hay = [
+          t.name,
+          t.cat,
+          t.topic.label,
+          t.topic.shortLabel,
+          t.styleTag,
+          t.title,
+          t.subtitle,
+          ...(t.tags || []),
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
   if (sort === "az") {
     list = [...list].sort((a, b) => a.name.localeCompare(b.name, "vi"));
   } else if (sort === "za") {
@@ -239,1129 +248,33 @@ export const INTERACTION_FILTERS = [
   { id: "success", label: "Trạng thái" },
 ];
 
-export const COMPONENT_EFFECTS = [
-  // 1. NÚT (Button) — 9 CSS áp dụng thật + xuất ZIP, 3 JS thử & lấy mã rời
-  {
-    id: "arrow-slide",
-    category: "button",
-    name: "Mũi tên trượt",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Khám phá",
-    defaultIcon: "arrow-right",
-    defaultColor: "#f4f4f6",
-    defaultTextColor: "#0b0b0d",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: true,
-    applyMode: "button",
-    customizable: true,
-    summary: "Mũi tên trượt nhẹ sang phải khi di chuột hoặc focus bằng bàn phím.",
-  },
-  {
-    id: "bg-fill",
-    category: "button",
-    name: "Đổi màu nền",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Mua ngay",
-    defaultIcon: "none",
-    defaultColor: "#ea580c",
-    defaultAltColor: "#c2410c",
-    defaultTextColor: "#ffffff",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: true,
-    applyMode: "button",
-    customizable: true,
-    summary: "Lớp sắc đậm quét phủ mượt từ trái sang phải tạo điểm nhấn hành động.",
-  },
-  {
-    id: "glow-border",
-    category: "button",
-    name: "Viền sáng",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Bắt đầu",
-    defaultIcon: "none",
-    defaultColor: "#222229",
-    defaultAltColor: "#8b75ff",
-    defaultTextColor: "#ffffff",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: true,
-    applyMode: "button",
-    customizable: true,
-    summary: "Đường viền sáng tinh tế trên nền tối giúp nổi bật nút chính.",
-  },
-  {
-    id: "ripple",
-    category: "button",
-    name: "Gợn sóng",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Xem thêm",
-    defaultIcon: "arrow-up-right",
-    defaultColor: "#1d4ed8",
-    defaultTextColor: "#ffffff",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: true,
-    applyMode: "button",
-    customizable: true,
-    summary: "Vòng lan tỏa đồng tâm phản hồi trực tiếp quanh viền nút khi chạm.",
-  },
-  {
-    id: "text-slide",
-    category: "button",
-    name: "Trượt chữ",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Tìm hiểu thêm",
-    defaultIcon: "none",
-    defaultColor: "#f4f4f6",
-    defaultTextColor: "#0b0b0d",
-    defaultRadius: 12,
-    defaultSpeed: 1.0,
-    supported: true,
-    applyMode: "button",
-    customizable: true,
-    summary: "Dòng chữ đẩy lên gọn gàng thay bằng lớp chữ thứ hai sắc nét.",
-  },
-  {
-    id: "border-draw",
-    category: "button",
-    name: "Vẽ viền",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Xem chi tiết",
-    defaultIcon: "none",
-    defaultColor: "#24242a",
-    defaultTextColor: "#f4f4f6",
-    defaultRadius: 12,
-    defaultSpeed: 1.0,
-    supported: true,
-    applyMode: "button",
-    customizable: true,
-    summary: "Đường viền mảnh sắc nét tăng độ nhấn khi di chuột hoặc focus.",
-  },
-  {
-    id: "fill-sweep",
-    category: "button",
-    name: "Quét nền",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Đặt lịch ngay",
-    defaultIcon: "arrow-right",
-    defaultColor: "#27272e",
-    defaultAltColor: "#f4f4f6",
-    defaultTextColor: "#f4f4f6",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: true,
-    applyMode: "button",
-    customizable: true,
-    summary: "Lớp nền quét từ dưới lên làm nổi bật lời kêu gọi hành động.",
-  },
-  {
-    id: "icon-rotate",
-    category: "button",
-    name: "Xoay biểu tượng",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Mở dự án",
-    defaultIcon: "arrow-up-right",
-    defaultColor: "#232329",
-    defaultTextColor: "#f4f4f6",
-    defaultRadius: 12,
-    defaultSpeed: 1.0,
-    supported: true,
-    applyMode: "button",
-    customizable: true,
-    summary: "Mũi tên chéo xoay nhẹ góc báo hiệu mở liên kết hoặc chi tiết.",
-  },
-  {
-    id: "press-depth",
-    category: "button",
-    name: "Nhấn chìm",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Xác nhận",
-    defaultIcon: "none",
-    defaultColor: "#f4f4f6",
-    defaultTextColor: "#0b0b0d",
-    defaultRadius: 12,
-    defaultSpeed: 1.0,
-    supported: true,
-    applyMode: "button",
-    customizable: true,
-    summary: "Phản hồi xúc giác nhấn xuống rõ ràng khi người dùng bấm nút.",
-  },
-  {
-    id: "magnetic",
-    category: "button",
-    name: "Nút từ tính",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Liên hệ ngay",
-    defaultIcon: "arrow-right",
-    defaultColor: "#f4f4f6",
-    defaultTextColor: "#0b0b0d",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Bám tọa độ con trỏ cần JS runtime ngoài gói tĩnh CSS hiện tại.",
-    summary: "Nút dịch chuyển nhẹ theo tọa độ con trỏ chuột trong vùng nam châm.",
-  },
-  {
-    id: "loading-success",
-    category: "button",
-    name: "Loading → Thành công",
-    interaction: "loading",
-    interactionLabel: "Đang xử lý",
-    defaultLabel: "Gửi yêu cầu",
-    defaultIcon: "none",
-    defaultColor: "#f4f4f6",
-    defaultTextColor: "#0b0b0d",
-    defaultRadius: 12,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Cần gắn với trạng thái gửi dữ liệu thật của ứng dụng.",
-    summary: "Mô phỏng chu kỳ Nhấn → Đang xử lý → Đã gửi gọn trong cùng một nút.",
-  },
-  {
-    id: "download-progress",
-    category: "button",
-    name: "Tiến trình tải",
-    interaction: "success",
-    interactionLabel: "Trạng thái",
-    defaultLabel: "Tải hồ sơ",
-    defaultIcon: "none",
-    defaultColor: "#1d4ed8",
-    defaultTextColor: "#ffffff",
-    defaultRadius: 12,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Cần kết nối sự kiện tiến trình tải tệp thực tế.",
-    summary: "Thanh tiến độ chạy mượt ngay trong thân nút rồi chuyển Hoàn tất.",
-  },
+// Chỉ nạp hiệu ứng mới của người dùng từ src/userEffects.js (đã gỡ toàn bộ 63 dữ liệu mẫu cũ)
+export const COMPONENT_EFFECTS = USER_EFFECTS;
 
-  // 2. LIÊN KẾT & CHỮ (Link & Text) — 4 CSS áp dụng thật vào link/title/text & xuất ZIP
-  {
-    id: "underline-slide",
-    category: "link-text",
-    name: "Gạch chân trượt",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Xem hồ sơ dự án",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 6,
-    defaultSpeed: 1.0,
-    supported: true,
-    applyMode: "element",
-    customizable: true,
-    summary: "Đường gạch chân mảnh trượt ra từ trái sang phải khi di chuột hoặc focus.",
-  },
-  {
-    id: "text-highlight",
-    category: "link-text",
-    name: "Nổi nền chữ",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Khám phá giải pháp",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 8,
-    defaultSpeed: 1.0,
-    supported: true,
-    applyMode: "element",
-    customizable: true,
-    summary: "Phủ nền nhấn dịu quanh cụm liên kết hoặc tiêu đề khi người đọc chọn.",
-  },
-  {
-    id: "link-shift",
-    category: "link-text",
-    name: "Dịch nhẹ liên kết",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Đọc chi tiết →",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 6,
-    defaultSpeed: 1.0,
-    supported: true,
-    applyMode: "element",
-    customizable: true,
-    summary: "Liên kết dịch nhẹ sang phải tạo cảm giác dẫn hướng mạch lạc.",
-  },
-  {
-    id: "text-fade-up",
-    category: "link-text",
-    name: "Hiện lên mượt",
-    interaction: "scroll",
-    interactionLabel: "Khi xuất hiện",
-    defaultLabel: "Thiết kế chính xác từng điểm ảnh",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 6,
-    defaultSpeed: 1.0,
-    supported: true,
-    applyMode: "element",
-    customizable: true,
-    summary: "Tiêu đề hoặc đoạn mô tả trượt nhẹ từ dưới lên kèm mở độ rõ.",
-  },
-
-  // 3. THẺ (Card)
-  {
-    id: "card-lift",
-    category: "card",
-    name: "Nâng thẻ nổi",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Thẻ dự án",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 14,
-    defaultSpeed: 1.0,
+export function getEffectMeta(eff) {
+  if (!eff) return null;
+  const cat =
+    COMPONENT_CATEGORIES.find((c) => c.id === eff.category) ||
+    COMPONENT_CATEGORIES[0];
+  const inter =
+    INTERACTION_FILTERS.find((x) => x.id === eff.interaction) ||
+    INTERACTION_FILTERS[2];
+  return {
+    interaction: inter.id,
+    interactionLabel: eff.interactionLabel || inter.label,
+    defaultLabel: eff.defaultLabel || eff.name,
+    defaultColor: eff.defaultColor || "#f4f4f6",
+    defaultRadius: eff.defaultRadius ?? 12,
+    defaultSpeed: eff.defaultSpeed ?? 1.0,
     supported: false,
     applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Editor v1 quản lý khối .scene, chưa có phần tử Thẻ độc lập.",
-    summary: "Thẻ nhấc nhẹ kèm tăng độ tương phản viền và bóng mềm khi di chuột.",
-  },
-  {
-    id: "card-media-zoom",
-    category: "card",
-    name: "Phóng ảnh trong thẻ",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Bộ sưu tập mới",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 14,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Phù hợp thẻ sản phẩm TMĐT và thẻ bài viết/portfolio.",
-    summary: "Ảnh bên trong khung thẻ phóng nhẹ trong khi viền thẻ đứng yên chắc chắn.",
-  },
-  {
-    id: "card-action-reveal",
-    category: "card",
-    name: "Hiện nút thao tác",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Thêm vào giỏ",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 14,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Sao chép mã CSS/HTML để gắn cho danh mục sản phẩm.",
-    summary: "Thanh hành động trượt lên gọn gàng ở chân ảnh khi người xem quan tâm.",
-  },
-  {
-    id: "card-flip",
-    category: "card",
-    name: "Lật thẻ 2 mặt",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Thông số kỹ thuật",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 14,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Hỗ trợ xem tóm tắt mặt trước và thông tin chi tiết mặt sau.",
-    summary: "Bấm vào thẻ để xoay 180 độ mượt mà giữa mặt bìa và mặt thông số.",
-  },
-
-  // 4. Ô NHẬP (Input & Form)
-  {
-    id: "input-float",
-    category: "input",
-    name: "Nhãn nổi khi focus",
-    interaction: "focus",
-    interactionLabel: "Khi focus",
-    defaultLabel: "Email nhận báo giá",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 10,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Editor v1 chưa có phần tử ô nhập biểu mẫu.",
-    summary: "Nhãn trượt gọn lên mép trên và viền nhấn sáng rõ khi gõ dữ liệu.",
-  },
-  {
-    id: "input-underline",
-    category: "input",
-    name: "Viền chạy ngang",
-    interaction: "focus",
-    interactionLabel: "Khi focus",
-    defaultLabel: "Tên công ty",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 8,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Phù hợp biểu mẫu tối giản cho doanh nghiệp và đặt lịch.",
-    summary: "Đường viền dưới lan từ tâm ra hai bên khi ô nhập nhận tiêu điểm.",
-  },
-  {
-    id: "input-error-shake",
-    category: "input",
-    name: "Rung báo lỗi",
-    interaction: "click",
-    interactionLabel: "Trạng thái",
-    defaultLabel: "Số điện thoại",
-    defaultColor: "#e5484d",
-    defaultRadius: 10,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Kèm thông báo lỗi rõ ràng, không rung khi bật giảm chuyển động.",
-    summary: "Nhấn thử kiểm tra để thấy nhịp lắc ngắn kết hợp viền đỏ báo sai định dạng.",
-  },
-  {
-    id: "input-search-expand",
-    category: "input",
-    name: "Ô tìm kiếm mở rộng",
-    interaction: "focus",
-    interactionLabel: "Khi focus",
-    defaultLabel: "Tìm sản phẩm…",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Giúp thanh header gọn nhẹ khi chưa tìm kiếm.",
-    summary: "Ô tìm kiếm nở rộng mượt khi bấm vào rồi thu gọn lại khi rời đi.",
-  },
-
-  // 5. CÔNG TẮC & CHỌN (Selection Controls)
-  {
-    id: "switch-spring",
-    category: "selection",
-    name: "Công tắc đàn hồi",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Nhận thông báo",
-    defaultColor: "#4cc38a",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Hỗ trợ chuột, chạm và phím Space theo chuẩn ARIA switch.",
-    summary: "Nút gạt chuyển Bật/Tắt nhanh dứt khoát kèm đổi sắc nền trạng thái.",
-  },
-  {
-    id: "checkbox-draw",
-    category: "selection",
-    name: "Checkbox vẽ dấu tích",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Đồng ý điều khoản",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 6,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Dùng trong bộ lọc TMĐT, danh sách kiểm tra và biểu mẫu.",
-    summary: "Nét dấu tích SVG vẽ mượt khi người dùng đánh dấu hộp kiểm.",
-  },
-  {
-    id: "radio-pulse",
-    category: "selection",
-    name: "Radio vòng lan tâm",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Thanh toán khi nhận",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Chọn 1 trong nhiều phương án cho giỏ hàng và đặt lịch.",
-    summary: "Chấm chọn nở ra từ tâm kèm chuyển viền sắc nét giữa các lựa chọn.",
-  },
-  {
-    id: "variant-chip-pop",
-    category: "selection",
-    name: "Chọn biến thể nảy",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Size M",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 10,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Thiết kế riêng cho chọn kích cỡ, màu sắc và khung giờ.",
-    summary: "Phản hồi bấm nhẹ và đảo tương phản rõ ràng khi chọn biến thể sản phẩm.",
-  },
-  {
-    id: "theme-mood-tri-switch",
-    category: "selection",
-    name: "Công tắc Sáng · Hoàng hôn · Đêm",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Âm thanh",
-    defaultColor: "#7c66dc",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Công tắc 3 trạng thái (Sáng / Hoàng hôn / Đêm) kèm nút trượt co giãn đàn hồi, đổi sắc nền đồng bộ, điều hướng phím mũi tên và âm thanh Web Audio tùy chọn.",
-    summary:
-      "Chuyển mượt giữa 3 chế độ Sáng, Hoàng hôn và Đêm với nút trượt đàn hồi, biểu tượng thiên thể xoay chuyển và hỗ trợ phím mũi tên.",
-  },
-
-  // 6. BIỂU TƯỢNG (Icon)
-  {
-    id: "icon-heart-pop",
-    category: "icon",
-    name: "Nảy biểu tượng lưu",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Lưu yêu thích",
-    defaultColor: "#f43f5e",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Editor v1 chưa có phần tử Biểu tượng độc lập.",
-    summary: "Nhấn để thấy nhịp nảy nhẹ và tô sắc đỏ khi lưu mẫu hoặc sản phẩm.",
-  },
-  {
-    id: "icon-menu-morph",
-    category: "icon",
-    name: "Menu chuyển dấu X",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Mở menu",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 10,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Hữu ích cho thanh điều hướng trên điện thoại.",
-    summary: "Hai đường ngang xoay chéo mượt chuyển giữa trạng thái mở và đóng.",
-  },
-  {
-    id: "icon-copy-check",
-    category: "icon",
-    name: "Sao chép → Đã chép",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Sao chép",
-    defaultColor: "#4cc38a",
-    defaultRadius: 10,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Xác nhận ngay thao tác sao chép mã hoặc liên kết.",
-    summary: "Biểu tượng sao chép thu nhỏ và hiện dấu tích xác nhận trong 1,5 giây.",
-  },
-  {
-    id: "icon-bell-ring",
-    category: "icon",
-    name: "Chuông lắc nhẹ",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Thông báo",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 10,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Lắc 1 nhịp có kiểm soát khi tương tác, không lặp vô hạn.",
-    summary: "Biểu tượng chuông nghiêng nhẹ theo tâm đỉnh khi di chuột hoặc bấm.",
-  },
-
-  // 7. ĐIỀU HƯỚNG (Navbar / Menu)
-  {
-    id: "menu-pill-slide",
-    category: "navbar",
-    name: "Thanh chọn trượt",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Điều hướng chính",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Dùng cho thanh điều hướng trên cùng hoặc thanh lọc.",
-    summary: "Khung đánh dấu mục đang chọn trượt êm giữa các liên kết.",
-  },
-  {
-    id: "navbar-shrink",
-    category: "navbar",
-    name: "Header thu gọn kính mờ",
-    interaction: "scroll",
-    interactionLabel: "Cuộn / Kéo",
-    defaultLabel: "Thanh đầu trang",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 14,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Bấm chuyển trạng thái Đầu trang / Đã cuộn để xem trực tiếp.",
-    summary: "Thanh đầu trang thu mỏng chiều cao và hiện viền mờ khi người dùng cuộn xuống.",
-  },
-  {
-    id: "navbar-dropdown",
-    category: "navbar",
-    name: "Mega-menu thả mượt",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Sản phẩm",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 12,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Hiện danh mục nhiều cột có chiều sâu gọn gàng.",
-    summary: "Khung menu con mờ hiện và rơi nhẹ 6px từ vị trí nút kích hoạt.",
-  },
-
-  // 8. TAB & CHUYỂN ĐỔI (Tabs & Segmented Control)
-  {
-    id: "tabs-indicator",
-    category: "tabs",
-    name: "Tab gạch chân trượt",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Tổng quan",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 8,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Phù hợp trang sản phẩm, SaaS và hồ sơ dự án.",
-    summary: "Đường chỉ báo dưới chân tab chạy ngang đồng bộ kèm chuyển nội dung.",
-  },
-  {
-    id: "tabs-pricing-toggle",
-    category: "tabs",
-    name: "Đổi gói Tháng / Năm",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Thanh toán năm",
-    defaultColor: "#4cc38a",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Phù hợp bài kiểm tra bảng giá của chủ đề #2 Landing page.",
-    summary: "Chuyển chu kỳ Tháng/Năm với nút gạt và cập nhật giá bằng số thẳng hàng.",
-  },
-  {
-    id: "tabs-panel-fade",
-    category: "tabs",
-    name: "Chuyển nội dung tab",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Tính năng",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 10,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Giữ khung ổn định, tránh giật chiều cao trang.",
-    summary: "Nội dung tab mới hiện dần và trồi nhẹ 6px khi đổi mục.",
-  },
-
-  // 9. THU GỌN / FAQ (Accordion & Disclosure)
-  {
-    id: "accordion-smooth",
-    category: "accordion",
-    name: "Mở mượt chiều cao",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Forma có xuất mã độc lập không?",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 12,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Dùng CSS grid-template-rows nên đóng mở mượt không giật.",
-    summary: "Mở và thu gọn phần giải đáp FAQ hoặc đề cương khóa học êm mượt.",
-  },
-  {
-    id: "accordion-plus-rotate",
-    category: "accordion",
-    name: "Xoay dấu + thành −",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Chính sách hoàn tiền",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 12,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Kèm đổi sắc viền hàng đang mở để người đọc dễ định vị.",
-    summary: "Biểu tượng dấu cộng xoay 45 độ khi mở và thu gọn câu trả lời.",
-  },
-
-  // 10. ẢNH & THƯ VIỆN (Image & Gallery)
-  {
-    id: "gallery-frame-zoom",
-    category: "gallery",
-    name: "Phóng ảnh trong khung",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Ảnh sản phẩm",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 12,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Khung cắt giữ nguyên kích thước, chỉ ảnh bên trong phóng nhẹ.",
-    summary: "Phóng mượt 1,06× và hiện chú thích ngắn ở chân ảnh khi di chuột.",
-  },
-  {
-    id: "gallery-before-after",
-    category: "gallery",
-    name: "So sánh Trước / Sau",
-    interaction: "scroll",
-    interactionLabel: "Cuộn / Kéo",
-    defaultLabel: "Kéo so sánh",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 12,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Kéo thanh trượt ngang để đối chiếu khung trắng đen và giao diện.",
-    summary: "Thanh chia kéo trực tiếp giúp so sánh hai phiên bản ảnh ngay tại chỗ.",
-  },
-  {
-    id: "gallery-clip-reveal",
-    category: "gallery",
-    name: "Hé lộ khung cắt",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Mở ảnh",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 12,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Tạo hiệu ứng mở khung kiểu tạp chí bằng clip-path.",
-    summary: "Bấm thử để xem mặt nạ cắt ngang mở dần khung hình ảnh.",
-  },
-
-  // 11. BẢNG & DANH SÁCH (Table & List)
-  {
-    id: "table-row-hover",
-    category: "table",
-    name: "Nhấn dòng bảng",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Danh sách đơn hàng",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 10,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Phù hợp dashboard SaaS, CRM và bảng đối chiếu giá.",
-    summary: "Tô sáng bề mặt hàng đang trỏ chuột và hiện nhanh nút xem chi tiết.",
-  },
-  {
-    id: "list-stagger-enter",
-    category: "table",
-    name: "Danh sách nối tiếp",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Phát lại danh sách",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 10,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Trễ ngắn 50ms mỗi hàng (tối đa 6 hàng) để đọc mạch lạc.",
-    summary: "Các dòng dữ liệu lần lượt trượt vào theo nhịp đều khi tải xong.",
-  },
-  {
-    id: "table-row-expand",
-    category: "table",
-    name: "Mở rộng dòng chi tiết",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Đơn #FA-204",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 10,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Xem thêm thông tin đơn hàng mà không cần chuyển trang.",
-    summary: "Bấm vào dòng để xổ xuống phần chi tiết bổ sung ngay bên dưới.",
-  },
-
-  // 12. THANH TRƯỢT & CHỌN (Slider & Picker)
-  {
-    id: "slider-bubble",
-    category: "slider",
-    name: "Thanh trượt giá trị nổi",
-    interaction: "scroll",
-    interactionLabel: "Cuộn / Kéo",
-    defaultLabel: "Ngân sách",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Dùng cho bộ lọc giá bất động sản, TMĐT và du lịch.",
-    summary: "Kéo tay cầm để thấy nhãn số thẳng hàng cập nhật tức thì phía trên.",
-  },
-  {
-    id: "slot-picker-select",
-    category: "slider",
-    name: "Chọn khung giờ hẹn",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "10:30",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 10,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Phù hợp luồng đặt lịch (#5) với trạng thái giờ trống và giờ đã đặt.",
-    summary: "Bấm chọn khung giờ trống với phản hồi nhấn nhẹ và phân biệt rõ ô đã khóa.",
-  },
-  {
-    id: "stepper-count",
-    category: "slider",
-    name: "Tăng giảm số lượng",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Số lượng",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 10,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Dùng cho giỏ hàng TMĐT và chọn số khách/đêm lưu trú.",
-    summary: "Con số nảy nhẹ bằng tabular-nums mỗi khi bấm dấu trừ hoặc cộng.",
-  },
-
-  // 13. TRẠNG THÁI TẢI (Loading & Progress)
-  {
-    id: "loading-shimmer",
-    category: "loading",
-    name: "Khung chờ Skeleton",
-    interaction: "loading",
-    interactionLabel: "Đang xử lý",
-    defaultLabel: "Đang tải nội dung",
-    defaultColor: "#2c2c34",
-    defaultRadius: 10,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Giữ chỗ bố cục ổn định trong lúc chờ dữ liệu API.",
-    summary: "Vệt sáng quét êm qua khối giả lập thẻ nội dung, tự dừng khi bật giảm chuyển động.",
-  },
-  {
-    id: "loading-spinner",
-    category: "loading",
-    name: "Vòng xoay tối giản",
-    interaction: "loading",
-    interactionLabel: "Đang xử lý",
-    defaultLabel: "Đang đồng bộ…",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Nét mảnh 2px nhẹ nhàng cho thao tác tải ngắn.",
-    summary: "Vòng cung xoay đều tốc độ kèm nhãn mô tả ngắn rõ ràng.",
-  },
-  {
-    id: "loading-ai-dots",
-    category: "loading",
-    name: "Nhịp chờ phản hồi AI",
-    interaction: "loading",
-    interactionLabel: "Đang xử lý",
-    defaultLabel: "AI đang phân tích",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Phù hợp nhóm #8 Công cụ AI khi sinh nội dung từng phần.",
-    summary: "Ba chấm nhỏ đổi độ rõ nối tiếp báo hiệu luồng xử lý đang chạy.",
-  },
-  {
-    id: "loading-progress-bar",
-    category: "loading",
-    name: "Thanh tiến độ tải",
-    interaction: "click",
-    interactionLabel: "Đang xử lý",
-    defaultLabel: "Chạy tiến độ",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Dùng cho thanh tiến độ đọc bài hoặc tải tệp.",
-    summary: "Thanh tiến trình chạy mượt từ 0% đến 100% kèm tỷ lệ phần trăm thẳng hàng.",
-  },
-
-  // 14. THÔNG BÁO & NHÃN (Toast, Alert, Badge)
-  {
-    id: "feedback-toast",
-    category: "feedback",
-    name: "Toast trượt góc",
-    interaction: "success",
-    interactionLabel: "Trạng thái",
-    defaultLabel: "Đã lưu thay đổi",
-    defaultColor: "#4cc38a",
-    defaultRadius: 12,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Thông báo ngắn không chặn thao tác của người dùng.",
-    summary: "Nhấn thử để xem thẻ phản hồi trượt lên gọn gàng rồi ẩn đi êm dịu.",
-  },
-  {
-    id: "feedback-badge-count",
-    category: "feedback",
-    name: "Nhãn đếm số nảy",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Giỏ hàng",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Phản hồi trực quan mỗi khi thêm sản phẩm hoặc có thông báo mới.",
-    summary: "Nhãn đếm số co nhẹ và tăng giá trị tức thì mỗi lần bấm thêm.",
-  },
-  {
-    id: "feedback-status-dot",
-    category: "feedback",
-    name: "Chấm trạng thái hoạt động",
-    interaction: "success",
-    interactionLabel: "Trạng thái",
-    defaultLabel: "Hệ thống ổn định",
-    defaultColor: "#4cc38a",
-    defaultRadius: 999,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Chỉ dùng cho trạng thái thời gian thực (tránh lạm dụng nhấp nháy).",
-    summary: "Chấm trạng thái kèm nhãn chữ nhỏ gọn biểu thị dịch vụ đang trực tuyến.",
-  },
-
-  // 15. MODAL & LỚP PHỦ (Modal, Drawer, Popover, Tooltip)
-  {
-    id: "overlay-modal-scale",
-    category: "overlay",
-    name: "Modal phóng & mờ nền",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Mở hộp thoại",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 14,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Xuất hiện từ tỷ lệ 0,96 lên 1 kèm lớp phủ nền mờ dịu.",
-    summary: "Bấm để mở hộp thoại nhỏ bên trong khung thử với chuyển động gọn gàng.",
-  },
-  {
-    id: "overlay-drawer-slide",
-    category: "overlay",
-    name: "Ngăn trượt cạnh Drawer",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Mở giỏ hàng",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 12,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Rất hay dùng cho giỏ hàng TMĐT (#3) và bộ lọc nâng cao.",
-    summary: "Ngăn bên phải trượt mượt vào trong khung khi bấm kích hoạt.",
-  },
-  {
-    id: "overlay-popover-drop",
-    category: "overlay",
-    name: "Menu thả Popover",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Tùy chọn",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 10,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Hiện gần nút bấm, giữ hướng mắt người dùng.",
-    summary: "Danh sách hành động mờ hiện và dịch nhẹ 6px từ mép nút.",
-  },
-  {
-    id: "overlay-tooltip-fade",
-    category: "overlay",
-    name: "Tooltip hiện dịu",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Phím tắt ⌘K",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 8,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Hiển thị chú giải ngắn khi di chuột hoặc focus bàn phím.",
-    summary: "Nhãn chú giải nổi nhẹ phía trên nút với khoảng dịch 4px gọn gàng.",
-  },
-
-  // 16. NỀN & DẢI CHẠY (Background & Marquee)
-  {
-    id: "bg-marquee-strip",
-    category: "background",
-    name: "Dải logo chạy ngang",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Đối tác tin dùng",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 10,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Tự dừng khi di chuột và đứng yên khi bật giảm chuyển động.",
-    summary: "Dải tên thương hiệu chạy ngang liên tục mượt mà với mép mờ hai bên.",
-  },
-  {
-    id: "bg-dot-spotlight",
-    category: "background",
-    name: "Lưới chấm phản hồi chuột",
-    interaction: "hover",
-    interactionLabel: "Khi di chuột",
-    defaultLabel: "Di chuột trên lưới",
-    defaultColor: "#f4f4f6",
-    defaultRadius: 12,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Ánh sáng đơn sắc dịu trên lưới chấm kỹ thuật, không lóa màu.",
-    summary: "Vùng sáng mảnh theo con trỏ làm rõ lưới chấm nền của khối hero.",
-  },
-  {
-    id: "bg-tone-shift",
-    category: "background",
-    name: "Chuyển sắc nền êm",
-    interaction: "click",
-    interactionLabel: "Khi nhấn",
-    defaultLabel: "Đổi nhịp nền",
-    defaultColor: "#24242c",
-    defaultRadius: 12,
-    defaultSpeed: 1.0,
-    supported: false,
-    applyMode: "snippet",
-    customizable: true,
-    previewNote:
-      "Thử & lấy mã rời — Chuyển sắc trong cùng dải trung tính, giữ chữ dễ đọc.",
-    summary: "Bề mặt chuyển mượt giữa hai nấc sáng tối trong cùng tông màu nền.",
-  },
-];
+    customizable: false,
+    summary: eff.summary || "Hiệu ứng website do bạn lưu trong kho riêng.",
+    ...eff,
+    category: cat.id,
+    categoryObj: cat,
+  };
+}
 
 // Kho khung sườn mặc định trống — nạp từ src/userTemplates.js hoặc cơ sở dữ liệu của người dùng
 export const WIREFRAME_BLUEPRINTS = USER_WIREFRAMES;
@@ -1388,24 +301,27 @@ export function filterWireframes({
   sourceList = WIREFRAME_BLUEPRINTS,
 } = {}) {
   const q = query.trim().toLowerCase();
-  let list = sourceList.map(getWireframeMeta).filter(Boolean).filter((wf) => {
-    if (topicId !== "all" && wf.topicId !== topicId) return false;
-    if (q) {
-      const hay = [
-        wf.name,
-        wf.topic.label,
-        wf.topic.shortLabel,
-        wf.heroTitle,
-        wf.heroSubtitle,
-        ...(wf.tags || []),
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
+  let list = sourceList
+    .map(getWireframeMeta)
+    .filter(Boolean)
+    .filter((wf) => {
+      if (topicId !== "all" && wf.topicId !== topicId) return false;
+      if (q) {
+        const hay = [
+          wf.name,
+          wf.topic.label,
+          wf.topic.shortLabel,
+          wf.heroTitle,
+          wf.heroSubtitle,
+          ...(wf.tags || []),
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
   if (sort === "az") {
     list = [...list].sort((a, b) => a.name.localeCompare(b.name, "vi"));
   } else if (sort === "za") {

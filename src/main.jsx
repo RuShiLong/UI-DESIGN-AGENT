@@ -34,7 +34,9 @@ import {
 import {
   getTemplateMeta,
   getWireframeMeta,
+  getEffectMeta,
   WIREFRAME_BLUEPRINTS,
+  COMPONENT_EFFECTS,
   EFFECT_LABELS,
 } from "./catalog";
 import { Scene, downloadHtmlTemplate } from "./Page";
@@ -46,6 +48,7 @@ import { ProjectsView, SavedView } from "./components/ProjectsAndSavedView";
 import TemplateCreatorModal, {
   HtmlPreviewFrame,
 } from "./components/TemplateCreatorModal";
+import EffectCreatorModal from "./components/EffectCreatorModal";
 import "./style.css";
 
 const VALID_PAGES = ["home", "designs", "effects", "projects", "saved"];
@@ -172,6 +175,7 @@ function App() {
     [previewMobile, setPreviewMobile] = state(false),
     [wirePickerOpen, setWirePickerOpen] = state(false),
     [creatorModal, setCreatorModal] = state(null), // { defaultKind, editingItem }
+    [effectModal, setEffectModal] = state(null), // { defaultCategory, editingItem }
     [deleteCatalogTarget, setDeleteCatalogTarget] = state(null),
     [effectsTarget, setEffectsTarget] = state({ compId: "", fromSaved: false }),
     [project, open] = state(),
@@ -206,11 +210,14 @@ function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  // Tải đầy đủ nội dung (blocks / html) cho toàn bộ mẫu & khung sườn người dùng lưu trong CSDL
+  // Tải đầy đủ nội dung (blocks / html / effect) cho toàn bộ mẫu, khung sườn & hiệu ứng người dùng lưu trong CSDL
   useEffect(() => {
     let stop = false;
     const catalogRows = items.filter(
-      (v) => v.kind === "template" || v.kind === "wireframe",
+      (v) =>
+        v.kind === "template" ||
+        v.kind === "wireframe" ||
+        v.kind === "effect",
     );
     if (!catalogRows.length) return;
     (async () => {
@@ -273,6 +280,18 @@ function App() {
       getWireframeMeta({ ...w, kind: "wireframe", source: "repo" }),
     );
     return [...fromDb, ...fromRepo].filter(Boolean);
+  }, [items, catalogDocs]);
+
+  const allEffects = useMemo(() => {
+    const fromDb = items
+      .filter((x) => x.kind === "effect")
+      .map((row) => catalogDocs[row.id])
+      .filter(Boolean)
+      .map((doc) => getEffectMeta({ ...doc, kind: "effect", source: "user" }));
+    const fromRepo = COMPONENT_EFFECTS.map((e) =>
+      getEffectMeta({ ...e, kind: "effect", source: "repo" }),
+    );
+    return [...fromRepo, ...fromDb].filter(Boolean);
   }, [items, catalogDocs]);
 
   function go(nextPage) {
@@ -362,6 +381,17 @@ function App() {
     }, "Đang lưu mẫu vào CSDL…");
   }
 
+  async function handleSaveEffectItem(payload) {
+    await run(async () => {
+      const saved = await save({ ...payload });
+      setCatalogDocs((prev) => ({ ...prev, [saved.id]: saved }));
+      await refresh();
+      setEffectModal(null);
+      setEffectsTarget({ compId: saved.id, fromSaved: false });
+      msg(`Đã lưu hiệu ứng “${saved.name}” vào kho`);
+    }, "Đang lưu hiệu ứng vào CSDL…");
+  }
+
   async function handleDeleteCatalogItem(item) {
     await run(async () => {
       await remove(item.id);
@@ -372,8 +402,12 @@ function App() {
       });
       if (preview?.item?.id === item.id) setPreview(null);
       setDeleteCatalogTarget(null);
-      msg(`Đã xóa mẫu “${item.name}”`);
-    }, "Đang xóa mẫu…");
+      msg(
+        item.kind === "effect"
+          ? `Đã xóa hiệu ứng “${item.name}”`
+          : `Đã xóa mẫu “${item.name}”`,
+      );
+    }, "Đang xóa khỏi kho…");
   }
 
   async function handlePublishProjectAsTemplate({
@@ -826,18 +860,22 @@ function App() {
 
         {page === "effects" && (
           <EffectsView
-            items={items}
+            effectsList={allEffects}
             query={searchQuery}
             setQuery={setSearchQuery}
-            save={save}
-            run={run}
             msg={msg}
-            refresh={refresh}
-            Modal={Modal}
             isSavedItem={isSavedItem}
             onToggleSaveItem={toggleSaveItem}
-            onOpenProject={(proj) => open(proj)}
-            onGoExplore={() => go("home")}
+            onAddEffect={(defaultCategory = "button") =>
+              setEffectModal({ defaultCategory, editingItem: null })
+            }
+            onEditEffect={(item) =>
+              setEffectModal({
+                defaultCategory: item.category,
+                editingItem: item,
+              })
+            }
+            onDeleteEffect={(item) => setDeleteCatalogTarget(item)}
             initialCompId={effectsTarget.compId}
             focusCategory={effectsTarget.fromSaved}
           />
@@ -897,6 +935,7 @@ function App() {
             covers={covers}
             allTemplates={allTemplates}
             allWireframes={allWireframes}
+            allEffects={allEffects}
             query={searchQuery}
             setQuery={setSearchQuery}
             msg={msg}
@@ -1251,12 +1290,25 @@ function App() {
         />
       )}
 
+      {effectModal && (
+        <EffectCreatorModal
+          Modal={Modal}
+          defaultCategory={effectModal.defaultCategory}
+          editingItem={effectModal.editingItem}
+          onClose={() => setEffectModal(null)}
+          onSave={handleSaveEffectItem}
+        />
+      )}
+
       {deleteCatalogTarget && (
         <Modal close={() => setDeleteCatalogTarget(null)}>
-          <h2>Xóa mẫu “{deleteCatalogTarget.name}”?</h2>
+          <h2>
+            Xóa {deleteCatalogTarget.kind === "effect" ? "hiệu ứng" : "mẫu"} “
+            {deleteCatalogTarget.name}”?
+          </h2>
           <p>
-            Hành động này sẽ xóa mẫu khỏi cơ sở dữ liệu của bạn và không thể
-            hoàn tác.
+            Hành động này sẽ xóa khỏi cơ sở dữ liệu của bạn và không thể hoàn
+            tác.
           </p>
           <div className="modal-foot">
             <button

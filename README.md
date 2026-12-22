@@ -39,7 +39,7 @@ Toàn bộ dữ liệu mẫu dựng sẵn và ảnh mẫu mặc định đã đ�
 
 - Mở **Thiết kế website → + Thêm mẫu mới** (hoặc **Thêm mẫu đầu tiên** ở trang chính) để nạp mẫu HTML/CSS hoặc khối Forma theo 13 chủ đề. Với mẫu khối Forma, chọn **Dùng mẫu này** để mở trình sửa, kéo/đổi kích thước, khóa khối, lưu khối hoặc bấm **Lưu làm mẫu** để đưa ngược vào kho.
 - Nhập ý tưởng trực tiếp vào khung chat ở trang **Khám phá** (kèm ảnh/video tùy chọn) rồi gửi ở chế độ **Dựng khung trước** để mở khung trắng đen 3 khối, đổi sang bảng màu trong **Duyệt & chọn phong cách** và xuất gói ZIP độc lập.
-- Mục **Hiệu ứng website** gồm 64 hiệu ứng tương tác trên 16 nhóm thành phần UI (không phụ thuộc ảnh ngoài), cho thử trực tiếp, sao chép mã HTML/CSS/JS và áp dụng trực tiếp cho Nút / Liên kết & Chữ.
+- Mục **Hiệu ứng website** đã gỡ toàn bộ 63 hiệu ứng mẫu dựng sẵn cũ, giữ đủ **16 nhóm thành phần UI** và kho hiệu ứng riêng của bạn: hỗ trợ thêm hiệu ứng trực tiếp qua nút **+ Thêm hiệu ứng mới** (lưu vào SQL Server, dán HTML/CSS/JS, xem trước cô lập và sao chép mã) cùng tệp [src/userEffects.js](src/userEffects.js) (hiện có hiệu ứng **Công tắc Sáng · Hoàng hôn · Đêm**). Bộ chọn hiệu ứng khối/nút/chữ cơ bản bên trong **Editor** vẫn được giữ để chỉnh sửa dự án và xuất ZIP bình thường.
 - Các dự án, mẫu riêng và mục đã lưu nằm theo từng tài khoản trong SQL Server hoặc SQLite. Xung đột phiên bản khi lưu sẽ được báo thay vì ghi đè.
 
 ## Bật AI tùy chọn

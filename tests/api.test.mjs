@@ -105,6 +105,35 @@ test(
       (await request("items/wf-block-test", "PUT", wfItem, a)).status,
       200,
     );
+
+    // User custom Website Effect CRUD
+    const fxItem = {
+      id: "ufx-btn-test",
+      kind: "effect",
+      name: "Nút ánh sáng trượt",
+      category: "button",
+      interaction: "hover",
+      html: '<button class="fx">Thử</button>',
+      css: ".fx { transition: transform 200ms ease; }",
+      js: "",
+      theme: 0,
+    };
+    assert.equal(
+      (await request("items/ufx-btn-test", "PUT", fxItem, a)).status,
+      200,
+    );
+    assert.equal(
+      (
+        await request(
+          "items/ufx-bad",
+          "PUT",
+          { ...fxItem, id: "ufx-bad", html: "   " },
+          a,
+        )
+      ).status,
+      400,
+    );
+
     const listed = await (await request("items", "GET", undefined, a)).json();
     const listedHtml = listed.find((x) => x.id === "tpl-html-test");
     assert.equal(listedHtml?.topicId, "business");
@@ -112,6 +141,8 @@ test(
     const listedWf = listed.find((x) => x.id === "wf-block-test");
     assert.equal(listedWf?.topicId, "saas");
     assert.equal(listedWf?.format, "blocks");
+    const listedFx = listed.find((x) => x.id === "ufx-btn-test");
+    assert.equal(listedFx?.category, "button");
 
     assert.equal(
       (
@@ -135,6 +166,7 @@ test(
     await request(path, "DELETE", undefined, a);
     await request("items/tpl-html-test", "DELETE", undefined, a);
     await request("items/wf-block-test", "DELETE", undefined, a);
+    await request("items/ufx-btn-test", "DELETE", undefined, a);
     assert.deepEqual(
       await (await request("items", "GET", undefined, a)).json(),
       [],

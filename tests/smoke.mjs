@@ -153,37 +153,44 @@ try {
   await p.locator(".html-preview-iframe").waitFor();
   await click("Đóng");
 
-  // 7. "Hiệu ứng website": 16 categories, zero 404 images in "Ảnh & Thư viện", apply effect to project
+  // 7. "Hiệu ứng website": 16 categories, zero 63 legacy built-in effects, only user-requested mood switch + add custom HTML/CSS effect
   await click("Hiệu ứng website");
   await p.getByRole("heading", { name: "Hiệu ứng website", exact: true }).waitFor();
   assert.equal(await p.locator('.effects-cat-bar [role="tab"]').count(), 17);
-
-  await p.getByRole("tab", { name: /Ảnh & Thư viện/ }).click();
-  await p.getByRole("heading", { name: "Phóng ảnh trong khung" }).waitFor();
-  await p.screenshot({ path: ".tmp/effects-gallery.png" });
-
-  // Verify newly added Tri-state Mood Switch (Sáng · Hoàng hôn · Đêm) under Công tắc & Chọn
-  await p.getByRole("tab", { name: /Công tắc & Chọn/ }).click();
-  await p.getByRole("button", { name: "Công tắc Sáng · Hoàng hôn · Đêm", exact: true }).click();
+  assert.equal(
+    await p.locator(".comp-tile").count(),
+    1,
+    "Should start with only the 1 user-requested effect (63 legacy built-in effects removed)",
+  );
   await p.getByRole("heading", { name: "Công tắc Sáng · Hoàng hôn · Đêm" }).waitFor();
+
+  // Interactive test on Công tắc Sáng · Hoàng hôn · Đêm (mouse + keyboard ArrowLeft)
   const moodTile = p.locator(".comp-tile.is-selected .w-mood-stage");
   assert.equal(await moodTile.getAttribute("data-mood"), "night");
   await moodTile.getByRole("radio", { name: "Chế độ Hoàng hôn" }).click();
   assert.equal(await moodTile.getAttribute("data-mood"), "dusk");
   await p.waitForTimeout(260);
-  await p.screenshot({ path: ".tmp/effects-mood-dusk.png" });
+  await p.screenshot({ path: ".tmp/effects-clean-dusk.png" });
   await moodTile.getByRole("radio", { name: "Chế độ Sáng" }).click();
   assert.equal(await moodTile.getAttribute("data-mood"), "day");
-  await p.waitForTimeout(260);
-  await p.screenshot({ path: ".tmp/effects-mood-day.png" });
   await moodTile.getByRole("radio", { name: "Chế độ Sáng" }).press("ArrowLeft");
   assert.equal(await moodTile.getAttribute("data-mood"), "night");
 
-  await p.getByRole("tab", { name: /Liên kết & Chữ/ }).click();
-  await p.getByRole("heading", { name: "Gạch chân trượt" }).waitFor();
-  await p.getByRole("button", { name: /Áp dụng vào dự án/ }).click();
-  await p.getByRole("button", { name: "Xác nhận áp dụng", exact: true }).click();
-  await p.getByRole("button", { name: "Hoàn tác", exact: true }).waitFor();
+  // Click empty category "Nút" -> verify empty state + add custom effect directly via modal
+  await p.getByRole("tab", { name: /^Nút/ }).click();
+  await p.getByRole("heading", { name: /Chưa có hiệu ứng nào trong nhóm/i }).waitFor();
+  await p.getByRole("button", { name: /Thêm hiệu ứng vào nhóm này/i }).click();
+  await p.getByRole("heading", { name: "Thêm hiệu ứng website mới" }).waitFor();
+  await p.getByLabel("Tên hiệu ứng *").fill("Nút ánh sáng trượt");
+  await p.getByRole("button", { name: /Chèn khung hiệu ứng cơ bản/i }).click();
+  await p.getByRole("button", { name: "Lưu hiệu ứng vào kho", exact: true }).click();
+
+  // Verify custom effect appears in "Nút" with live sandboxed preview, and "Tất cả" shows 2 effects
+  await p.getByRole("button", { name: "Nút ánh sáng trượt", exact: true }).waitFor();
+  await p.locator(".comp-tile .custom-fx-iframe").first().waitFor();
+  await p.screenshot({ path: ".tmp/effects-custom-added.png" });
+  await p.getByRole("tab", { name: /^Tất cả/ }).click();
+  assert.equal(await p.locator(".comp-tile").count(), 2);
 
   // 8. Responsive 0-overflow check across 1440, 1024, 768, 390, 375px + reduced motion
   for (const [vw, vh] of [

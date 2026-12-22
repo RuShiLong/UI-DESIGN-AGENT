@@ -88,7 +88,8 @@ CREATE TABLE IF NOT EXISTS items(uid INTEGER,id TEXT,kind TEXT,updated INTEGER,b
           json_extract(body,'$.name') name,
           json_extract(body,'$.theme') theme,
           json_extract(body,'$.topicId') topicId,
-          json_extract(body,'$.format') format
+          json_extract(body,'$.format') format,
+          json_extract(body,'$.category') category
          FROM items WHERE uid=? ORDER BY updated DESC`,
       ).all(uid);
     },
@@ -309,7 +310,8 @@ CREATE TABLE dbo.items (
           JSON_VALUE(body, '$.name') AS name,
           TRY_CAST(JSON_VALUE(body, '$.theme') AS INT) AS theme,
           JSON_VALUE(body, '$.topicId') AS topicId,
-          JSON_VALUE(body, '$.format') AS format
+          JSON_VALUE(body, '$.format') AS format,
+          JSON_VALUE(body, '$.category') AS category
          FROM dbo.items WHERE uid = ? ORDER BY updated DESC`,
         [uid],
       );
@@ -321,6 +323,7 @@ CREATE TABLE dbo.items (
         theme: r.theme === null || r.theme === undefined ? 0 : Number(r.theme),
         topicId: r.topicId || null,
         format: r.format || null,
+        category: r.category || null,
       }));
     },
     async getItem(uid, id) {

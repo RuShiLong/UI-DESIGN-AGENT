@@ -167,11 +167,19 @@ api.get("/items/:id", async (req, res) => {
   res.json({ ...JSON.parse(item.body), updated: item.updated });
 });
 
-const ALLOWED_KINDS = ["project", "saved", "part", "template", "wireframe"];
+const ALLOWED_KINDS = [
+  "project",
+  "saved",
+  "part",
+  "template",
+  "wireframe",
+  "effect",
+];
 
 api.put("/items/:id", async (req, res) => {
   const { id } = req.params,
-    { kind, name, theme = 0, blocks, format, html, updated } = req.body,
+    { kind, name, theme = 0, blocks, format, html, css = "", js = "", updated } =
+      req.body,
     uid = req.user.id;
   check(
     /^[\w-]{1,80}$/.test(id) &&
@@ -202,6 +210,17 @@ api.put("/items/:id", async (req, res) => {
         "Cần 1–60 khối cho mẫu",
       );
     }
+  } else if (kind === "effect") {
+    check(
+      typeof html === "string" &&
+        html.trim().length > 0 &&
+        html.length <= 500_000 &&
+        typeof css === "string" &&
+        css.length <= 500_000 &&
+        typeof js === "string" &&
+        js.length <= 500_000,
+      "Cần mã HTML/CSS hợp lệ cho hiệu ứng",
+    );
   }
   const oldUpdated = await store.getItemUpdated(uid, id);
   check(

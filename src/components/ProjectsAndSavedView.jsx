@@ -15,9 +15,10 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { makeProject } from "../design";
-import { SAVED_GROUPS, classifySavedItem, COMPONENT_EFFECTS } from "../catalog";
+import { SAVED_GROUPS, classifySavedItem } from "../catalog";
 import { Scene } from "../Page";
 import { HtmlCardThumb } from "./TemplateCreatorModal";
+import { CustomEffectPreview } from "./EffectCreatorModal";
 
 const FALLBACK_BLOCK = makeProject(null, "Dự án Forma", true).blocks[0];
 
@@ -336,6 +337,7 @@ export function SavedView({
   covers,
   allTemplates = [],
   allWireframes = [],
+  allEffects = [],
   query = "",
   setQuery,
   onOpenTemplate,
@@ -487,7 +489,7 @@ export function SavedView({
             const target = resolveCatalogTarget(item);
             const compObj =
               grp === "component"
-                ? COMPONENT_EFFECTS.find(
+                ? allEffects.find(
                     (x) => x.id === item.id.replace(/^comp-/, ""),
                   )
                 : null;
@@ -502,14 +504,23 @@ export function SavedView({
                     onClick={() => handleOpen(item)}
                   >
                     {grp === "component" ? (
-                      <div className="saved-comp-thumb">
-                        <span className="saved-comp-pill">
-                          {compObj?.defaultLabel || item.name}
-                        </span>
-                        <small>
-                          {compObj?.interactionLabel || "Hiệu ứng website"}
-                        </small>
-                      </div>
+                      compObj?.source === "user" && compObj?.html ? (
+                        <CustomEffectPreview
+                          html={compObj.html}
+                          css={compObj.css}
+                          title={item.name}
+                          interactive={false}
+                        />
+                      ) : (
+                        <div className="saved-comp-thumb">
+                          <span className="saved-comp-pill">
+                            {compObj?.name || item.name}
+                          </span>
+                          <small>
+                            {compObj?.interactionLabel || "Hiệu ứng website"}
+                          </small>
+                        </div>
+                      )
                     ) : target?.format === "html" ? (
                       <HtmlCardThumb html={target.html} title={item.name} />
                     ) : grp === "part" && covers[item.id]?.blocks?.[0] ? (

@@ -174,67 +174,51 @@ test("applyElementEffect updates link/title/text, ignores button and respects lo
   );
 });
 
-test("classifySavedItem classifies saved/part items and excludes projects, templates and wireframes", () => {
+test("classifySavedItem classifies saved/part items and excludes projects, templates, wireframes and effects", () => {
   assert.equal(classifySavedItem({ id: "fav-tpl-1", kind: "saved" }), "website");
   assert.equal(classifySavedItem({ id: "frame-tpl-1", kind: "saved" }), "frame");
   assert.equal(classifySavedItem({ id: "wf-saas", kind: "saved" }), "frame");
   assert.equal(classifySavedItem({ id: "fx-zoom", kind: "saved" }), "effect");
   assert.equal(
-    classifySavedItem({ id: "comp-arrow-slide", kind: "saved" }),
+    classifySavedItem({ id: "comp-theme-mood-tri-switch", kind: "saved" }),
     "component",
   );
   assert.equal(classifySavedItem({ id: "abc", kind: "part" }), "part");
   assert.equal(classifySavedItem({ id: "p1", kind: "project" }), null);
   assert.equal(classifySavedItem({ id: "tpl-1", kind: "template" }), null);
   assert.equal(classifySavedItem({ id: "wf-1", kind: "wireframe" }), null);
+  assert.equal(classifySavedItem({ id: "ufx-1", kind: "effect" }), null);
 });
 
-test("Website Effects defines 16 categories with real items, valid engine mappings and reduced-motion snippets", () => {
+test("Website Effects keeps 16 categories, removes all 63 legacy built-in effects, and retains user-requested effects", () => {
   assert.equal(COMPONENT_CATEGORIES.length, 16);
-  for (const cat of COMPONENT_CATEGORIES) {
-    const inCat = COMPONENT_EFFECTS.filter((c) => c.category === cat.id);
-    assert.ok(
-      inCat.length >= 2,
-      `Category ${cat.id} should have at least 2 effects, got ${inCat.length}`,
-    );
-  }
-  for (const comp of COMPONENT_EFFECTS) {
-    if (comp.supported) {
-      if (comp.applyMode === "button") {
-        assert.ok(
-          BUTTON_EFFECTS.includes(comp.id),
-          `Supported button effect ${comp.id} missing from BUTTON_EFFECTS`,
-        );
-      } else if (comp.applyMode === "element") {
-        assert.ok(
-          TEXT_LINK_EFFECTS.includes(comp.id),
-          `Supported element effect ${comp.id} missing from TEXT_LINK_EFFECTS`,
-        );
-      } else {
-        assert.fail(
-          `Unexpected applyMode for supported ${comp.id}: ${comp.applyMode}`,
-        );
-      }
-    } else {
-      assert.ok(
-        comp.previewNote,
-        `Snippet-only component ${comp.id} must have previewNote`,
-      );
-    }
-    const code = generateEffectSnippet(comp, { speed: 1.2 });
-    assert.ok(
-      code.includes("prefers-reduced-motion"),
-      `Snippet for ${comp.id} missing reduced-motion guard`,
-    );
-  }
+  assert.equal(COMPONENT_EFFECTS.length, 1);
 
-  // Verify tri-state Day/Dusk/Night mood toggle is classified under "selection" with full JS keyboard snippet
-  const triMood = COMPONENT_EFFECTS.find((c) => c.id === "theme-mood-tri-switch");
-  assert.ok(triMood, "Missing theme-mood-tri-switch in COMPONENT_EFFECTS");
+  const triMood = COMPONENT_EFFECTS[0];
+  assert.equal(triMood.id, "theme-mood-tri-switch");
   assert.equal(triMood.category, "selection");
-  const triCode = generateEffectSnippet(triMood, { speed: 1 });
+
+  const triCode = generateEffectSnippet(triMood, { speed: 1.2 });
   assert.ok(
-    triCode.includes("ArrowRight") && triCode.includes('data-mood="dusk"'),
-    "Tri-state mood snippet must include keyboard navigation and dusk mood styling",
+    triCode.includes("prefers-reduced-motion") &&
+      triCode.includes("ArrowRight") &&
+      triCode.includes('data-mood="dusk"'),
+    "Tri-state mood snippet must include reduced-motion guard, keyboard navigation and dusk mood styling",
+  );
+
+  // Verify snippet generation for user-uploaded SQL Server effects (HTML + CSS + JS)
+  const customCode = generateEffectSnippet({
+    id: "ufx-demo",
+    source: "user",
+    name: "Nút phát sáng",
+    html: '<button class="glow">Bấm</button>',
+    css: ".glow { color: #fff; }",
+    js: "console.log('ready');",
+  });
+  assert.ok(
+    customCode.includes('<button class="glow">Bấm</button>') &&
+      customCode.includes("prefers-reduced-motion") &&
+      customCode.includes("<script>"),
+    "User custom effect snippet should bundle HTML, CSS with reduced-motion guard, and JS",
   );
 });

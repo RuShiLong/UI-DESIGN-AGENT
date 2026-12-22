@@ -42,3 +42,11 @@ node training/portfolio.mjs "data/academy/portfolio/portfolio-votes-P01.json" "d
 ~~~
 
 Bản D xuất khi có đủ ba lựa chọn cụ thể. P01-images.html là thử nghiệm riêng cho dự án công khai. Ảnh chọn trên máy chỉ hiện đến lúc tải lại trang. Không học từ ảnh, ghi chú, dự đoán hoặc bản phối. Lưu bản sao predictions.json trước khi bổ sung nhãn để phân biệt dự đoán trước chấm và kiểm tra chéo. Khi rút quyền, xóa riêng các bản D, ảnh thử, phiếu và kết quả dẫn xuất có liên quan. Các tệp HTML xuất trước đó không tự xóa. Kiểm thử Portfolio bao gồm 162 cách phối trên sáu đề.
+
+## Vòng ba · Mẫu theo vùng
+
+Giữ bản D nguyên trạng trong tệp *-D.html. Các bản *-review.html có điều hướng, chi tiết và hộp soạn liên hệ mô phỏng. Nút lưu nháp chỉ giữ văn bản trong lần mở hiện tại. Bản D trong Studio và dự đoán gu có thể dùng thêm mẫu vùng khi có cấu hình. Mẫu A/B/C tiếp tục dùng giao diện đã chấm để so sánh.
+
+Khi chủ dự án cho phép, lưu reference.json trong data/academy/portfolio với localTraining bằng true. Mỗi vùng tùy chọn có đủ các trường tương ứng với inspectRegions trong [reference.mjs](reference.mjs). Dữ liệu đầu vào là thuộc tính đã đối chiếu thủ công, không đọc tệp ảnh tự động. Navigation gồm surface (chuỗi rgb theo CSS), roundBottom, uppercase, serif. Portrait gồm ratio (tỷ lệ CSS), framed và badges (số nhãn). Dùng đúng tên khóa navigation và portrait viết thường. Hiện hỗ trợ kiểu vùng có trong 001D. Nếu cấu hình có cả hai vùng, reference-preview.html minh họa trên hồ sơ 001. Bản điện thoại là phương án suy ra.
+
+Lệnh học lại đối chiếu đặc trưng DOM ở 1440 px, lưu các nguồn khớp vào region-model.json và dùng hình học từ mẫu có sẵn. Không thêm nhãn giả vào ba vùng đã chấm. Khi rút quyền, bỏ cấu hình, chạy lại cùng phiếu còn quyền và dọn các bản HTML đã xuất có chứa sở thích riêng. Các tệp ngoại tuyến cũ không tự cập nhật.

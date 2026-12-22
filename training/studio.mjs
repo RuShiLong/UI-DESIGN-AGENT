@@ -1,7 +1,16 @@
 import { briefs, axes } from "./briefs.mjs";
 import { wireframe } from "./wireframe.mjs";
 
-function mount(briefs, axes, variants, combine, wireframe, ai, personal) {
+function mount(
+  briefs,
+  axes,
+  variants,
+  combine,
+  wireframe,
+  ai,
+  personal,
+  reference,
+) {
   const el = (id) => document.getElementById(id);
   const votes = {},
     notes = {};
@@ -26,7 +35,12 @@ function mount(briefs, axes, variants, combine, wireframe, ai, personal) {
           : i === 4
             ? ai[b.id]
             : personal[b.id];
-    current = wireframe(b, choice);
+    current = wireframe(
+      b,
+      reference && (i === 3 || i === 5)
+        ? { ...choice, revised: true, reference, compact: b.id === "P01" }
+        : choice,
+    );
     el("preview").srcdoc = current;
     document
       .querySelectorAll("[data-choice]")
@@ -100,14 +114,24 @@ function mount(briefs, axes, variants, combine, wireframe, ai, personal) {
     .forEach((btn, i) => (btn.onclick = () => show(i)));
   open(briefs[0].id);
 }
-export function studio(variants, combine, ai, personal, tasks = briefs) {
+export function studio(
+  variants,
+  combine,
+  ai,
+  personal,
+  tasks = briefs,
+  reference = null,
+) {
   const js = [variants, combine, wireframe, mount]
     .map((fn) => fn.toString())
     .join("\n");
-  const data = JSON.stringify([tasks, axes, ai, personal]).replaceAll(
-    "<",
-    "\\u003c",
-  );
+  const data = JSON.stringify([
+    tasks,
+    axes,
+    ai,
+    personal,
+    reference,
+  ]).replaceAll("<", "\\u003c");
   return `<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <title>Forma Academy · Portfolio</title>
  <style>
@@ -127,6 +151,6 @@ export function studio(variants, combine, ai, personal, tasks = briefs) {
  <select id="size" aria-label="Khung xem"><option value="100%">Vừa màn hình</option><option value="390px">Điện thoại 390</option><option value="320px">Nhỏ 320</option></select><button id="html">Tải HTML ↓</button></div>
  <p id="why"></p><iframe id="preview" sandbox="allow-scripts" title="Bản thử Portfolio"></iframe><small>Hồ sơ giả lập · Ảnh là ô giữ chỗ · Liên hệ minh họa · Chấm đủ ba vùng để xem đề xuất AI nếu có.</small></section></main>
  <script>${js.replaceAll("</script>", "<\\/script>")}
- const [briefs,axes,judgePlan,profile]=${data};
- mount(briefs,axes,variants,combine,wireframe,judgePlan,profile)</script></html>`;
+ const [briefs,axes,judgePlan,profile,reference]=${data};
+ mount(briefs,axes,variants,combine,wireframe,judgePlan,profile,reference)</script></html>`;
 }

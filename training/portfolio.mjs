@@ -9,6 +9,12 @@ import { DatabaseSync } from "node:sqlite";
 import { ledger, valid } from "./pilot.mjs";
 import { studio } from "./studio.mjs";
 
+import {
+  inspectRegions,
+  learnRegions,
+  referenceCss,
+  portraitCss,
+} from "./reference.mjs";
 const tasks = [...briefs, ...followups];
 export const root = new URL("../data/academy/portfolio/", import.meta.url);
 const save = (name, data) =>
@@ -165,7 +171,15 @@ export function train(samples) {
 async function main() {
   await mkdir(root, { recursive: true });
   const browser = await chromium.launch({ channel: "msedge" });
-  const options = [];
+  const options = [],
+    sources = [];
+  const config = await readFile(new URL("reference.json", root), "utf8")
+    .then(JSON.parse)
+    .catch((e) => {
+      if (e.code !== "ENOENT") throw e;
+      return null;
+    });
+  let reference = null;
   try {
     const page = await browser.newPage({
       offline: true,
@@ -179,8 +193,49 @@ async function main() {
       if (JSON.stringify(copy.checks) !== JSON.stringify(features.checks))
         throw Error("Lệch hình học " + f.id);
       await save(f.id + ".html", html);
+      if (config?.localTraining === true) {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        sources.push({
+          id: f.id,
+          ...(await page.evaluate(inspectRegions)),
+          figure: await page
+            .locator(".hero figure")
+            .evaluate((e) => e.outerHTML),
+        });
+      }
       options.push(features);
     }
+    const learned = learnRegions(config, sources);
+    if (learned) {
+      reference = {
+        navigation: learned.navigation?.sources.includes("portfolio-001-d")
+          ? referenceCss()
+          : "",
+        portrait: learned.portrait?.sources.includes("portfolio-001-d")
+          ? portraitCss()
+          : "",
+        figure: sources.find((s) => s.id === learned.portrait?.sources[0])
+          ?.figure,
+      };
+      if (
+        (learned.navigation && !reference.navigation) ||
+        (learned.portrait && !reference.portrait)
+      )
+        throw Error("Mẫu vùng chưa được hỗ trợ");
+      if (reference.navigation && reference.portrait) {
+        const source = portfolioFrames.find(
+          (f) => f.id === "portfolio-001-d",
+        ).html;
+        await save(
+          "reference-preview.html",
+          source.replace(
+            "</style>",
+            reference.navigation + reference.portrait + "</style>",
+          ),
+        );
+      }
+    }
+    await save("region-model.json", learned);
     for (const b of tasks)
       for (const [i, v] of variants(b.id).entries()) {
         const id = b.id + "-" + i,
@@ -244,10 +299,23 @@ async function main() {
     if (!axes.every((k) => [0, 1, 2].includes(votes?.[k]))) continue;
     const choice = combine(b.id, votes);
     await save(b.id + "-D.html", wireframe(b, choice));
+    if (reference || followups.includes(b))
+      await save(
+        b.id + "-review.html",
+        wireframe(b, {
+          ...choice,
+          revised: true,
+          reference,
+          compact: b.id === "P01",
+        }),
+      );
     if (b.id === "P01")
       await save("P01-images.html", wireframe(b, { ...choice, compact: true }));
   }
-  await save("next.html", studio(variants, combine, null, personal, followups));
+  await save(
+    "next.html",
+    studio(variants, combine, null, personal, followups, reference),
+  );
   await save("predictions.json", predictions);
   const db = new DatabaseSync(new URL("pilot.sqlite", root));
   const row = ledger(db).latest();
@@ -260,6 +328,8 @@ async function main() {
       combine,
       row?.end != null && valid(plan) ? plan : null,
       personal,
+      briefs,
+      reference,
     ),
   );
   console.log({

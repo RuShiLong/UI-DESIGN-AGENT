@@ -23,6 +23,8 @@
 
 ## Nhật ký
 
+- 2026-12-22 · [Portfolio Academy · vòng ba](training/portfolio.md). Đã đối chiếu dự đoán lưu trước khi chấm P04–P06, học lại ba vùng trên bảy hồ sơ và kiểm tra chéo từng hồ sơ. Bổ sung truy xuất riêng thanh điều hướng và khung chân dung theo thuộc tính của mẫu đã chọn. Áp dụng ở bản xem lại, giữ nguyên dữ liệu A/B/C và loại chân dung khi đề bài cấm. Liên hệ chỉ lưu nháp trong phiên. Giao diện hẹp suy ra từ ảnh máy tính. Chưa gọi thêm NHUB hay triển khai công khai. Tiếp theo cần kiểm tra thêm hồ sơ thiên về ảnh để đánh giá khả năng chuyển gu.
+
 - 2026-12-22 · [Portfolio Academy · vòng hai](training/portfolio.md). Đã học lại từ phiếu có quyền, kiểm tra chéo theo hồ sơ và lưu dự đoán trước vòng tiếp theo. Có bản D độc lập, thử ô ảnh và rút gọn nội dung cho hồ sơ sản phẩm. Mở next.html trong thư mục đào tạo riêng để chấm P04 nhận diện, P05 chuyển động và P06 dịch vụ. Chưa đủ dữ liệu khẳng định khả năng dự đoán theo ngành. Chưa dùng thêm NHUB, chưa triển khai công khai.
 
 - 2026-12-22 · [Portfolio Academy · đợt đầu](training/portfolio.md). Chủ dự án ưu tiên nhóm 6 trước các nhóm khác. Kết hợp bám mẫu được phép, phối vùng và sáng tạo theo yêu cầu. Ba mức thẩm mỹ, ưu tiên chuyên nghiệp và sáng tạo cao. Khung đơn sắc chi tiết, tách gu riêng khỏi UX chung. Tự động thực hành và kiểm tra, chủ dự án chấm các bài quan trọng. Đã đo và tách 001A–D, học cục bộ từ 001 có quyền, tạo ba bài P01–P03 và phiếu phối D độc lập với Editor. Đã thử một lượt NHUB trên đề giả lập, đối soát riêng, không đưa video hay phiếu cá nhân vào API. Nhật ký nguồn và dữ liệu riêng nằm ngoài Git. Bước kế tiếp là chấm ba bài, học lại và kiểm tra chéo trước khi tăng quy mô. Chưa tinh chỉnh model nền hoặc triển khai công khai.

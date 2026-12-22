@@ -15,7 +15,8 @@ import {
   referenceCss,
   portraitCss,
 } from "./reference.mjs";
-const tasks = [...briefs, ...followups];
+import { showcase, wireframe as showcaseFrame } from "./showcase.mjs";
+const tasks = [...briefs, ...followups, ...showcase];
 export const root = new URL("../data/academy/portfolio/", import.meta.url);
 const save = (name, data) =>
   writeFile(
@@ -30,6 +31,9 @@ export function variants(id) {
       : [
           [2, 1, 0],
           [1, 0, 2],
+          [0, 2, 1],
+          [0, 2, 1],
+          [1, 2, 0],
           [0, 2, 1],
         ][offset - 3];
   return order.map((i) => ({
@@ -50,6 +54,7 @@ function inspect() {
   const h = get("h1"),
     font = getComputedStyle(h),
     work = get("#work");
+  const portrait = get(".hero .photo");
   const cards = [...work.querySelectorAll("article")].map(rect);
   const first = cards[0],
     second = cards[1];
@@ -68,6 +73,14 @@ function inspect() {
     })),
     shell: [document.head.innerHTML, document.body.className, document.body.id],
     layout: {
+      // Signed distance distinguishes mirrored heroes with the same section order.
+      portraitOffset: portrait
+        ? (rect(portrait).left +
+            rect(portrait).width / 2 -
+            rect(h).left -
+            rect(h).width / 2) /
+          innerWidth
+        : 0,
       early: Number(rect(work).top < innerHeight),
       beforeBio: Number(rect(work).top < rect(get("#about,.intro")).top),
       index: Number(!!get(".index")),
@@ -179,7 +192,8 @@ async function main() {
       if (e.code !== "ENOENT") throw e;
       return null;
     });
-  let reference = null;
+  let reference = null,
+    showcaseReference;
   try {
     const page = await browser.newPage({
       offline: true,
@@ -236,10 +250,23 @@ async function main() {
       }
     }
     await save("region-model.json", learned);
+    // The three new exercises always share the same reference, including A/B/C and exports.
+    const defaults = portfolioFrames.find((f) => f.id === "portfolio-001-d");
+    await page.setContent(defaults.html);
+    const fixed = {
+      navigation: reference?.navigation || referenceCss(),
+      portrait: reference?.portrait || portraitCss(),
+      figure:
+        reference?.figure ||
+        (await page.locator(".hero figure").evaluate((e) => e.outerHTML)),
+    };
+    showcaseReference = fixed;
     for (const b of tasks)
       for (const [i, v] of variants(b.id).entries()) {
         const id = b.id + "-" + i,
-          html = wireframe(b, v);
+          html = showcase.includes(b)
+            ? showcaseFrame(b, { ...v, reference: fixed })
+            : wireframe(b, v);
         options.push(await measure(page, id, html));
         await save(id + ".html", html);
       }
@@ -298,6 +325,13 @@ async function main() {
     const votes = feedback.votes[b.id];
     if (!axes.every((k) => [0, 1, 2].includes(votes?.[k]))) continue;
     const choice = combine(b.id, votes);
+    if (showcase.includes(b)) {
+      await save(
+        b.id + "-D.html",
+        showcaseFrame(b, { ...choice, reference: showcaseReference }),
+      );
+      continue;
+    }
     await save(b.id + "-D.html", wireframe(b, choice));
     if (reference || followups.includes(b))
       await save(
@@ -315,6 +349,18 @@ async function main() {
   await save(
     "next.html",
     studio(variants, combine, null, personal, followups, reference),
+  );
+  await save(
+    "showcase.html",
+    studio(
+      variants,
+      combine,
+      null,
+      personal,
+      showcase,
+      showcaseReference,
+      showcaseFrame,
+    ),
   );
   await save("predictions.json", predictions);
   const db = new DatabaseSync(new URL("pilot.sqlite", root));

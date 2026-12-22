@@ -17,6 +17,7 @@ import {
   train,
   lessons,
 } from "../training/portfolio.mjs";
+import { showcase, wireframe as showcaseFrame } from "../training/showcase.mjs";
 import { studio } from "../training/studio.mjs";
 import { wireframe } from "../training/wireframe.mjs";
 const browser = await chromium.launch({ channel: "msedge" });
@@ -216,16 +217,100 @@ try {
       buffer: await p.screenshot(),
     });
   assert.match(await p.locator(".slot").first().innerText(), /Đổi ảnh/);
+  await p.setViewportSize({ width: 1360, height: 900 });
+  await p.goto(new URL("showcase.html", root).href);
+  await f.locator(".info .pill").press("Enter");
+  assert.ok(
+    await f
+      .locator("#work")
+      .evaluate((el) => el === document.activeElement && window.scrollY > 0),
+  );
+  await f.locator("footer a").press("Enter");
+  assert.ok(
+    await f
+      .locator("#home")
+      .evaluate((el) => el === document.activeElement && window.scrollY === 0),
+  );
+  await f.locator('[data-open="about"]').first().press("Enter");
+  await f.locator("#about[open]").waitFor();
+  await p.keyboard.press("Escape");
+  for (const b of showcase) {
+    await p.selectOption("#brief", b.id);
+    for (const k of axes) await p.selectOption("#" + k, "1");
+    for (const i of [0, 1, 2, 3, 5]) {
+      const btn = p.locator("[data-choice]").nth(i);
+      if (i === 5 && (await btn.isDisabled())) continue;
+      await btn.click();
+      await f.locator("h1").filter({ hasText: b.name }).waitFor();
+      assert.equal(await f.locator(".photo strong").count(), 2);
+      assert.equal(await f.locator("header nav > *").count(), 6);
+    }
+  }
+  await p.check("#consent");
+  const ballot = p.waitForEvent("download");
+  await p.click("#export");
+  const votes = JSON.parse(await readFile(await (await ballot).path(), "utf8"));
+  assert.deepEqual(
+    train(lessons([], options, votes)).trainingIds,
+    showcase.map((x) => x.id),
+  );
+  const exported = p.waitForEvent("download");
+  await p.click("#html");
+  const html = await readFile(await (await exported).path(), "utf8");
+  await p.goto("data:text/html;charset=utf-8," + encodeURIComponent(html));
+  await p.locator(".info button").click();
+  await p.locator("#contact[open]").waitFor();
+  for (const b of showcase)
+    for (const i of [0, 1, 2]) {
+      await p.goto(new URL(b.id + "-" + i + ".html", root).href);
+      for (const width of [1440, 390]) {
+        await p.setViewportSize({ width, height: 850 });
+        const act = async (s) =>
+          width === 390 ? p.locator(s).tap() : p.locator(s).press("Enter");
+        for (const id of ["about", "skills", "services", "contact"]) {
+          await act('header [data-open="' + id + '"]');
+          await p.locator("#" + id + "[open]").waitFor();
+          await act("#" + id + " .close");
+        }
+        await act('header [data-open="about"]');
+        await act("#about button[data-open]");
+        await act("#skills button[data-open]");
+        await act("#services [data-service]:last-child");
+        assert.ok((await p.inputValue("textarea")).includes(b.services.at(-1)));
+        await act("form button");
+        assert.match(await p.innerText("[role=status]"), /Đã lưu/);
+        await p.keyboard.press("Escape");
+        await act(".info .pill");
+        await act('.card[data-project="1"]');
+        assert.equal(await p.innerText("#t-project"), b.work[1][0]);
+        await act("#next");
+        assert.match(
+          await p.innerText("#project .art"),
+          b.id === "P07" ? /Ảnh 2/ : /Dự án 3/,
+        );
+        await act("#prev");
+        await act("#project [data-open]");
+        assert.equal(await p.innerText("[role=status]"), b.work[1][0]);
+        await act("#contact .close");
+        await act("footer a");
+        if (await p.locator(".index").count()) {
+          await act(".index button:first-child");
+          await act("#project .close");
+        }
+      }
+    }
   assert.deepEqual(errors, []);
   let n = 0;
-  for (const b of [...briefs, ...followups])
+  for (const b of [...briefs, ...followups, ...showcase])
     for (let layout = 0; layout < 3; layout++)
       for (let projects = 0; projects < 3; projects++)
         for (let typography = 0; typography < 3; typography++) {
           await measure(
             p,
             b.id,
-            wireframe(b, { layout, projects, typography }),
+            showcase.includes(b)
+              ? showcaseFrame(b, { layout, projects, typography, reference })
+              : wireframe(b, { layout, projects, typography }),
           );
           n++;
         }

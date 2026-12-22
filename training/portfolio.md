@@ -50,3 +50,13 @@ Giữ bản D nguyên trạng trong tệp *-D.html. Các bản *-review.html có
 Khi chủ dự án cho phép, lưu reference.json trong data/academy/portfolio với localTraining bằng true. Mỗi vùng tùy chọn có đủ các trường tương ứng với inspectRegions trong [reference.mjs](reference.mjs). Dữ liệu đầu vào là thuộc tính đã đối chiếu thủ công, không đọc tệp ảnh tự động. Navigation gồm surface (chuỗi rgb theo CSS), roundBottom, uppercase, serif. Portrait gồm ratio (tỷ lệ CSS), framed và badges (số nhãn). Dùng đúng tên khóa navigation và portrait viết thường. Hiện hỗ trợ kiểu vùng có trong 001D. Nếu cấu hình có cả hai vùng, reference-preview.html minh họa trên hồ sơ 001. Bản điện thoại là phương án suy ra.
 
 Lệnh học lại đối chiếu đặc trưng DOM ở 1440 px, lưu các nguồn khớp vào region-model.json và dùng hình học từ mẫu có sẵn. Không thêm nhãn giả vào ba vùng đã chấm. Khi rút quyền, bỏ cấu hình, chạy lại cùng phiếu còn quyền và dọn các bản HTML đã xuất có chứa sở thích riêng. Các tệp ngoại tuyến cũ không tự cập nhật.
+
+## Vòng bốn · P07–P09
+
+Mở `data/academy/portfolio/showcase.html`. Chọn P07 nhiếp ảnh gia, P08 nhà thiết kế sản phẩm hoặc P09 kiến trúc sư. Các bản A/B/C, bản D phối theo lựa chọn và bản tải HTML đều có thanh điều hướng và khung chân dung theo 001D. Ba cách bố trí gồm ảnh bên phải, ảnh bên trái và phần giới thiệu gọn có mục lục. Trên điện thoại, giới thiệu nằm trước ảnh. Các ô hình là hình học minh họa.
+
+- Mở bộ ảnh P07, thử Trước, Tiếp hoặc phím mũi tên. P08 và P09 chuyển dự án bằng cùng thao tác.
+- Mở Về tôi, Kỹ năng, Dịch vụ và chọn một dịch vụ. Liên hệ hỗ trợ lưu nháp theo từng dịch vụ hoặc dự án trong bản đang xem. Đổi phương án hoặc tải lại sẽ mất nháp. Không gửi thư, không kết nối nghiệp vụ.
+- Chấm đủ ba bài rồi lưu portfolio-votes-P07.json. Giữ dự đoán cục bộ trước khi chấm, đối chiếu theo mã bài và vùng. Chỉ sau đó mới chạy training/portfolio.mjs với cả ba phiếu có quyền, một phiếu cuối mỗi vòng. Không gộp dự đoán hoặc bản phối thành nhãn.
+
+Kiểm thử Portfolio hiện bao phủ 243 tổ hợp trên chín đề. Bộ xếp hạng bổ sung khoảng cách có dấu giữa tâm khung chân dung và tiêu đề, chuẩn hóa theo chiều rộng màn hình. Đặc trưng này giúp phân biệt bố cục phản chiếu. Cần đo trên phiếu mới để kết luận tác động đến độ khớp.

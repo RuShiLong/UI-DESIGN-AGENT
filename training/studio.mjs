@@ -37,7 +37,7 @@ function mount(
             : personal[b.id];
     current = wireframe(
       b,
-      reference && (i === 3 || i === 5)
+      reference && (i === 3 || i === 5 || b.id >= "P07")
         ? { ...choice, revised: true, reference, compact: b.id === "P01" }
         : choice,
     );
@@ -121,8 +121,9 @@ export function studio(
   personal,
   tasks = briefs,
   reference = null,
+  renderer = wireframe,
 ) {
-  const js = [variants, combine, wireframe, mount]
+  const js = [variants, combine, renderer, mount]
     .map((fn) => fn.toString())
     .join("\n");
   const data = JSON.stringify([
@@ -149,7 +150,7 @@ export function studio(
  <button id="export">Tải phiếu đã chấm ↓</button><small id="missing"></small><small>Phiếu gồm các bài đã chọn trong lần mở này. Tải trước khi đóng. Chưa tự gửi dữ liệu hoặc huấn luyện.</small></aside>
  <section><div class="row"><button data-choice>A</button><button data-choice>B</button><button data-choice>C</button><button data-choice>D · Bản phối</button><button data-choice id="judge" ${ai ? "" : "hidden"}>Đối chiếu AI</button><button data-choice id="personal">Gu cục bộ</button>
  <select id="size" aria-label="Khung xem"><option value="100%">Vừa màn hình</option><option value="390px">Điện thoại 390</option><option value="320px">Nhỏ 320</option></select><button id="html">Tải HTML ↓</button></div>
- <p id="why"></p><iframe id="preview" sandbox="allow-scripts" title="Bản thử Portfolio"></iframe><small>Hồ sơ giả lập · Ảnh là ô giữ chỗ · Liên hệ minh họa · Chấm đủ ba vùng để xem đề xuất AI nếu có.</small></section></main>
+ <p id="why"></p><iframe id="preview" sandbox="allow-scripts" title="Bản thử Portfolio"></iframe><small>Hồ sơ giả lập · Ảnh là ô giữ chỗ · Liên hệ minh họa · Chấm đủ ba vùng để xem gu cục bộ nếu có.</small></section></main>
  <script>${js.replaceAll("</script>", "<\\/script>")}
  const [briefs,axes,judgePlan,profile,reference]=${data};
  mount(briefs,axes,variants,combine,wireframe,judgePlan,profile,reference)</script></html>`;

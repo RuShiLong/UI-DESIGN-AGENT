@@ -1,0 +1,187 @@
+// Original fictional briefs. Keep the reference regions constant across all candidates.
+export const showcase = [
+  {
+    id: "P07",
+    name: "Mai Vy",
+    role: "Nhiếp ảnh gia",
+    goal: "Tìm bộ ảnh Đêm xanh, xem ảnh kế tiếp rồi hỏi lịch chụp.",
+    bio: "Tôi chụp chân dung và thời trang tại Sài Gòn.",
+    cta: "Hỏi lịch chụp",
+    badges: ["Chân dung", "Thời trang"],
+    skills: ["Ánh sáng studio", "Chỉ đạo dáng", "Hậu kỳ"],
+    services: ["Chụp chân dung", "Chụp lookbook", "Chụp chiến dịch"],
+    work: [
+      [
+        "Nắng muộn",
+        "Chân dung",
+        "Tôi chọn ánh sáng cửa sổ để làm nổi đường nét gương mặt.",
+      ],
+      [
+        "Đêm xanh",
+        "Thời trang",
+        "Tôi chỉ đạo dáng và phối ánh sáng đường phố cho bộ sưu tập đêm.",
+      ],
+      [
+        "Khoảng lặng",
+        "Chân dung",
+        "Tôi chụp nghệ sĩ trong không gian làm việc của họ.",
+      ],
+      [
+        "Đường cong",
+        "Lookbook",
+        "Tôi ghi lại độ rủ của vải khi người mẫu chuyển động.",
+      ],
+    ],
+  },
+  {
+    id: "P08",
+    name: "Đức An",
+    role: "Product Designer",
+    goal: "Tìm vai trò của An trong dự án đặt vé và xem quyết định thiết kế.",
+    bio: "Tôi thiết kế ứng dụng di động cho những chuyến đi.",
+    cta: "Mời phỏng vấn",
+    badges: ["UX Research", "Prototype"],
+    skills: ["Phỏng vấn người dùng", "Sơ đồ tác vụ", "Thử nguyên mẫu"],
+    services: ["Đánh giá UX", "Thiết kế ứng dụng", "Thử nghiệm sử dụng"],
+    work: [
+      [
+        "Chạm",
+        "Đặt vé",
+        "Tôi nghiên cứu và dựng nguyên mẫu chọn ghế. Người mua dễ nhầm chiều đi nên tôi giữ tên ga và giờ chạy ngay trên sơ đồ.",
+      ],
+      [
+        "Lối nhỏ",
+        "Bản đồ",
+        "Tôi thiết kế bộ lọc tuyến ít đi bộ và thử với người kéo vali.",
+      ],
+      [
+        "Gió",
+        "Lịch trình",
+        "Tôi nhóm các điểm đến theo ngày để dễ đổi thứ tự chuyến đi.",
+      ],
+    ],
+  },
+  {
+    id: "P09",
+    name: "Hà Sơn",
+    role: "Kiến trúc sư",
+    goal: "Xem một công trình cải tạo, chọn dịch vụ phù hợp và lưu nháp yêu cầu tư vấn.",
+    bio: "Tôi thiết kế nhà ở đón sáng tự nhiên tại Đà Nẵng.",
+    cta: "Hẹn tư vấn",
+    badges: ["Nhà ở", "Cải tạo"],
+    skills: ["Khảo sát hiện trạng", "Mặt bằng", "Mô hình 3D"],
+    services: ["Thiết kế nhà ở", "Cải tạo", "Nội thất"],
+    work: [
+      [
+        "Nhà dưới tán",
+        "Nhà ở",
+        "Tôi tổ chức sân trong quanh cây có sẵn để lấy sáng cho phòng khách.",
+      ],
+      [
+        "Hiên gạch",
+        "Cải tạo",
+        "Tôi giữ khung nhà cũ và mở khoảng thông tầng cho khu bếp.",
+      ],
+      [
+        "Nếp gỗ",
+        "Nội thất",
+        "Tôi thiết kế hệ vách trượt để phòng làm việc có thể đón khách.",
+      ],
+    ],
+  },
+];
+
+export function wireframe(b, { layout, projects, typography, reference }) {
+  const [first, last] = b.name.split(" ");
+  const nav = `<header><a class="logo" href="#home">${last}.</a><nav aria-label="Điều hướng"><a href="#home">Trang đầu</a><button class="cta" data-open="about">Về tôi</button><button class="cta" data-open="services">Dịch vụ</button><a href="#work">Dự án</a><button class="cta" data-open="skills">Kỹ năng</button><button class="cta" data-open="contact">Liên hệ</button></nav></header>`;
+  const portrait = `<aside class="photo">${reference.figure}<strong>◫　${b.badges[0]}</strong><strong>◇　${b.badges[1]}</strong></aside>`;
+  const info = `<div class="info"><small>${b.role}</small><h1>${first} ${typography === 2 ? "<em>" + last + "</em>" : last}.</h1><p>${b.bio}</p><div class="actions"><a class="pill" href="#work">Xem dự án ↓</a><button data-open="contact">${b.cta} ↗</button></div></div>`;
+  const shortcuts =
+    layout === 2
+      ? `<nav class="index" aria-label="Chọn nhanh">${b.work.map(([title], i) => `<button data-project="${i}">0${i + 1}　${title} ↗</button>`).join("")}</nav>`
+      : "";
+  const cards = b.work
+    .map(
+      ([title, tag], i) =>
+        `<article><button class="card" data-project="${i}"><span class="art" aria-hidden="true" style="--angle:${25 + i * 44}deg">${b.id === "P07" ? "Bộ ảnh" : b.id === "P08" ? "Giao diện" : "Công trình"} / 0${i + 1}</span><span class="caption"><span>${title}</span><span>${tag}　↗</span></span></button></article>`,
+    )
+    .join("");
+  const modal = (id, title, body) =>
+    `<dialog id="${id}" aria-labelledby="t-${id}"><button class="close" aria-label="Đóng">×</button><h2 id="t-${id}">${title}</h2>${body}</dialog>`;
+  return `<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${b.name} · ${b.role}</title><style>
+ *{box-sizing:border-box} body{margin:0;background:#090909;color:white;font:16px/1.55 Arial;overflow-wrap:anywhere}
+ ${reference.navigation}
+ ${reference.portrait}
+ main,footer{width:min(88%,1140px);margin:auto}
+ header nav button{border:0} button,.pill{font:600 14px Arial;cursor:pointer;border:1px solid #555;color:white;background:#171717;border-radius:40px;min-height:44px;padding:12px 18px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+ .pill,button:hover{background:white;color:#111}.pill:hover{background:#ccc}
+ a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #aaa;outline-offset:3px}
+ .hero{display:grid;grid-template-columns:${layout === 1 ? "2fr 3fr" : "3fr 2fr"};gap:5vw;align-items:center;padding:clamp(36px,5vw,76px) 0}
+ .hero>*{min-width:0}.hero .photo{width:min(78%,${layout === 2 ? 215 : 265}px)}
+ h1,h2,.caption span:first-child{font-family:${typography ? "'Times New Roman',serif" : "Arial"};font-weight:${typography ? 400 : 700};line-height:1;letter-spacing:-.045em}
+ h1{font-size:clamp(52px,${layout === 2 ? 8 : 10}vw,132px);margin:18px 0}
+ h2{font-size:clamp(32px,4vw,56px);margin:8px 0 24px}p{max-width:40ch;color:#ccc;margin:12px 0 24px}
+ small{font:bold 12px monospace;text-transform:uppercase;letter-spacing:.12em;color:#ccc}
+ .actions,.index,footer,.caption{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ .index{padding:0 0 24px}.index button{flex:auto;border-radius:12px}
+ #work,footer{border-top:1px solid #383838;padding:32px 0}
+ .grid{display:grid;grid-template-columns:${projects === 2 ? "1fr" : "repeat(2,minmax(0,1fr))"};gap:24px}
+ .card{display:block;text-align:left;width:100%;background:none;padding:0;border:0;border-radius:0}
+ .card:hover{color:white}.card:hover .art{filter:brightness(1.12)}.card:hover .caption span:first-child{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+ .art{display:grid;place-items:center;aspect-ratio:2;border-radius:12px;background:linear-gradient(var(--angle,40deg),#888 33%,#bbb 33% 64%,#ddd 64%);font:600 12px monospace;color:#111}
+ .caption,footer{justify-content:space-between}.caption{padding:16px 0}.caption span:first-child{font-size:clamp(24px,3vw,38px)}
+ ${projects === 1 ? "article:first-child{grid-column:1/-1}article:first-child .art{aspect-ratio:2.8}" : ""}
+ ${projects === 2 ? ".card{display:grid;grid-template-columns:22% 1fr;gap:4%;border-bottom:1px solid #333;padding-bottom:16px}.art{font-size:0}.grid{gap:16px}" : ""}
+ dialog{width:min(92%,560px);background:#171717;color:white;border:1px solid #555;border-radius:22px;padding:clamp(18px,4vw,34px);max-height:90dvh}
+ dialog::backdrop{background:#000c}dialog h2{font-size:36px;margin-right:48px}.close{float:right;width:44px;padding:0;font-size:22px}
+ dialog .art{margin:16px 0}dialog li{margin:10px 0}textarea{display:block;width:100%;margin:12px 0;padding:12px;font:inherit;border-radius:12px}
+ #services button:not(.close){width:100%;margin:5px 0;justify-content:space-between}
+ @media(max-width:720px){.hero{grid-template-columns:1fr;gap:30px}.hero .photo{width:min(76%,212px)}.info{grid-row:1}.grid{grid-template-columns:1fr}.actions>*{flex:auto;padding:10px}.caption{gap:6px}.index button{padding:10px}h1{font-size:clamp(50px,14vw,90px)}}
+ </style><body id="home">${nav}<main><section class="hero intro">${layout === 1 ? portrait + info : info + portrait}</section>${shortcuts}
+ <section id="work"><h2>${b.id === "P07" ? "Bộ ảnh" : "Dự án chọn lọc"}</h2><div class="grid">${cards}</div></section></main>
+ <footer><button data-open="contact">${b.cta} ↗</button><a class="pill" href="#home">Lên đầu ↑</a></footer>
+ ${modal("about", b.name, `<p>${b.role} · ${b.bio}</p><button data-open="skills">Xem kỹ năng →</button>`)}
+ ${modal("skills", "Kỹ năng", `<ul>${b.skills.map((x) => "<li>" + x + "</li>").join("")}</ul><button data-open="services">Dịch vụ →</button>`)}
+ ${modal("services", "Dịch vụ", b.services.map((s) => `<button data-service="${s}">${s}　↗</button>`).join(""))}
+ ${modal("project", "Dự án", `<small></small><div class="art" aria-live="polite"></div><p></p><div class="actions"><button id="prev">← Trước</button><button id="next">Tiếp →</button><button data-open="contact">${b.cta}</button></div>`)}
+ ${modal("contact", b.cta, `<form><label>Lời nhắn<textarea required rows="4"></textarea></label><small>Bản thử · Không gửi thư</small><p role="status"></p><button>Lưu nháp</button></form>`)}
+ <script>
+ const one=s=>document.querySelector(s),work=${JSON.stringify(b.work)},gallery=${b.id === "P07"},area=one('textarea'),note=one('[role=status]');
+ let index=0,image=0,subject='';
+ const drafts=new Map();
+ // srcdoc resolves fragment links against the outer file in a sandbox.
+ document.querySelectorAll('a[href^="#"]').forEach(link=>link.onclick=e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();
+   const target=document.getElementById(link.hash.slice(1));
+   target.tabIndex=-1;
+   target.focus({preventScroll:true});
+   target.scrollIntoView({block:'start'});
+ });
+ function openPanel(id){
+ const active=one('dialog[open]');if(active)active.close();
+ if(id==='contact'){area.value=drafts.get(subject)||'';note.textContent=subject}
+ document.getElementById(id).showModal()
+ }
+ function render(){
+ const [title,tag,desc]=work[index];
+ one('#t-project').textContent=title;
+ one('#project small').textContent=tag;
+ one('#project p').textContent=desc;
+ const art=one('#project .art');art.style.setProperty('--angle',(25+index*44+image*35)+'deg');
+ art.textContent=gallery?'Ảnh '+(image+1)+' / 4':'Dự án '+(index+1)+' / '+work.length;
+ }
+ function step(delta){if(gallery) image=(image+delta+4)%4;else index=(index+delta+work.length)%work.length;render()}
+ one('#next').onclick=()=>step(1);one('#prev').onclick=()=>step(-1);
+ one('#project').onkeydown=e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
+ document.querySelectorAll('.close').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+ document.querySelectorAll('[data-open]').forEach(btn=>btn.onclick=()=>{
+ if(btn.dataset.open==='contact')subject=btn.closest('#project')?work[index][0]:'';
+ openPanel(btn.dataset.open)
+ });
+ document.querySelectorAll('[data-project]').forEach(btn=>btn.onclick=()=>{index=Number(btn.dataset.project);image=0;render();openPanel('project')});
+ document.querySelectorAll('[data-service]').forEach(btn=>btn.onclick=()=>{subject=btn.dataset.service;openPanel('contact');if(!area.value)area.value='Tôi quan tâm đến '+subject+'. '});
+ area.oninput=()=>note.textContent=subject;
+ one('form').onsubmit=e=>{e.preventDefault();if(!area.value.trim()){area.focus();return}drafts.set(subject,area.value);note.textContent='Đã lưu nháp trong lần xem này.'};
+ </script></body></html>`;
+}

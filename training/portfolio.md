@@ -1,0 +1,32 @@
+# Forma Academy · Portfolio 01
+
+Mở tại máy cục bộ bằng Node 24, pnpm 11 và Edge. Từ gốc kho đã cài phụ thuộc, chạy lần lượt
+
+~~~sh
+node training/portfolio.mjs
+node tests/portfolio-smoke.mjs
+~~~
+
+Mở `data/academy/portfolio/index.html`. Không cần máy chủ, tài khoản hoặc API để chấm. Ba hồ sơ hư cấu gồm P01 tìm việc UX với dự án bảo mật, P02 chọn bộ ảnh với 24 ô giữ chỗ và P03 thử bộ lọc công việc cùng ba dự án nội bộ. Liên hệ là đường dẫn minh họa. Các mẫu HTML nằm ngoài Editor.
+
+1. Chọn bài, thử A/B/C và đổi chiều rộng. Mỗi bài hoán vị phương án theo vùng. Kiểm tra đường đi từ giới thiệu qua dự án đến liên hệ. Với P02, mở ảnh và quay lại. Với P03, lọc việc chưa xong.
+2. Chọn bố cục, cách xem dự án và kiểu chữ riêng. Hòa hoặc bỏ qua không tạo nhãn. Bản D dùng A cho vùng trống để xem thử. Có thể tải một HTML độc lập. Gu cục bộ bỏ chính bài đang xem khi dự đoán. Nếu thiếu dữ liệu hoặc hòa, đề xuất cá nhân có thể không xuất hiện. Đối chiếu AI chỉ hiện khi có đề xuất đã đối soát. Gợi ý AI dựa trên đề bài văn bản, chưa nhìn thấy ảnh chụp đầu ra.
+3. Chấm cả ba trong cùng lần mở. Chọn đồng ý học cục bộ và tải phiếu trước khi đóng. Phiếu có ghi chú cá nhân, giữ ngoài Git. Chỉ học các lựa chọn theo vùng, không đưa ghi chú vào model. Lệnh sau tạo lại kết quả từ 001 có quyền và phiếu hiện tại. Thay đường dẫn bằng đường dẫn riêng.
+
+~~~sh
+node training/portfolio.mjs "data/academy/portfolio/portfolio-votes.json"
+~~~
+
+Chạy không kèm phiếu để bỏ các nhãn mới. Đặt localTraining thành false trong mục 001 của data/academy/choices.json để loại 001 rồi chạy lại. Khi rút quyền, dọn phiếu và những bản tải riêng tương ứng. Lệnh tái tạo ghi đè các kết quả dẫn xuất. Không gộp nhiều phiên chấm thành quan sát độc lập.
+
+## Dữ liệu và giới hạn
+
+- Mỗi khung 001 có tệp JSON chứa lớp HTML bên ngoài và các phần HTML kèm tọa độ. Dựng lại từ từng phần rồi so sánh hộp bao, thứ tự và chiều cao ở 1440, 768, 390, 320 px. Đây là kiểm tra hình học, chưa kiểm chứng giống từng pixel hay chuyển sang khối gốc của Editor.
+- features.json chứa đặc trưng DOM. model.json học xếp hạng tuyến tính có điều chuẩn theo từng vùng từ riêng Portfolio. predictions.json giữ dự đoán theo từng bài. validation.json để trống khi chưa có hai bài. Xem số nhãn từng vùng trước khi giải thích dự đoán. Mẫu D, video, phản hồi AI và kiến trúc 002 không trở thành nhãn.
+- Chương trình thử kiểm tra tràn ngang và đích liên kết nội trang khi mở trang. 81 tổ hợp là 27 cách phối cho mỗi hồ sơ. Chúng không phải 81 đề độc lập. Các nhiệm vụ thật, lỗi khi nội dung biến đổi và bộ thi kín chưa được nghiệm thu.
+
+## Pilot NHUB theo lô
+
+Chỉ dùng với ngân sách đã cấp. Kiểm tra số dư thật tại [cổng nhà cung cấp](https://nhubcode.io.vn/check-key) trước và sau, không có tác vụ khác dùng cùng khóa trong khoảng đo. Từ gốc kho, lệnh `node training/pilot.mjs status` chỉ đọc trạng thái sau khi khởi tạo sổ. Lệnh `node --env-file=.env training/pilot.mjs review SO_DU_TRUOC` gửi một lượt có phí gồm ba đề giả lập và các hướng thiết kế cố định, không kèm ảnh. Thay SO_DU_TRUOC bằng số nguyên. Ghi nhận bằng `node training/pilot.mjs settle SO_DU_SAU` rồi dựng lại Studio. Không cho khóa vào dòng lệnh.
+
+Sổ SQLite riêng giữ trước 30.000 token mỗi lượt theo ước tính, tối đa 150.000 cho pilot và chịu hạn mức cấu hình thấp hơn. Giữ chỗ dùng giao dịch độc quyền ghi, chỉ cho phép một lượt chưa đối soát trên cùng tệp. Không đồng bộ với web hay máy khác. Nếu lỗi hoặc số dư chưa trừ, giữ nguyên khoản dự phòng, dừng và kiểm tra với nhà cung cấp. Không tự gửi lại. Số usage có thể khác mức khấu trừ. Không mở rộng hàng loạt trước khi có cơ chế chung. Đây là suy luận qua API, trọng số học gu nằm cục bộ.

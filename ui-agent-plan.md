@@ -23,6 +23,8 @@
 
 ## Nhật ký
 
+- 2026-12-22 · [Portfolio Academy · đợt đầu](training/portfolio.md). Chủ dự án ưu tiên nhóm 6 trước các nhóm khác. Kết hợp bám mẫu được phép, phối vùng và sáng tạo theo yêu cầu. Ba mức thẩm mỹ, ưu tiên chuyên nghiệp và sáng tạo cao. Khung đơn sắc chi tiết, tách gu riêng khỏi UX chung. Tự động thực hành và kiểm tra, chủ dự án chấm các bài quan trọng. Đã đo và tách 001A–D, học cục bộ từ 001 có quyền, tạo ba bài P01–P03 và phiếu phối D độc lập với Editor. Đã thử một lượt NHUB trên đề giả lập, đối soát riêng, không đưa video hay phiếu cá nhân vào API. Nhật ký nguồn và dữ liệu riêng nằm ngoài Git. Bước kế tiếp là chấm ba bài, học lại và kiểm tra chéo trước khi tăng quy mô. Chưa tinh chỉnh model nền hoặc triển khai công khai.
+
 - 2026-12-22 · [Bài 003 · Kora](dashboard-003.md) · Ba dashboard đơn sắc, nhóm 4, thứ tự đã xáo trộn A–C–B. Dự đoán Codex lưu riêng trước khi chấm, có dấu kiểm chứng. Bộ xếp hạng cục bộ không áp dụng cho dashboard. Kiểm tra build, 15/15 test, smoke Edge và ba ZIP ở 7 độ rộng từ 320 đến 1920 px. Thử chuột, bàn phím, cảm ứng mô phỏng, giảm chuyển động, lọc, trạng thái trống, lỗi và chỉ xem. Chờ chấm, chưa huấn luyện với bài này hay triển khai công khai.
 
 - 2026-12-22 · [Thử nghiệm học gu cục bộ](training/README.md) · Bổ sung công cụ đo các khung 001 và 002 ở 1440 và 390 px, học lựa chọn riêng cho bố cục, dự án và chữ, kiểm tra chéo từng bài. Hồ sơ và trọng số ở ngoài Git. 15/15 test và build đạt. Chưa áp dụng tự động trên web, chưa tinh chỉnh model nhà cung cấp. Tiếp theo cần bài độc lập có thứ tự phương án được xáo trộn.

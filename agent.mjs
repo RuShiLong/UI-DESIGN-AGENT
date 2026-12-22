@@ -1,6 +1,6 @@
 export const prices = { google: [3, 15], openai: [0.75, 4.5] };
 export const nhubModel = "claude-opus-5.5-high";
-async function nhubAgent(key, text, images) {
+export async function nhubAgent(key, text, images) {
   const content = images.length
     ? [
         { type: "text", text },

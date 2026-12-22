@@ -13,14 +13,14 @@ function vector(region, options) {
   return { fields, rows };
 }
 
-export function fit(samples) {
+export function fit(samples, selectedRegions = regions) {
   if (
     !samples.length ||
     new Set(samples.map((s) => s.id)).size !== samples.length
   )
     throw new Error("Cần bài học có mã riêng");
   const weights = {};
-  for (const region of regions) {
+  for (const region of selectedRegions) {
     const examples = samples.map(({ options, choices }) => {
       const selected = options.findIndex((o) => o.id === choices[region]);
       if (

@@ -15,8 +15,9 @@ import {
   referenceCss,
   portraitCss,
 } from "./reference.mjs";
-import { showcase, wireframe as showcaseFrame } from "./showcase.mjs";
-const tasks = [...briefs, ...followups, ...showcase];
+import { showcase, practice, wireframe as showcaseFrame } from "./showcase.mjs";
+const interactive = [...showcase, ...practice];
+const tasks = [...briefs, ...followups, ...interactive];
 export const root = new URL("../data/academy/portfolio/", import.meta.url);
 const save = (name, data) =>
   writeFile(
@@ -25,6 +26,30 @@ const save = (name, data) =>
   );
 export function variants(id) {
   const offset = Number(id.slice(1)) - 1;
+  // Stable, independent permutations per region. Keep older ballots unchanged.
+  const permutations = {
+    P10: [
+      [2, 1, 0],
+      [0, 2, 1],
+      [2, 0, 1],
+    ],
+    P11: [
+      [1, 0, 2],
+      [2, 0, 1],
+      [1, 2, 0],
+    ],
+    P12: [
+      [0, 2, 1],
+      [1, 2, 0],
+      [0, 1, 2],
+    ],
+  }[id];
+  if (permutations)
+    return [0, 1, 2].map((i) => ({
+      layout: permutations[0][i],
+      projects: permutations[1][i],
+      typography: permutations[2][i],
+    }));
   const order =
     offset < 3
       ? [0, 1, 2]
@@ -264,7 +289,7 @@ async function main() {
     for (const b of tasks)
       for (const [i, v] of variants(b.id).entries()) {
         const id = b.id + "-" + i,
-          html = showcase.includes(b)
+          html = interactive.includes(b)
             ? showcaseFrame(b, { ...v, reference: fixed })
             : wireframe(b, v);
         options.push(await measure(page, id, html));
@@ -325,7 +350,7 @@ async function main() {
     const votes = feedback.votes[b.id];
     if (!axes.every((k) => [0, 1, 2].includes(votes?.[k]))) continue;
     const choice = combine(b.id, votes);
-    if (showcase.includes(b)) {
+    if (interactive.includes(b)) {
       await save(
         b.id + "-D.html",
         showcaseFrame(b, { ...choice, reference: showcaseReference }),
@@ -358,6 +383,18 @@ async function main() {
       null,
       personal,
       showcase,
+      showcaseReference,
+      showcaseFrame,
+    ),
+  );
+  await save(
+    "practice.html",
+    studio(
+      variants,
+      combine,
+      null,
+      personal,
+      practice,
       showcaseReference,
       showcaseFrame,
     ),

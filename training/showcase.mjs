@@ -91,6 +91,113 @@ export const showcase = [
   },
 ];
 
+export const practice = [
+  {
+    id: "P10",
+    role: "Họa sĩ minh họa",
+    name: "Yến Chi",
+    goal: "Tìm bìa sách Mùa nước, xem ý tưởng phía sau rồi hỏi đặt tranh.",
+    bio: "Tôi vẽ bìa sách và minh họa cho trẻ em.",
+    cta: "Đặt tranh",
+    badges: ["Bìa sách", "Minh họa"],
+    skills: ["Ký họa", "Bố cục bìa", "In màu"],
+    services: ["Vẽ bìa", "Minh họa truyện", "Áp phích"],
+    asset: "Minh họa",
+    more: "Ý tưởng",
+    work: [
+      [
+        "Vườn nhỏ",
+        "Truyện tranh",
+        "Tôi vẽ một khu vườn qua góc nhìn của chú kiến.",
+        "Tôi đặt ngọn cỏ cạnh nhân vật để người đọc cảm nhận tỷ lệ.",
+      ],
+      [
+        "Mùa nước",
+        "Bìa sách",
+        "Tôi minh họa bìa một tập truyện miền sông nước.",
+        "Khoảng trống giữa hai con thuyền tạo thành hình một trang sách mở.",
+      ],
+      [
+        "Đi qua phố",
+        "Áp phích",
+        "Tôi vẽ đường phố qua những ô cửa xe.",
+        "Ba ô cửa dẫn mắt từ tên sự kiện xuống ngày tổ chức.",
+      ],
+      [
+        "Bầy chim",
+        "Bìa sách",
+        "Tôi vẽ bìa tuyển tập thơ thiếu nhi.",
+        "Đường bay của đàn chim nối tên tác giả với tựa sách.",
+      ],
+    ],
+  },
+  {
+    id: "P11",
+    role: "Frontend Developer",
+    name: "Hải Đăng",
+    goal: "Mở dự án Lịch ca, tìm cách xử lý ca trùng và mời phỏng vấn.",
+    bio: "Tôi xây giao diện cho các nhóm vận hành.",
+    cta: "Mời phỏng vấn",
+    badges: ["React", "Accessibility"],
+    skills: ["TypeScript", "React", "Kiểm thử bàn phím"],
+    services: ["Xây giao diện", "Kiểm tra truy cập", "Tối ưu tải trang"],
+    asset: "Giao diện",
+    more: "Cách xử lý",
+    work: [
+      [
+        "Kho gọn",
+        "Tìm kiếm",
+        "Tôi xây bộ lọc hàng hóa có thể chia sẻ.",
+        "Tôi lưu bộ lọc trong địa chỉ trang để khi quay lại vẫn giữ lựa chọn.",
+      ],
+      [
+        "Lịch ca",
+        "Đặt lịch",
+        "Tôi phụ trách giao diện khi hai người chọn cùng một ca.",
+        "Tôi giữ dữ liệu đã nhập, báo ca vừa được nhận và chuyển tiêu điểm đến giờ trống kế tiếp.",
+      ],
+      [
+        "Sổ thu",
+        "Báo cáo",
+        "Tôi làm biểu đồ doanh thu có thể đọc bằng bàn phím.",
+        "Mỗi điểm dữ liệu cũng xuất hiện trong bảng bên dưới.",
+      ],
+    ],
+  },
+  {
+    id: "P12",
+    role: "Đạo diễn phim",
+    name: "Thanh Hà",
+    goal: "Tìm phim tài liệu Bến cuối, xem vai trò của Hà và hỏi lịch làm phim.",
+    bio: "Tôi làm phim ngắn về đời sống ven biển.",
+    cta: "Hỏi lịch quay",
+    badges: ["Tài liệu", "Phim ngắn"],
+    skills: ["Kịch bản", "Chỉ đạo hình ảnh", "Dựng phim"],
+    services: ["Phim tài liệu", "Phim thương hiệu", "Hậu kỳ"],
+    asset: "Khung phim",
+    more: "Vai trò",
+    work: [
+      [
+        "Gió sớm",
+        "Phim ngắn · 04:20",
+        "Một buổi sáng ở làng chài.",
+        "Tôi viết kịch bản và đạo diễn.",
+      ],
+      [
+        "Bến cuối",
+        "Tài liệu · 12:40",
+        "Chuyến phà cuối cùng của một người lái đò.",
+        "Tôi phỏng vấn nhân vật và chỉ đạo quay. Phần dựng do cộng sự đảm nhiệm.",
+      ],
+      [
+        "Hạt muối",
+        "Thương hiệu · 01:30",
+        "Hành trình từ ruộng muối tới bàn ăn.",
+        "Tôi lên ý tưởng và phụ trách hậu kỳ.",
+      ],
+    ],
+  },
+];
 export function wireframe(b, { layout, projects, typography, reference }) {
   const [first, last] = b.name.split(" ");
   const nav = `<header><a class="logo" href="#home">${last}.</a><nav aria-label="Điều hướng"><a href="#home">Trang đầu</a><button class="cta" data-open="about">Về tôi</button><button class="cta" data-open="services">Dịch vụ</button><a href="#work">Dự án</a><button class="cta" data-open="skills">Kỹ năng</button><button class="cta" data-open="contact">Liên hệ</button></nav></header>`;
@@ -103,7 +210,7 @@ export function wireframe(b, { layout, projects, typography, reference }) {
   const cards = b.work
     .map(
       ([title, tag], i) =>
-        `<article><button class="card" data-project="${i}"><span class="art" aria-hidden="true" style="--angle:${25 + i * 44}deg">${b.id === "P07" ? "Bộ ảnh" : b.id === "P08" ? "Giao diện" : "Công trình"} / 0${i + 1}</span><span class="caption"><span>${title}</span><span>${tag}　↗</span></span></button></article>`,
+        `<article><button class="card" data-project="${i}"><span class="art" aria-hidden="true" style="--angle:${25 + i * 44}deg">${b.id === "P07" ? "Bộ ảnh" : b.id === "P08" ? "Giao diện" : b.asset || "Công trình"} / 0${i + 1}</span><span class="caption"><span>${title}</span><span>${tag}　↗</span></span></button></article>`,
     )
     .join("");
   const modal = (id, title, body) =>
@@ -114,7 +221,9 @@ export function wireframe(b, { layout, projects, typography, reference }) {
  ${reference.portrait}
  main,footer{width:min(88%,1140px);margin:auto}
  header nav button{border:0} button,.pill{font:600 14px Arial;cursor:pointer;border:1px solid #555;color:white;background:#171717;border-radius:40px;min-height:44px;padding:12px 18px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
- .pill,button:hover{background:white;color:#111}.pill:hover{background:#ccc}
+ .pill{background:white;color:#111}
+ @media(hover:hover){button:not(.card):hover,.pill:hover,header nav a:hover,header nav .cta:hover{background:#303030;color:white;box-shadow:inset 0 0 0 1px #888}}
+ @media(hover:hover) and (prefers-reduced-motion:no-preference){button,.pill,header a,.art{transition:background-color .16s,color .16s,filter .16s}}
  a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #aaa;outline-offset:3px}
  .hero{display:grid;grid-template-columns:${layout === 1 ? "2fr 3fr" : "3fr 2fr"};gap:5vw;align-items:center;padding:clamp(36px,5vw,76px) 0}
  .hero>*{min-width:0}.hero .photo{width:min(78%,${layout === 2 ? 215 : 265}px)}
@@ -127,7 +236,8 @@ export function wireframe(b, { layout, projects, typography, reference }) {
  #work,footer{border-top:1px solid #383838;padding:32px 0}
  .grid{display:grid;grid-template-columns:${projects === 2 ? "1fr" : "repeat(2,minmax(0,1fr))"};gap:24px}
  .card{display:block;text-align:left;width:100%;background:none;padding:0;border:0;border-radius:0}
- .card:hover{color:white}.card:hover .art{filter:brightness(1.12)}.card:hover .caption span:first-child{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+ @media(hover:hover){.card:hover .art{filter:brightness(.86)}.card:hover .caption span:first-child{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
+ details{margin-bottom:20px}summary{cursor:pointer;padding:12px 0;border-block:1px solid #555}
  .art{display:grid;place-items:center;aspect-ratio:2;border-radius:12px;background:linear-gradient(var(--angle,40deg),#888 33%,#bbb 33% 64%,#ddd 64%);font:600 12px monospace;color:#111}
  .caption,footer{justify-content:space-between}.caption{padding:16px 0}.caption span:first-child{font-size:clamp(24px,3vw,38px)}
  ${projects === 1 ? "article:first-child{grid-column:1/-1}article:first-child .art{aspect-ratio:2.8}" : ""}
@@ -143,7 +253,7 @@ export function wireframe(b, { layout, projects, typography, reference }) {
  ${modal("about", b.name, `<p>${b.role} · ${b.bio}</p><button data-open="skills">Xem kỹ năng →</button>`)}
  ${modal("skills", "Kỹ năng", `<ul>${b.skills.map((x) => "<li>" + x + "</li>").join("")}</ul><button data-open="services">Dịch vụ →</button>`)}
  ${modal("services", "Dịch vụ", b.services.map((s) => `<button data-service="${s}">${s}　↗</button>`).join(""))}
- ${modal("project", "Dự án", `<small></small><div class="art" aria-live="polite"></div><p></p><div class="actions"><button id="prev">← Trước</button><button id="next">Tiếp →</button><button data-open="contact">${b.cta}</button></div>`)}
+ ${modal("project", "Dự án", `<small></small><div class="art" aria-live="polite"></div><p></p>${b.more ? `<details><summary>${b.more}</summary><p></p></details>` : ""}<div class="actions"><button id="prev">← Trước</button><button id="next">Tiếp →</button><button data-open="contact">${b.cta}</button></div>`)}
  ${modal("contact", b.cta, `<form><label>Lời nhắn<textarea required rows="4"></textarea></label><small>Bản thử · Không gửi thư</small><p role="status"></p><button>Lưu nháp</button></form>`)}
  <script>
  const one=s=>document.querySelector(s),work=${JSON.stringify(b.work)},gallery=${b.id === "P07"},area=one('textarea'),note=one('[role=status]');
@@ -168,6 +278,8 @@ export function wireframe(b, { layout, projects, typography, reference }) {
  one('#t-project').textContent=title;
  one('#project small').textContent=tag;
  one('#project p').textContent=desc;
+ const extra=one('#project details');
+ if(extra){extra.open=false;extra.querySelector("p").textContent=work[index][3]}
  const art=one('#project .art');art.style.setProperty('--angle',(25+index*44+image*35)+'deg');
  art.textContent=gallery?'Ảnh '+(image+1)+' / 4':'Dự án '+(index+1)+' / '+work.length;
  }

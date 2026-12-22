@@ -23,6 +23,8 @@
 
 ## Nhật ký
 
+- 2026-12-23 · [Portfolio Academy · P10–P12](training/portfolio.md) và [hướng dẫn chuyển phiên AI](training/portfolio-handoff.md). Đã đối chiếu P07–P09 trước học, cập nhật bộ xếp hạng cục bộ từ 10 hồ sơ. Đảo vị trí phương án riêng theo vùng, bổ sung chi tiết theo mục tiêu từng đề và chỉnh trạng thái rê chuột trên nền tối. Đã lưu dự đoán vòng năm riêng. Khi nhận phiếu P10, đọc data/academy/portfolio/HANDOFF.md, đối chiếu trước học rồi dùng đủ lịch sử còn quyền để chuẩn bị P13–P15. Chưa dùng thêm NHUB hoặc triển khai.
+
 - 2026-12-22 · [Portfolio Academy · P07–P09](training/portfolio.md). Giữ thanh điều hướng sáu mục và khung chân dung trong mọi phương án, rút gọn giới thiệu, cho mở chi tiết và lưu nháp minh họa. Đo thêm vị trí chân dung so với tiêu đề. Học lại từ bảy hồ sơ có quyền. Dự đoán ba bài mới đã lưu riêng trước khi chấm. Bước kế tiếp là đối chiếu phiếu P07 với dự đoán đã giữ, đánh giá ảnh hưởng của lựa chọn bố cục rồi mới đưa nhãn mới vào học. Chưa dùng thêm NHUB hoặc triển khai công khai.
 
 - 2026-12-22 · [Portfolio Academy · vòng ba](training/portfolio.md). Đã đối chiếu dự đoán lưu trước khi chấm P04–P06, học lại ba vùng trên bảy hồ sơ và kiểm tra chéo từng hồ sơ. Bổ sung truy xuất riêng thanh điều hướng và khung chân dung theo thuộc tính của mẫu đã chọn. Áp dụng ở bản xem lại, giữ nguyên dữ liệu A/B/C và loại chân dung khi đề bài cấm. Liên hệ chỉ lưu nháp trong phiên. Giao diện hẹp suy ra từ ảnh máy tính. Chưa gọi thêm NHUB hay triển khai công khai. Tiếp theo cần kiểm tra thêm hồ sơ thiên về ảnh để đánh giá khả năng chuyển gu.

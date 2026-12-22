@@ -1,5 +1,7 @@
 # Forma Academy · Portfolio 01
 
+Nếu đã có phiếu, đọc [hướng dẫn tiếp tục](portfolio-handoff.md) và bàn giao riêng trước khi chạy. Lệnh không kèm phiếu dưới đây chỉ dành cho khởi tạo, có thể ghi đè kết quả đang dùng.
+
 Mở tại máy cục bộ bằng Node 24, pnpm 11 và Edge. Từ gốc kho đã cài phụ thuộc, chạy lần lượt
 
 ~~~sh
@@ -59,4 +61,10 @@ Mở `data/academy/portfolio/showcase.html`. Chọn P07 nhiếp ảnh gia, P08 n
 - Mở Về tôi, Kỹ năng, Dịch vụ và chọn một dịch vụ. Liên hệ hỗ trợ lưu nháp theo từng dịch vụ hoặc dự án trong bản đang xem. Đổi phương án hoặc tải lại sẽ mất nháp. Không gửi thư, không kết nối nghiệp vụ.
 - Chấm đủ ba bài rồi lưu portfolio-votes-P07.json. Giữ dự đoán cục bộ trước khi chấm, đối chiếu theo mã bài và vùng. Chỉ sau đó mới chạy training/portfolio.mjs với cả ba phiếu có quyền, một phiếu cuối mỗi vòng. Không gộp dự đoán hoặc bản phối thành nhãn.
 
-Kiểm thử Portfolio hiện bao phủ 243 tổ hợp trên chín đề. Bộ xếp hạng bổ sung khoảng cách có dấu giữa tâm khung chân dung và tiêu đề, chuẩn hóa theo chiều rộng màn hình. Đặc trưng này giúp phân biệt bố cục phản chiếu. Cần đo trên phiếu mới để kết luận tác động đến độ khớp.
+Kiểm thử Portfolio ở vòng bốn bao phủ 243 tổ hợp trên chín đề. Bộ xếp hạng bổ sung khoảng cách có dấu giữa tâm khung chân dung và tiêu đề, chuẩn hóa theo chiều rộng màn hình. Đặc trưng này giúp phân biệt bố cục phản chiếu. Cần đo trên phiếu mới để kết luận tác động đến độ khớp.
+
+## Vòng năm · P10–P12
+
+Mở `data/academy/portfolio/practice.html`. Tìm ý tưởng bìa Mùa nước, cách xử lý ca trùng trong Lịch ca và vai trò của đạo diễn trong Bến cuối. Mở từng dự án và thử liên hệ mô phỏng. Dùng các phương án A/B/C để chấm độc lập bố cục, cách xem dự án và kiểu chữ. Có thể xem D để kiểm tra bản phối.
+
+Chấm đủ 3/3 trong cùng lần mở, chọn cho phép học cục bộ nếu đồng ý và tải một phiếu portfolio-votes-P10.json. Đối chiếu dự đoán đã khóa trước khi thêm phiếu thứ tư. Xem lệnh đầy đủ trong `data/academy/portfolio/HANDOFF.md` trên máy dự án. Kiểm thử riêng bao phủ 324 tổ hợp của 12 đề ở bốn độ rộng.

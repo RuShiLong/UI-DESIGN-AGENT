@@ -333,11 +333,25 @@ export function wireframe(b, { layout, projects, typography, reference }) {
   const parts = b.name.split(" "),
     last = parts.pop(),
     first = parts.join(" ");
-  const nav = `<header><a class="logo" href="#home">${last}.</a><nav aria-label="Điều hướng"><a href="#home">Trang đầu</a><button class="cta" data-open="about">Về tôi</button><button class="cta" data-open="services">Dịch vụ</button><a href="#work">Dự án</a><button class="cta" data-open="skills">Kỹ năng</button><button class="cta" data-open="contact">Liên hệ</button></nav></header>`;
-  const portrait = `<aside class="photo">${reference.figure}<strong>◫　${b.badges[0]}</strong><strong>◇　${b.badges[1]}</strong></aside>`;
-  const info = `<div class="info"><small>${b.role}</small><h1>${first} ${typography === 2 ? "<em>" + last + "</em>" : last}.</h1><p>${b.bio}</p><div class="actions"><a class="pill" href="#work">Xem dự án ↓</a><button data-open="contact">${b.cta} ↗</button></div></div>`;
+  const creative = Array.isArray(b.sections);
+  const nav = creative
+    ? `<header><a class="logo" href="#home">${last}.</a><nav aria-label="Điều hướng"><a href="#home">Trang đầu</a>${b.sections
+        .filter(([kind]) => kind === "intro" || kind === "work")
+        .map(
+          ([kind, title]) =>
+            `<a href="#${kind}">${kind === "intro" ? "Về tôi" : title}</a>`,
+        )
+        .join(
+          "",
+        )}${b.services.length ? '<button class="cta" data-open="services">Dịch vụ</button>' : ""}${b.skills.length ? '<button class="cta" data-open="skills">Kỹ năng</button>' : ""}<button class="cta" data-open="contact">Liên hệ</button></nav></header>`
+    : `<header><a class="logo" href="#home">${last}.</a><nav aria-label="Điều hướng"><a href="#home">Trang đầu</a><button class="cta" data-open="about">Về tôi</button><button class="cta" data-open="services">Dịch vụ</button><a href="#work">Dự án</a><button class="cta" data-open="skills">Kỹ năng</button><button class="cta" data-open="contact">Liên hệ</button></nav></header>`;
+  const portrait =
+    b.portrait === false
+      ? ""
+      : `<aside class="photo">${reference.figure}<strong>◫　${b.badges[0]}</strong><strong>◇　${b.badges[1]}</strong></aside>`;
+  const info = `<div class="info"><small>${b.role}</small><h1>${first} ${typography === 2 ? "<em>" + last + "</em>" : last}.</h1><p>${b.bio}</p><div class="actions"><a class="pill" href="#work">${creative ? b.sections.find(([k]) => k === "work")[1] + (b.sections.findIndex(([k]) => k === "work") < b.sections.findIndex(([k]) => k === "intro") ? " ↑" : " ↓") : "Xem dự án ↓"}</a><button data-open="contact">${b.cta} ↗</button></div></div>`;
   const shortcuts =
-    layout === 2
+    layout === 2 && (!creative || b.work.length > 1)
       ? `<nav class="index" aria-label="Chọn nhanh">${b.work.map(([title], i) => `<button data-project="${i}">0${i + 1}　${title} ↗</button>`).join("")}</nav>`
       : "";
   const cards = b.work
@@ -346,9 +360,30 @@ export function wireframe(b, { layout, projects, typography, reference }) {
         `<article><button class="card" data-project="${i}"><span class="art" aria-hidden="true" style="--angle:${25 + i * 44}deg">${b.id === "P07" ? "Bộ ảnh" : b.id === "P08" ? "Giao diện" : b.asset || "Công trình"} / 0${i + 1}</span><span class="caption"><span>${title}</span><span>${tag}　↗</span></span></button></article>`,
     )
     .join("");
+  const intro = `<section id="intro" class="hero intro${portrait ? "" : " plain"}">${layout === 1 ? portrait + info : info + portrait}</section>${shortcuts}`;
+  const sections = b.sections || [
+    ["intro"],
+    ["work", b.id === "P07" ? "Bộ ảnh" : "Dự án chọn lọc"],
+  ];
+  const content = sections
+    .map(([kind, title, items], i) => {
+      if (kind === "intro") return intro;
+      if (kind === "work")
+        return `<section id="work">${creative && i === 0 ? `<small>${b.name}　/　${b.role}</small>` : ""}<h2>${title}</h2><div class="grid">${cards}</div></section>`;
+      const rows = items
+        .map(([label, body], j) =>
+          kind === "faq"
+            ? `<details><summary>${label}</summary><p>${body}</p></details>`
+            : `<div>${kind === "steps" ? "<small>0" + (j + 1) + "</small>" : ""}<h3>${label}</h3><p>${body}</p></div>`,
+        )
+        .join("");
+      return `<section class="chapter ${kind}"><div><small>0${i + 1}　/　${b.name}</small><h2>${title}</h2></div><div class="rows">${rows}</div></section>`;
+    })
+    .join("");
   const modal = (id, title, body) =>
     `<dialog id="${id}" aria-labelledby="t-${id}"><button class="close" aria-label="Đóng">×</button><h2 id="t-${id}">${title}</h2>${body}</dialog>`;
   return `<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${b.name} · ${b.role}</title><style>
+ ${creative && b.work.length === 1 ? "#project #prev,#project #next{display:none}" : ""}
  *{box-sizing:border-box} body{margin:0;background:#090909;color:white;font:16px/1.55 Arial;overflow-wrap:anywhere}
  ${reference.navigation}
  ${reference.portrait}
@@ -380,11 +415,36 @@ export function wireframe(b, { layout, projects, typography, reference }) {
  dialog .art{margin:16px 0}dialog li{margin:10px 0}textarea{display:block;width:100%;margin:12px 0;padding:12px;font:inherit;border-radius:12px}
  #services button:not(.close){width:100%;margin:5px 0;justify-content:space-between}
  @media(max-width:720px){.hero{grid-template-columns:1fr;gap:30px}.hero .photo{width:min(76%,212px)}.info{grid-row:1}.grid{grid-template-columns:1fr}.actions>*{flex:auto;padding:10px}.caption{gap:6px}.index button{padding:10px}h1{font-size:clamp(50px,14vw,90px)}}
- </style><body id="home"${reference.external ? " inert" : ""}>${nav}<main><section class="hero intro">${layout === 1 ? portrait + info : info + portrait}</section>${shortcuts}
- <section id="work"><h2>${b.id === "P07" ? "Bộ ảnh" : "Dự án chọn lọc"}</h2><div class="grid">${cards}</div></section></main>
+ ${
+   creative
+     ? `
+ #work article:only-child{grid-column:1/-1}
+ #work article:only-child .art{aspect-ratio:3}
+
+ main>.hero.plain{display:block}.plain .info p{max-width:60ch}.plain h1{max-width:15ch}
+ main>section:first-child:not(.hero){padding-top:clamp(40px,6vw,92px);border:0}
+ main>section:first-child:not(.hero) h2{font-size:clamp(40px,6vw,92px);letter-spacing:-.045em}
+ main>section:not(:first-child){border-top:1px solid #383838}
+ .chapter{padding:clamp(36px,5vw,76px) 0}
+ .chapter h3{font:500 clamp(19px,2.1vw,32px)/1.2 Arial;margin:12px 0;letter-spacing:-.035em}
+ .chapter p{margin:10px 0 18px;max-width:62ch}
+ .cards .rows,.steps .rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:20px}
+ .cards .rows>div{padding:22px;border-radius:14px;background:#191919}
+ .steps .rows>div,.split .rows>div,.timeline .rows>div{border-top:1px solid #505050;padding:16px 0}
+ .steps .rows small{display:inline-flex;border:1px solid #777;width:40px;height:40px;align-items:center;justify-content:center;border-radius:50%}
+ .timeline .rows>div{display:grid;grid-template-columns:1fr 2fr;gap:24px}
+ .note{background:#ecece8;color:#151515;padding:clamp(20px,4vw,64px);border-radius:18px;margin:32px 0}
+ .note p,.note small{color:#343434}.note h3{font-family:Georgia,serif}
+ .faq details{margin:0}.faq summary{border-top:0;padding:20px 0}
+ @media(min-width:721px){.chapter.split,.chapter.faq{display:grid;grid-template-columns:2fr 3fr;gap:5vw}}
+ @media(max-width:720px){.timeline .rows>div{display:block}.chapter h2{font-size:34px}}
+ `
+     : ""
+ }
+ </style><body id="home"${reference.external ? " inert" : ""}>${nav}<main>${content}</main>
  <footer><button data-open="contact">${b.cta} ↗</button><a class="pill" href="#home">Lên đầu ↑</a></footer>
  ${modal("about", b.name, `<p>${b.role} · ${b.bio}</p><button data-open="skills">Xem kỹ năng →</button>`)}
- ${modal("skills", "Kỹ năng", `<ul>${b.skills.map((x) => "<li>" + x + "</li>").join("")}</ul><button data-open="services">Dịch vụ →</button>`)}
+ ${modal("skills", "Kỹ năng", `<ul>${b.skills.map((x) => "<li>" + x + "</li>").join("")}</ul>${b.services.length ? '<button data-open="services">Dịch vụ →</button>' : ""}`)}
  ${modal("services", "Dịch vụ", b.services.map((s) => `<button data-service="${s}">${s}　↗</button>`).join(""))}
  ${modal("project", "Dự án", `<small></small><div class="art" aria-live="polite"></div><p></p>${b.more ? `<details><summary>${b.more}</summary><p></p></details>` : ""}<div class="actions"><button id="prev">← Trước</button><button id="next">Tiếp →</button><button data-open="contact">${b.cta}</button></div>`)}
  ${modal("contact", b.cta, `<form><label>Lời nhắn<textarea required rows="4"></textarea></label><small>Bản thử · Không gửi thư</small><p role="status"></p><button>Lưu nháp</button></form>`)}

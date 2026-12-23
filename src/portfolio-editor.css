@@ -143,3 +143,57 @@
     padding: 14px;
   }
 }
+.pf-mode {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 6px 0 10px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.pf-mode label {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+}
+.pf-mode input {
+  accent-color: #aadb79;
+  width: 17px;
+  height: 17px;
+}
+.pf-mode span {
+  color: inherit;
+  opacity: 0.8;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.pf-order {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+.pf-order b {
+  flex: 1;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.pf-order button {
+  padding: 6px 10px;
+}
+.pf-order button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.pf-editor .pf-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pf-editor .pf-switch input {
+  width: 17px;
+  margin: 0;
+}

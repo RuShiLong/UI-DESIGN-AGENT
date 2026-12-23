@@ -1,3 +1,4 @@
+import { fitIntent } from "./portfolio-intent.mjs";
 import { variants, combine } from "./variants.mjs";
 export { variants, combine };
 import { promptPage } from "./prompt.mjs";
@@ -292,6 +293,7 @@ async function main() {
     .filter((_, i) => samples.length > 1);
   await save("features.json", options);
   await save("model.json", model);
+  await save("intent.json", fitIntent(samples));
   await save("validation.json", validation);
   const personal = {},
     predictions = {};

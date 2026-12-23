@@ -1,6 +1,6 @@
 export const prices = { google: [3, 15], openai: [0.75, 4.5] };
 export const nhubModel = "claude-opus-5.5-high";
-export async function nhubAgent(key, text, images) {
+export async function nhubAgent(key, text, images, timeoutMs = 180000) {
   const content = images.length
     ? [
         { type: "text", text },
@@ -10,7 +10,7 @@ export async function nhubAgent(key, text, images) {
   const r = await fetch("https://api.nhubcode.io.vn/v1/chat/completions", {
     method: "POST",
     redirect: "error",
-    signal: AbortSignal.timeout(180000),
+    signal: AbortSignal.timeout(timeoutMs),
     headers: {
       "Content-Type": "application/json",
       Authorization: "Bearer " + key,

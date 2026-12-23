@@ -540,21 +540,29 @@ function App() {
   const blockWireframes = allWireframes.filter((w) => w.format === "blocks");
   const blockTemplates = allTemplates.filter((t) => t.format === "blocks");
 
-  function handleWireframeStart() {
-    if (me.portfolio && portfolioIntent(prompt)) {
-      run(async () => {
-        const brief = prompt.trim();
-        const result = await api("portfolio", { prompt: brief });
-        const p = portfolioProject(brief, result);
-        if (files.length) p.refs = files.flatMap((f) => f.frames);
-        await save(p);
-        await refresh();
-        open(p);
-        setWirePickerOpen(false);
-        setFiles([]);
-        setPrompt("");
-        setMenu("");
-      }, "Đang dựng Portfolio theo các lựa chọn đã học…");
+  function handleWireframeStart(useAI = false) {
+    if (busy) return;
+    const creative = useAI === true && me.portfolioAI;
+    if (creative && !prompt.trim()) return msg("Hãy mô tả Portfolio bạn cần.");
+    if (me.portfolio && (creative || portfolioIntent(prompt))) {
+      run(
+        async () => {
+          const brief = prompt.trim();
+          const result = await api("portfolio", { prompt: brief, creative });
+          const p = portfolioProject(brief, result);
+          if (files.length) p.refs = files.flatMap((f) => f.frames);
+          await save(p);
+          await refresh();
+          open(p);
+          setWirePickerOpen(false);
+          setFiles([]);
+          setPrompt("");
+          setMenu("");
+        },
+        creative
+          ? "Forma đang thiết kế từng phần qua NHUB. Có thể mất vài phút, vui lòng giữ tab này mở…"
+          : "Đang dựng Portfolio theo các lựa chọn đã học…",
+      );
       return;
     }
     if (prompt.trim() || files.length > 0) {

@@ -38,6 +38,7 @@ export default function HomeView({
   onAddTemplate,
   inputRef,
 }) {
+  const [creative, setCreative] = useState(false);
   const [startMode, setStartMode] = useState("wire"); // "wire" | "quick"
   const [topicId, setTopicId] = useState("all");
   const [sort, setSort] = useState("featured");
@@ -120,7 +121,7 @@ export default function HomeView({
 
   function handleSubmit() {
     if (startMode === "wire") {
-      onWireframeStart();
+      onWireframeStart(me.portfolioAI && creative);
     } else {
       onQuickStart();
     }
@@ -158,13 +159,33 @@ export default function HomeView({
             }}
           />
 
+          {me.portfolioAI && startMode === "wire" && (
+            <div className="pf-mode">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={creative}
+                  onChange={(e) => setCreative(e.target.checked)}
+                />{" "}
+                Portfolio AI · Sáng tạo
+              </label>
+              {creative && (
+                <span>
+                  Nhấn gửi để phân tích mô tả qua NHUB, có dùng token. Chỉ gửi
+                  văn bản, giữ phiếu và tệp trên máy.
+                </span>
+              )}
+            </div>
+          )}
           {me.portfolio && startMode === "wire" && !prompt && (
             <button
               type="button"
               className="portfolio-example"
               onClick={() => {
                 setPrompt(
-                  "Tạo portfolio Frontend Developer, tên Minh An, với 3 dự án.",
+                  creative
+                    ? "Tôi là Vân Lam, phục chế sách cổ. Cho bảo tàng xem hai tác phẩm trước, rồi quy trình thẩm định, cuối cùng mới giới thiệu tôi. Tôi không muốn xuất hiện trong ảnh."
+                    : "Tạo portfolio Frontend Developer, tên Minh An, với 3 dự án.",
                 );
                 inputRef.current?.focus();
               }}
@@ -245,9 +266,13 @@ export default function HomeView({
 
             <div className="ai-chat-right">
               <span className="chat-status-tag">
-                {me.portfolio && startMode === "wire" && portfolioIntent(prompt)
-                  ? "Portfolio · Đã học cục bộ"
-                  : me.model || "Chế độ cục bộ"}
+                {me.portfolioAI && creative && startMode === "wire"
+                  ? "Portfolio AI"
+                  : me.portfolio &&
+                      startMode === "wire" &&
+                      portfolioIntent(prompt)
+                    ? "Portfolio · Đã học cục bộ"
+                    : me.model || "Chế độ cục bộ"}
               </span>
               <button
                 type="button"
@@ -262,6 +287,9 @@ export default function HomeView({
                     ? "Dựng khung trắng đen"
                     : "Mở mẫu phù hợp"
                 }
+                disabled={Boolean(
+                  creative && startMode === "wire" && !prompt.trim(),
+                )}
                 onClick={handleSubmit}
               >
                 <ArrowUp size={17} strokeWidth={2.2} />

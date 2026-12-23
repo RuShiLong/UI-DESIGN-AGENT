@@ -23,6 +23,8 @@
 
 ## Nhật ký
 
+- 2026-12-23 · [Portfolio AI trên web chính](training/portfolio.md). Thêm chế độ Sáng tạo do người dùng chọn. NHUB lập cấu trúc từ văn bản. Bộ học cục bộ chọn phần còn mở theo mục tiêu, bỏ các nhãn không tương thích giữa các vòng. Editor sửa và sắp xếp mục, bật tắt chân dung. Đã thử đề ngoài kho nghề, một lượt quá thời gian cần đối soát, một lượt trả đúng thứ tự và yêu cầu ẩn hình. Tách dữ liệu riêng khỏi Git. Bước tiếp là thu đánh giá P13–P15 và kiểm tra độ phù hợp trên đề mới trước khi hiệu chỉnh. Chưa triển khai công khai.
+
 - 2026-12-23 · [Portfolio trong trang chính Forma](training/portfolio.md). Ở chế độ Dựng khung trước, máy cục bộ có FORMA_PORTFOLIO=1 đọc bộ xếp hạng đã học, ưu tiên vùng được yêu cầu, lưu dự án và cho sửa, xem điện thoại, tải ZIP. Đã thử luồng chính ở 4178 với SQLite riêng. Không chuyển phiếu vào web hoặc dùng API tính phí. Kiểm thử Dashboard vẫn dừng ở thông báo lưu đơn 1078.
 
 - 2026-12-23 · [Portfolio Academy · P13–P15 và web thử prompt](training/portfolio.md). Đối chiếu các bài đủ lựa chọn trước khi học, giữ trống bài thiếu. Bộ xếp hạng có 12 hồ sơ. Đã lưu riêng dự đoán vòng sáu, kiểm tra phiếu P13 trước khi học tiếp. Trang thử dùng từ khóa và xếp hạng cục bộ, chỉ phục vụ hai trang trên máy. Không gọi NHUB hoặc triển khai công khai.

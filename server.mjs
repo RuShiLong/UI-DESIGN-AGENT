@@ -13,6 +13,16 @@ const local =
   ["127.0.0.1", "localhost", "::1"].includes(host) && !env.INVITE_CODE;
 if (!local && !env.INVITE_CODE) throw Error("INVITE_CODE required");
 const portfolioEnabled = local && env.FORMA_PORTFOLIO === "1";
+const creativeLimit = Math.min(
+  Number(env.AI_BUDGET_TOKENS),
+  Number(env.PORTFOLIO_AI_LIMIT || 150000),
+);
+const creativeEnabled =
+  portfolioEnabled &&
+  env.FORMA_PORTFOLIO_AI === "1" &&
+  !!env.NHUB_API_KEY &&
+  Number.isSafeInteger(creativeLimit) &&
+  creativeLimit > 0;
 const secure = env.SECURE_COOKIE === "1";
 
 const store = await createStore(env);
@@ -110,6 +120,7 @@ api.get("/me", async (req, res) => {
     model: enabled ? (tokenMode ? nhubModel : model) : null,
     limit,
     portfolio: portfolioEnabled,
+    portfolioAI: creativeEnabled,
     dbEngine: store.engine,
   });
 });
@@ -175,6 +186,19 @@ if (portfolioEnabled)
     const { generatePortfolio } =
       await import("./training/portfolio-project.mjs");
     try {
+      if (req.body.creative === true) {
+        check(creativeEnabled, "Chưa bật Portfolio AI trên máy chủ.", 503);
+        const { creativePortfolio } =
+          await import("./training/creative-portfolio.mjs");
+        return res.json(
+          await creativePortfolio({
+            prompt,
+            store,
+            key: env.NHUB_API_KEY,
+            limit: creativeLimit,
+          }),
+        );
+      }
       res.json(await generatePortfolio(prompt));
     } catch (error) {
       if (error.code !== "ENOENT") throw error;

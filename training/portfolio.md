@@ -97,3 +97,30 @@ Mở [trang chính](http://127.0.0.1:4178/), giữ **Dựng khung trước**, b�
 Chỉ bật trong chế độ local trên máy cá nhân. Mỗi lần dựng, máy chủ đọc trọng số và đặc trưng của nhóm nghề tương ứng. Từ khóa chọn hồ sơ mẫu, tên, giới thiệu sau “Bio:”, số dự án từ 1 đến 4 và các vùng được chỉ định. Khi thiếu dự đoán, lấy phương án A cho vùng đó. Tệp đính kèm chỉ lưu tham khảo. Không lấy dự án sinh ra làm nhãn huấn luyện. Các mẫu trùng đề chấm có thể ảnh hưởng đánh giá nếu xem trước.
 
 Chạy node tests/portfolio-main-smoke.mjs để kiểm tra trong phiên trình duyệt thử riêng. Kiểm tra thêm pnpm test, node tests/portfolio-smoke.mjs và kiểm thử chung với biến URL trỏ đến máy chủ đang thử.
+
+## Portfolio AI · Sáng tạo
+
+Sau khi chạy lại lệnh học với toàn bộ phiếu còn quyền theo HANDOFF.md, kiểm tra intent.json trong thư mục Academy riêng. Máy chủ đọc tệp này mỗi lượt. Khi chạy thử nội bộ, đặt khóa NHUB và AI_BUDGET_TOKENS trong .env của máy. Chạy từ gốc kho trên máy cá nhân sau khi build.
+
+~~~powershell
+$env:HOST='127.0.0.1'
+$env:PORT='4179'
+$env:DB_ENGINE='sqlite'
+$env:DB_PATH='data/forma-portfolio-local.sqlite'
+$env:MODEL_PROVIDER='disabled'
+$env:FORMA_PORTFOLIO='1'
+$env:FORMA_PORTFOLIO_AI='1'
+$env:PORTFOLIO_AI_LIMIT='150000'
+$env:SECURE_COOKIE='0'
+node --env-file=.env server.mjs
+~~~
+
+Mở [trang chính](http://127.0.0.1:4179/), chọn Dựng khung trước, bật Portfolio AI · Sáng tạo rồi gửi mô tả. Chế độ này dùng NHUB riêng, không bật các lệnh AI khác. Chỉ nội dung gõ cùng chỉ dẫn tạo trang được gửi đi. Không nhập thông tin riêng chưa được phép chia sẻ. Phiếu, trọng số, lịch sử và ảnh đính kèm không được gửi. Khi bỏ chọn, prompt Portfolio dùng lại luồng cục bộ.
+
+Mô hình ngôn ngữ dự đoán mục tiêu, viết nội dung và lên thứ tự 2–8 mục với 1–8 dự án. Ngoài giới thiệu và tác phẩm còn có các bước, dòng thời gian, cột nội dung, hỏi đáp, đoạn dẫn và ghi chú. Bộ dựng giới hạn kiểu, kiểm tra dữ liệu và hiển thị văn bản đã mã hóa. Kiểm tra kỹ số liệu, kinh nghiệm và hứa hẹn thương mại do AI soạn trước khi chia sẻ. Liên hệ là mô phỏng.
+
+Hàm fitIntent trong [portfolio-intent.mjs](portfolio-intent.mjs) học phân bố lựa chọn theo ba mục tiêu do nhóm phát triển phân loại từ đề. Chuyển A/B/C về chỉ số thiết kế trước khi đếm. Bỏ 001 vì mã khác, chỉ dùng bố cục từ P07, giữ dự án và kiểu chữ tương thích từ P01. Làm trơn nhóm nhỏ theo phân bố chung. Lựa chọn tường minh ưu tiên hơn gu dự đoán. Khi hòa dùng phương án cơ sở. Đây là học lựa chọn cục bộ và suy luận qua API, chưa tinh chỉnh mô hình ngôn ngữ.
+
+Giới hạn dùng chung cho các phiên trên cùng cơ sở dữ liệu là số nhỏ hơn giữa AI_BUDGET_TOKENS và PORTFOLIO_AI_LIMIT. Dự phòng nguyên tử trong token_usage với uid 0. Hạch toán theo usage nếu có, giữ dự phòng khi thiếu usage hay quá thời gian. Không tự gọi lại. Số hạch toán nội bộ khác số dư thật, cần đối soát riêng với NHUB. Không dùng đồng thời với tác vụ khác dùng cùng khóa khi đo phí.
+
+Chạy node tests/creative-main-smoke.mjs để kiểm tra UI bằng phản hồi mô phỏng. Đặt PORTFOLIO_REPLAY đến phản hồi thử nghệ nhân làm đàn nếu có để kiểm tra lại không phát sinh phí. Các kiểm thử tự động không gọi NHUB.

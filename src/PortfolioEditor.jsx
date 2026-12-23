@@ -45,6 +45,11 @@ export default function PortfolioEditor({ initial, save, run, msg, exit }) {
   function change(key, value) {
     update({ brief: { ...b, [key]: value } });
   }
+  function patchSections(fn) {
+    const rows = structuredClone(b.sections);
+    fn(rows);
+    change("sections", rows);
+  }
   const render = (standalone) =>
     wireframe(b, {
       ...choice,
@@ -109,6 +114,21 @@ export default function PortfolioEditor({ initial, save, run, msg, exit }) {
         <aside>
           <small>FORMA　/　PORTFOLIO</small>
           <h2>Khung sườn</h2>
+          {b.sections && (
+            <>
+              <small>
+                PORTFOLIO AI ·{" "}
+                {p.portfolio.usage
+                  ? p.portfolio.usage + " token"
+                  : "Chưa có số token thực tế"}
+              </small>
+              <p>{p.portfolio.reason}</p>
+              <p>
+                Nội dung AI là bản nháp. Kiểm tra kinh nghiệm, khách hàng và cam
+                kết dịch vụ trước khi chia sẻ.
+              </p>
+            </>
+          )}
           <p>
             {count} hồ sơ đã học · {learned.length}/3 vùng do Forma chọn ban
             đầu.
@@ -142,7 +162,87 @@ export default function PortfolioEditor({ initial, save, run, msg, exit }) {
               </select>
             </label>
           ))}
-          <h3>Nội dung mẫu</h3>
+          {b.sections && (
+            <>
+              <label className="pf-switch">
+                <input
+                  type="checkbox"
+                  checked={b.portrait}
+                  onChange={(e) =>
+                    update({
+                      brief: {
+                        ...b,
+                        portrait: e.target.checked,
+                        badges:
+                          b.badges.length === 2
+                            ? b.badges
+                            : ["Portfolio", b.role],
+                      },
+                    })
+                  }
+                />
+                Khung chân dung
+              </label>
+              <h3>Thứ tự trang</h3>
+              {b.sections.map(([kind, title, rows], i) => (
+                <div key={i}>
+                  <div className="pf-order">
+                    <b>
+                      {i + 1}. {kind === "intro" ? "Giới thiệu" : title}
+                    </b>
+                    {[-1, 1].map((d) => (
+                      <button
+                        key={d}
+                        aria-label={(d < 0 ? "Đưa lên " : "Đưa xuống ") + title}
+                        disabled={!b.sections[i + d]}
+                        onClick={() =>
+                          patchSections((a) => {
+                            [a[i], a[i + d]] = [a[i + d], a[i]];
+                          })
+                        }
+                      >
+                        {d < 0 ? "↑" : "↓"}
+                      </button>
+                    ))}
+                  </div>
+                  {kind !== "intro" && (
+                    <details>
+                      <summary>Sửa mục {i + 1}</summary>
+                      <label>
+                        Tiêu đề
+                        <input
+                          value={title}
+                          maxLength={100}
+                          onChange={(e) =>
+                            patchSections((a) => {
+                              a[i][1] = e.target.value;
+                            })
+                          }
+                        />
+                      </label>
+                      {rows.map((pair, j) =>
+                        pair.map((value, k) => (
+                          <label key={j + "-" + k}>
+                            {k ? "Nội dung" : "Nhãn"} {j + 1}
+                            <textarea
+                              value={value}
+                              maxLength={320}
+                              onChange={(e) =>
+                                patchSections((a) => {
+                                  a[i][2][j][k] = e.target.value;
+                                })
+                              }
+                            />
+                          </label>
+                        )),
+                      )}
+                    </details>
+                  )}
+                </div>
+              ))}
+            </>
+          )}
+          <h3>{b.sections ? "Nội dung Portfolio" : "Nội dung mẫu"}</h3>
           {Object.entries({
             name: "Họ tên",
             role: "Nghề nghiệp",
@@ -167,6 +267,48 @@ export default function PortfolioEditor({ initial, save, run, msg, exit }) {
               )}
             </label>
           ))}
+          {b.sections &&
+            Object.entries({
+              badges: "Nhãn chân dung",
+              skills: "Kỹ năng",
+              services: "Dịch vụ",
+              asset: "Nhãn ảnh",
+              more: "Nhãn chi tiết",
+            }).map(([key, label]) =>
+              Array.isArray(b[key]) ? (
+                b[key].length > 0 && (
+                  <details key={key}>
+                    <summary>{label}</summary>
+                    {b[key].map((value, i) => (
+                      <label key={i}>
+                        {label} {i + 1}
+                        <input
+                          maxLength={100}
+                          value={value}
+                          onChange={(e) =>
+                            change(
+                              key,
+                              b[key].map((v, j) =>
+                                i === j ? e.target.value : v,
+                              ),
+                            )
+                          }
+                        />
+                      </label>
+                    ))}
+                  </details>
+                )
+              ) : (
+                <label key={key}>
+                  {label}
+                  <input
+                    value={b[key]}
+                    maxLength={60}
+                    onChange={(e) => change(key, e.target.value)}
+                  />
+                </label>
+              ),
+            )}
           {b.work.map((work, i) => (
             <details key={i}>
               <summary>

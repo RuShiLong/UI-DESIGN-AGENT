@@ -198,8 +198,129 @@ export const practice = [
     ],
   },
 ];
+export const fieldwork = [
+  {
+    id: "P13",
+    role: "Nhà thiết kế thương hiệu",
+    name: "Quỳnh Anh",
+    goal: "Tìm bộ nhận diện Mộc, xem cách dùng logo trên bao bì và hỏi báo giá.",
+    bio: "Tôi thiết kế nhận diện và bao bì cho thương hiệu Việt.",
+    cta: "Hỏi báo giá",
+    badges: ["Nhận diện", "Bao bì"],
+    skills: ["Chữ vẽ tay", "Dàn trang", "In ấn"],
+    services: ["Thiết kế logo", "Hệ nhận diện", "Bao bì"],
+    asset: "Ứng dụng",
+    more: "Cách triển khai",
+    work: [
+      [
+        "Phố",
+        "Cà phê",
+        "Bộ chữ lấy nét từ biển hiệu cũ.",
+        "Tôi tách chữ thành con dấu dùng trên cốc giấy.",
+      ],
+      [
+        "Mộc",
+        "Trà",
+        "Tôi thiết kế nhận diện cho ba dòng trà.",
+        "Logo dập chìm trên nắp hộp, tên trà nằm trên đai giấy thay được.",
+      ],
+      [
+        "Gốm",
+        "Thủ công",
+        "Con dấu cho xưởng gốm.",
+        "Nét đơn giữ được hình khi nung.",
+      ],
+      [
+        "Lúa",
+        "Thực phẩm",
+        "Nhãn cho gạo hữu cơ.",
+        "Hạt gạo làm cửa sổ nhìn vào túi.",
+      ],
+    ],
+  },
+  {
+    id: "P14",
+    role: "Nhà nghiên cứu UX",
+    name: "Minh Thư",
+    goal: "Tìm nghiên cứu Mua lại, xem bằng chứng dẫn đến thay đổi và mời trao đổi.",
+    bio: "Tôi tìm hiểu vì sao khách hàng bỏ dở giao dịch.",
+    cta: "Mời trao đổi",
+    badges: ["Phỏng vấn", "Usability"],
+    skills: ["Phân tích hành vi", "Điều phối", "Tổng hợp dữ liệu"],
+    services: ["Phỏng vấn", "Thử nghiệm UX", "Đánh giá luồng mua"],
+    asset: "Nghiên cứu",
+    more: "Bằng chứng",
+    work: [
+      [
+        "Đơn đầu",
+        "Thanh toán",
+        "Tôi đề xuất báo phí giao hàng sớm hơn.",
+        "Khách quay lại giỏ để kiểm tra tổng tiền.",
+      ],
+      [
+        "Đổi trả",
+        "Hỗ trợ",
+        "Tôi gom các bước đổi hàng vào một màn hình.",
+        "Người thử phải tra cứu chính sách ở ba nơi.",
+      ],
+      [
+        "Mua lại",
+        "Bán lẻ",
+        "Nhóm đưa nút mua lại vào lịch sử đơn.",
+        "Trong buổi thử, 4 trong 5 người tìm đơn cũ trước khi dùng ô tìm kiếm.",
+      ],
+      [
+        "Điểm hẹn",
+        "Giao hàng",
+        "Tôi đề xuất lưu chỉ dẫn cho tài xế.",
+        "Khách thường gõ lại cùng một ghi chú.",
+      ],
+    ],
+  },
+  {
+    id: "P15",
+    role: "Nhà thiết kế âm thanh",
+    name: "Gia Bảo",
+    goal: "Tìm phim Sương, xem cách tạo âm thanh mưa rồi hỏi lịch hậu kỳ.",
+    bio: "Tôi thu âm hiện trường và dựng âm thanh cho phim ngắn.",
+    cta: "Hỏi lịch",
+    badges: ["Foley", "Hậu kỳ"],
+    skills: ["Thu âm", "Dựng tiếng", "Hòa âm"],
+    services: ["Thu hiện trường", "Thiết kế âm thanh", "Hậu kỳ phim"],
+    asset: "Cảnh phim",
+    more: "Cách tạo âm",
+    work: [
+      [
+        "Sương",
+        "Phim ngắn",
+        "Cảnh mưa được quay trong trường quay.",
+        "Tôi trộn tiếng nước rơi trên mái tôn với mưa nhẹ trên lá.",
+      ],
+      [
+        "Vệt sáng",
+        "Hoạt hình",
+        "Tiếng chuyển động cho nhân vật giấy.",
+        "Tôi vò giấy lụa theo nhịp chân.",
+      ],
+      [
+        "Sóng",
+        "Tài liệu",
+        "Âm thanh bến cá lúc bình minh.",
+        "Tôi thu riêng tiếng dây neo và sóng vỗ.",
+      ],
+      [
+        "Lối về",
+        "Phim ngắn",
+        "Không gian âm thanh của căn nhà cũ.",
+        "Tiếng bản lề gỉ báo hiệu có người trở về.",
+      ],
+    ],
+  },
+];
 export function wireframe(b, { layout, projects, typography, reference }) {
-  const [first, last] = b.name.split(" ");
+  const parts = b.name.split(" "),
+    last = parts.pop(),
+    first = parts.join(" ");
   const nav = `<header><a class="logo" href="#home">${last}.</a><nav aria-label="Điều hướng"><a href="#home">Trang đầu</a><button class="cta" data-open="about">Về tôi</button><button class="cta" data-open="services">Dịch vụ</button><a href="#work">Dự án</a><button class="cta" data-open="skills">Kỹ năng</button><button class="cta" data-open="contact">Liên hệ</button></nav></header>`;
   const portrait = `<aside class="photo">${reference.figure}<strong>◫　${b.badges[0]}</strong><strong>◇　${b.badges[1]}</strong></aside>`;
   const info = `<div class="info"><small>${b.role}</small><h1>${first} ${typography === 2 ? "<em>" + last + "</em>" : last}.</h1><p>${b.bio}</p><div class="actions"><a class="pill" href="#work">Xem dự án ↓</a><button data-open="contact">${b.cta} ↗</button></div></div>`;

@@ -68,3 +68,11 @@ Kiểm thử Portfolio ở vòng bốn bao phủ 243 tổ hợp trên chín đ�
 Mở `data/academy/portfolio/practice.html`. Tìm ý tưởng bìa Mùa nước, cách xử lý ca trùng trong Lịch ca và vai trò của đạo diễn trong Bến cuối. Mở từng dự án và thử liên hệ mô phỏng. Dùng các phương án A/B/C để chấm độc lập bố cục, cách xem dự án và kiểu chữ. Có thể xem D để kiểm tra bản phối.
 
 Chấm đủ 3/3 trong cùng lần mở, chọn cho phép học cục bộ nếu đồng ý và tải một phiếu portfolio-votes-P10.json. Đối chiếu dự đoán đã khóa trước khi thêm phiếu thứ tư. Xem lệnh đầy đủ trong `data/academy/portfolio/HANDOFF.md` trên máy dự án. Kiểm thử riêng bao phủ 324 tổ hợp của 12 đề ở bốn độ rộng.
+
+## Vòng sáu · P13–P15 và web thử prompt
+
+Từ gốc kho, sau khi chạy đúng lệnh học trong bàn giao cục bộ, chạy `node training/portfolio-web.mjs`. Mở [thử prompt](http://127.0.0.1:43815/) hoặc [chấm bài](http://127.0.0.1:43815/cham). Có thể đặt PORTFOLIO_PORT trước khi chạy. Dừng bằng Ctrl+C. Web chỉ đọc hai trang HTML đã tạo, không nhận phiếu hoặc gửi prompt đến dịch vụ ngoài.
+
+Thử “Tạo portfolio kiến trúc sư, tên Minh An.” rồi thêm “ảnh trái, danh sách, serif nghiêng”. Sáu nghề dùng nội dung minh họa P07–P12. Khi tạo prompt.html, Forma xếp hạng từng vùng theo mô hình và đặc trưng của từng nghề. Trình duyệt đọc từ khóa, thay tên và ưu tiên các vùng được chỉ định. Không dùng trang thử này để tính điểm dự đoán trên đề mới.
+
+Trong fieldwork.html, xem cách dùng logo Mộc, bằng chứng UX ở Mua lại và cách tạo tiếng mưa trong Sương. Chấm ba vùng cho từng bài. Từ P10, cần điền hết các ô và đồng ý học cục bộ mới tải được phiếu. Có thể chọn hòa để bỏ qua có chủ ý. Tải portfolio-votes-P13.json khi đủ 3/3. Không suy ra nhãn từ ô bỏ qua.

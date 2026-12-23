@@ -20,6 +20,7 @@ import {
 import {
   showcase,
   practice,
+  fieldwork,
   wireframe as showcaseFrame,
 } from "../training/showcase.mjs";
 import { studio } from "../training/studio.mjs";
@@ -222,9 +223,25 @@ try {
     });
   assert.match(await p.locator(".slot").first().innerText(), /Đổi ảnh/);
   await p.setViewportSize({ width: 1360, height: 900 });
+  await p.goto(new URL("prompt.html", root).href);
+  await f.locator("h1").filter({ hasText: "Minh An" }).waitFor();
+  await p.fill(
+    "#prompt",
+    "Tạo portfolio cho Frontend Developer, tên Lê Hải An, ảnh trái, danh sách, serif nghiêng.",
+  );
+  await p.click("#draw");
+  await f.locator("h1").filter({ hasText: "Lê Hải An" }).waitFor();
+  assert.match(
+    await p.innerText("#summary"),
+    /Ảnh trái · Danh sách · Serif nghiêng/,
+  );
+  await p.selectOption("#size", "390px");
+  await f.locator(".info button").tap();
+  await f.locator("#contact[open]").waitFor();
   for (const [file, batch] of [
     ["showcase.html", showcase],
     ["practice.html", practice],
+    ["fieldwork.html", fieldwork],
   ]) {
     await p.goto(new URL(file, root).href);
     await f.locator(".info .pill").press("Enter");
@@ -244,6 +261,11 @@ try {
     await f.locator('[data-open="about"]').first().press("Enter");
     await f.locator("#about[open]").waitFor();
     await p.keyboard.press("Escape");
+    if (batch === fieldwork) {
+      await p.check("#consent");
+      await p.selectOption("#layout", "0");
+      assert.ok(await p.isDisabled("#export"));
+    }
     for (const b of batch) {
       await p.selectOption("#brief", b.id);
       for (const k of axes) await p.selectOption("#" + k, "1");
@@ -273,7 +295,7 @@ try {
     await p.locator(".info button").click();
     await p.locator("#contact[open]").waitFor();
   }
-  const interactive = [...showcase, ...practice];
+  const interactive = [...showcase, ...practice, ...fieldwork];
   for (const b of interactive)
     for (const i of [0, 1, 2]) {
       await p.goto(new URL(b.id + "-" + i + ".html", root).href);

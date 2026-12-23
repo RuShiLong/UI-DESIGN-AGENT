@@ -1,3 +1,4 @@
+import { promptPage } from "./prompt.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 import { portfolioFrames } from "../src/portfolioFrames.js";
@@ -15,8 +16,13 @@ import {
   referenceCss,
   portraitCss,
 } from "./reference.mjs";
-import { showcase, practice, wireframe as showcaseFrame } from "./showcase.mjs";
-const interactive = [...showcase, ...practice];
+import {
+  fieldwork,
+  showcase,
+  practice,
+  wireframe as showcaseFrame,
+} from "./showcase.mjs";
+const interactive = [...showcase, ...practice, ...fieldwork];
 const tasks = [...briefs, ...followups, ...interactive];
 export const root = new URL("../data/academy/portfolio/", import.meta.url);
 const save = (name, data) =>
@@ -28,6 +34,21 @@ export function variants(id) {
   const offset = Number(id.slice(1)) - 1;
   // Stable, independent permutations per region. Keep older ballots unchanged.
   const permutations = {
+    P13: [
+      [0, 2, 1],
+      [2, 1, 0],
+      [1, 0, 2],
+    ],
+    P14: [
+      [2, 1, 0],
+      [1, 0, 2],
+      [0, 2, 1],
+    ],
+    P15: [
+      [1, 0, 2],
+      [0, 2, 1],
+      [2, 1, 0],
+    ],
     P10: [
       [2, 1, 0],
       [0, 2, 1],
@@ -398,6 +419,22 @@ async function main() {
       showcaseReference,
       showcaseFrame,
     ),
+  );
+  await save(
+    "fieldwork.html",
+    studio(
+      variants,
+      combine,
+      null,
+      personal,
+      fieldwork,
+      showcaseReference,
+      showcaseFrame,
+    ),
+  );
+  await save(
+    "prompt.html",
+    promptPage(model, options, showcaseReference, combine),
   );
   await save("predictions.json", predictions);
   const db = new DatabaseSync(new URL("pilot.sqlite", root));

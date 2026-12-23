@@ -82,6 +82,7 @@ function mount(
     const remaining = briefs
       .filter((b) => axes.some((k) => votes[b.id]?.[k] == null))
       .map((b) => b.id);
+    if (briefs[0].id >= "P10" && remaining.length) el("export").disabled = true;
     el("missing").textContent = remaining.length
       ? "Phiếu chưa đủ lựa chọn ở " + remaining.join(", ")
       : "Đã điền đủ cả ba bài.";

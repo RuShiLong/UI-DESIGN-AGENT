@@ -1,0 +1,145 @@
+.portfolio-example {
+  display: block;
+  width: fit-content;
+  border: 1px solid #d8dcd3;
+  border-radius: 20px;
+  padding: 6px 12px;
+  margin: 6px 0 12px;
+  background: #f4f6f0;
+  color: #34452f;
+  font-size: 13px;
+}
+.pf-editor {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: #20241c;
+  background: #e9ebe7;
+  font:
+    14px/1.5 "Manrope Variable",
+    sans-serif;
+}
+.pf-editor header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  padding: 12px 18px;
+}
+.pf-editor strong {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pf-editor button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  padding: 9px;
+  background: white;
+  color: inherit;
+}
+.pf-editor button:hover,
+.pf-editor button[aria-pressed="true"] {
+  background: #e5ecd9;
+}
+.pf-editor .pf-download {
+  background: #20241c;
+  color: white;
+}
+.pf-editor .pf-download:hover {
+  background: #404537;
+}
+.pf-editor main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 0;
+}
+.pf-editor aside {
+  overflow: auto;
+  background: white;
+  padding: 22px;
+}
+.pf-editor h2 {
+  font: 32px Georgia;
+  margin: 6px 0;
+}
+.pf-editor label {
+  display: block;
+  font-weight: 600;
+  margin: 12px 0;
+}
+.pf-editor input,
+.pf-editor select,
+.pf-editor textarea {
+  width: 100%;
+  display: block;
+  padding: 9px;
+  border: 1px solid #d9dcd5;
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+  margin-top: 4px;
+}
+.pf-editor p {
+  color: #60665a;
+  overflow-wrap: anywhere;
+  margin: 8px 0 14px;
+}
+.pf-editor details,
+.pf-editor h3 {
+  border-top: 1px solid #e7e9e4;
+  padding-top: 12px;
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.pf-editor summary {
+  cursor: pointer;
+}
+.pf-editor section {
+  min-width: 0;
+  min-height: 0;
+  padding: 16px;
+}
+.pf-editor iframe {
+  display: block;
+  max-width: 100%;
+  height: 100%;
+  border: none;
+  margin: auto;
+  background: #111;
+  border-radius: 10px;
+}
+@media (max-width: 760px) {
+  .pf-editor header {
+    gap: 4px;
+    padding: 7px;
+  }
+  .pf-editor strong {
+    display: none;
+  }
+  .pf-editor button {
+    padding: 8px;
+    font-size: 12px;
+    min-height: 40px;
+  }
+  .pf-editor main {
+    grid-template-columns: 1fr;
+    grid-template-rows: 62% 38%;
+  }
+  .pf-editor section {
+    grid-row: 1;
+    padding: 6px;
+  }
+  .pf-editor aside {
+    padding: 14px;
+  }
+}

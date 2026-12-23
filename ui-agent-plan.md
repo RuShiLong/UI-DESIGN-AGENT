@@ -23,6 +23,8 @@
 
 ## Nhật ký
 
+- 2026-12-23 · [Portfolio trong trang chính Forma](training/portfolio.md). Ở chế độ Dựng khung trước, máy cục bộ có FORMA_PORTFOLIO=1 đọc bộ xếp hạng đã học, ưu tiên vùng được yêu cầu, lưu dự án và cho sửa, xem điện thoại, tải ZIP. Đã thử luồng chính ở 4178 với SQLite riêng. Không chuyển phiếu vào web hoặc dùng API tính phí. Kiểm thử Dashboard vẫn dừng ở thông báo lưu đơn 1078.
+
 - 2026-12-23 · [Portfolio Academy · P13–P15 và web thử prompt](training/portfolio.md). Đối chiếu các bài đủ lựa chọn trước khi học, giữ trống bài thiếu. Bộ xếp hạng có 12 hồ sơ. Đã lưu riêng dự đoán vòng sáu, kiểm tra phiếu P13 trước khi học tiếp. Trang thử dùng từ khóa và xếp hạng cục bộ, chỉ phục vụ hai trang trên máy. Không gọi NHUB hoặc triển khai công khai.
 
 - 2026-12-23 · [Portfolio Academy · P10–P12](training/portfolio.md) và [hướng dẫn chuyển phiên AI](training/portfolio-handoff.md). Đã đối chiếu P07–P09 trước học, cập nhật bộ xếp hạng cục bộ từ 10 hồ sơ. Đảo vị trí phương án riêng theo vùng, bổ sung chi tiết theo mục tiêu từng đề và chỉnh trạng thái rê chuột trên nền tối. Đã lưu dự đoán vòng năm riêng. Khi nhận phiếu P10, đọc data/academy/portfolio/HANDOFF.md, đối chiếu trước học rồi dùng đủ lịch sử còn quyền để chuẩn bị P13–P15. Chưa dùng thêm NHUB hoặc triển khai.

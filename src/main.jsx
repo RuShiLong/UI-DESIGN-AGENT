@@ -24,6 +24,8 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/manrope";
 import { api } from "./io";
+import { portfolioIntent } from "./portfolioIntent";
+import PortfolioEditor, { portfolioProject } from "./PortfolioEditor";
 import {
   templates,
   makeProject,
@@ -539,6 +541,22 @@ function App() {
   const blockTemplates = allTemplates.filter((t) => t.format === "blocks");
 
   function handleWireframeStart() {
+    if (me.portfolio && portfolioIntent(prompt)) {
+      run(async () => {
+        const brief = prompt.trim();
+        const result = await api("portfolio", { prompt: brief });
+        const p = portfolioProject(brief, result);
+        if (files.length) p.refs = files.flatMap((f) => f.frames);
+        await save(p);
+        await refresh();
+        open(p);
+        setWirePickerOpen(false);
+        setFiles([]);
+        setPrompt("");
+        setMenu("");
+      }, "Đang dựng Portfolio theo các lựa chọn đã học…");
+      return;
+    }
     if (prompt.trim() || files.length > 0) {
       const idx = suggest(prompt, blockTemplates);
       const source = idx >= 0 ? blockTemplates[idx] : null;
@@ -619,10 +637,11 @@ function App() {
   if (auth || !me.user)
     return <Auth local={me.local} close={me.user ? () => login(false) : null} />;
 
+  const ProjectEditor = project?.portfolio ? PortfolioEditor : Editor;
   if (project)
     return (
       <>
-        <Editor
+        <ProjectEditor
           initial={project}
           templatesList={allTemplates}
           onPublishTemplate={handlePublishProjectAsTemplate}

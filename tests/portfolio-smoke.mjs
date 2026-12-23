@@ -165,6 +165,10 @@ try {
     "portfolio-001-d",
   ]);
   const reference = {
+    actions: await readFile(
+      new URL("../src/portfolio-actions.js", import.meta.url),
+      "utf8",
+    ),
     navigation: referenceCss(),
     portrait: portraitCss(),
     figure: await p.locator(".hero figure").evaluate((e) => e.outerHTML),

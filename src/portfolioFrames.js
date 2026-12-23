@@ -59,7 +59,7 @@ const services = [
     "Phân quyền · Sao lưu",
   ],
 ];
-const portrait = `<figure aria-label="Vị trí ảnh chân dung">
+export const portrait = `<figure aria-label="Vị trí ảnh chân dung">
 <svg viewBox="0 0 360 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <rect width="360" height="480" fill="#ccc"/><path d="M0 330 265 0h95v160L105 480H0" fill="#dedede"/>
 <circle cx="185" cy="184" r="87" fill="#888"/><path d="M-25 500Q-12 302 185 302T385 500" fill="#777"/>

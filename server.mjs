@@ -12,6 +12,7 @@ const app = express(),
 const local =
   ["127.0.0.1", "localhost", "::1"].includes(host) && !env.INVITE_CODE;
 if (!local && !env.INVITE_CODE) throw Error("INVITE_CODE required");
+const portfolioEnabled = local && env.FORMA_PORTFOLIO === "1";
 const secure = env.SECURE_COOKIE === "1";
 
 const store = await createStore(env);
@@ -108,6 +109,7 @@ api.get("/me", async (req, res) => {
     local,
     model: enabled ? (tokenMode ? nhubModel : model) : null,
     limit,
+    portfolio: portfolioEnabled,
     dbEngine: store.engine,
   });
 });
@@ -162,6 +164,27 @@ api.delete("/session", async (req, res) => {
   await store.deleteSession(req.token);
   res.json({ ok: true });
 });
+
+if (portfolioEnabled)
+  api.post("/portfolio", async (req, res) => {
+    const prompt = req.body?.prompt;
+    check(
+      typeof prompt === "string" && prompt.trim() && prompt.length <= 1400,
+      "Mô tả Portfolio không hợp lệ",
+    );
+    const { generatePortfolio } =
+      await import("./training/portfolio-project.mjs");
+    try {
+      res.json(await generatePortfolio(prompt));
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+      check(
+        false,
+        "Thiếu mô hình Portfolio cục bộ. Hãy kiểm tra dữ liệu Academy.",
+        503,
+      );
+    }
+  });
 
 api.get("/items", async (req, res) => {
   res.json(await store.listItems(req.user.id));

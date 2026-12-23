@@ -76,3 +76,24 @@ Từ gốc kho, sau khi chạy đúng lệnh học trong bàn giao cục bộ, c
 Thử “Tạo portfolio kiến trúc sư, tên Minh An.” rồi thêm “ảnh trái, danh sách, serif nghiêng”. Sáu nghề dùng nội dung minh họa P07–P12. Khi tạo prompt.html, Forma xếp hạng từng vùng theo mô hình và đặc trưng của từng nghề. Trình duyệt đọc từ khóa, thay tên và ưu tiên các vùng được chỉ định. Không dùng trang thử này để tính điểm dự đoán trên đề mới.
 
 Trong fieldwork.html, xem cách dùng logo Mộc, bằng chứng UX ở Mua lại và cách tạo tiếng mưa trong Sương. Chấm ba vùng cho từng bài. Từ P10, cần điền hết các ô và đồng ý học cục bộ mới tải được phiếu. Có thể chọn hòa để bỏ qua có chủ ý. Tải portfolio-votes-P13.json khi đủ 3/3. Không suy ra nhãn từ ô bỏ qua.
+
+## Thử ở trang chính Forma
+
+Cần có model.json và features.json đã học trong data/academy/portfolio. Không đưa hai tệp này lên Git. Từ gốc kho, chạy PowerShell trong phiên riêng khi cổng 4178 trống.
+
+~~~powershell
+pnpm build
+$env:HOST='127.0.0.1'
+$env:PORT='4178'
+$env:DB_ENGINE='sqlite'
+$env:DB_PATH='data/forma-portfolio-local.sqlite'
+$env:MODEL_PROVIDER='disabled'
+$env:FORMA_PORTFOLIO='1'
+pnpm start
+~~~
+
+Mở [trang chính](http://127.0.0.1:4178/), giữ **Dựng khung trước**, bấm **Thử prompt Portfolio** rồi Enter. Ví dụ “Tạo portfolio kiến trúc sư, tên Hà An, ảnh bên trái, 3 dự án”. Thử bỏ yêu cầu về ảnh để xem lựa chọn của Forma. Trình chỉnh sửa Portfolio lưu cùng danh sách dự án của phiên này. Bấm Dự án để lưu và quay lại. Tệp ZIP chứa trang HTML độc lập.
+
+Chỉ bật trong chế độ local trên máy cá nhân. Mỗi lần dựng, máy chủ đọc trọng số và đặc trưng của nhóm nghề tương ứng. Từ khóa chọn hồ sơ mẫu, tên, giới thiệu sau “Bio:”, số dự án từ 1 đến 4 và các vùng được chỉ định. Khi thiếu dự đoán, lấy phương án A cho vùng đó. Tệp đính kèm chỉ lưu tham khảo. Không lấy dự án sinh ra làm nhãn huấn luyện. Các mẫu trùng đề chấm có thể ảnh hưởng đánh giá nếu xem trước.
+
+Chạy node tests/portfolio-main-smoke.mjs để kiểm tra trong phiên trình duyệt thử riêng. Kiểm tra thêm pnpm test, node tests/portfolio-smoke.mjs và kiểm thử chung với biến URL trỏ đến máy chủ đang thử.

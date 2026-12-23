@@ -318,6 +318,18 @@ export const fieldwork = [
   },
 ];
 export function wireframe(b, { layout, projects, typography, reference }) {
+  const rawWork = b.work;
+  // User text can also appear in exported standalone documents.
+  const escape = (value) =>
+    Array.isArray(value)
+      ? value.map(escape)
+      : typeof value === "string"
+        ? value
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+        : value;
+  b = Object.fromEntries(Object.entries(b).map(([k, v]) => [k, escape(v)]));
   const parts = b.name.split(" "),
     last = parts.pop(),
     first = parts.join(" ");
@@ -368,7 +380,7 @@ export function wireframe(b, { layout, projects, typography, reference }) {
  dialog .art{margin:16px 0}dialog li{margin:10px 0}textarea{display:block;width:100%;margin:12px 0;padding:12px;font:inherit;border-radius:12px}
  #services button:not(.close){width:100%;margin:5px 0;justify-content:space-between}
  @media(max-width:720px){.hero{grid-template-columns:1fr;gap:30px}.hero .photo{width:min(76%,212px)}.info{grid-row:1}.grid{grid-template-columns:1fr}.actions>*{flex:auto;padding:10px}.caption{gap:6px}.index button{padding:10px}h1{font-size:clamp(50px,14vw,90px)}}
- </style><body id="home">${nav}<main><section class="hero intro">${layout === 1 ? portrait + info : info + portrait}</section>${shortcuts}
+ </style><body id="home"${reference.external ? " inert" : ""}>${nav}<main><section class="hero intro">${layout === 1 ? portrait + info : info + portrait}</section>${shortcuts}
  <section id="work"><h2>${b.id === "P07" ? "Bộ ảnh" : "Dự án chọn lọc"}</h2><div class="grid">${cards}</div></section></main>
  <footer><button data-open="contact">${b.cta} ↗</button><a class="pill" href="#home">Lên đầu ↑</a></footer>
  ${modal("about", b.name, `<p>${b.role} · ${b.bio}</p><button data-open="skills">Xem kỹ năng →</button>`)}
@@ -376,45 +388,11 @@ export function wireframe(b, { layout, projects, typography, reference }) {
  ${modal("services", "Dịch vụ", b.services.map((s) => `<button data-service="${s}">${s}　↗</button>`).join(""))}
  ${modal("project", "Dự án", `<small></small><div class="art" aria-live="polite"></div><p></p>${b.more ? `<details><summary>${b.more}</summary><p></p></details>` : ""}<div class="actions"><button id="prev">← Trước</button><button id="next">Tiếp →</button><button data-open="contact">${b.cta}</button></div>`)}
  ${modal("contact", b.cta, `<form><label>Lời nhắn<textarea required rows="4"></textarea></label><small>Bản thử · Không gửi thư</small><p role="status"></p><button>Lưu nháp</button></form>`)}
- <script>
- const one=s=>document.querySelector(s),work=${JSON.stringify(b.work)},gallery=${b.id === "P07"},area=one('textarea'),note=one('[role=status]');
- let index=0,image=0,subject='';
- const drafts=new Map();
- // srcdoc resolves fragment links against the outer file in a sandbox.
- document.querySelectorAll('a[href^="#"]').forEach(link=>link.onclick=e=>{
-   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-   e.preventDefault();
-   const target=document.getElementById(link.hash.slice(1));
-   target.tabIndex=-1;
-   target.focus({preventScroll:true});
-   target.scrollIntoView({block:'start'});
- });
- function openPanel(id){
- const active=one('dialog[open]');if(active)active.close();
- if(id==='contact'){area.value=drafts.get(subject)||'';note.textContent=subject}
- document.getElementById(id).showModal()
- }
- function render(){
- const [title,tag,desc]=work[index];
- one('#t-project').textContent=title;
- one('#project small').textContent=tag;
- one('#project p').textContent=desc;
- const extra=one('#project details');
- if(extra){extra.open=false;extra.querySelector("p").textContent=work[index][3]}
- const art=one('#project .art');art.style.setProperty('--angle',(25+index*44+image*35)+'deg');
- art.textContent=gallery?'Ảnh '+(image+1)+' / 4':'Dự án '+(index+1)+' / '+work.length;
- }
- function step(delta){if(gallery) image=(image+delta+4)%4;else index=(index+delta+work.length)%work.length;render()}
- one('#next').onclick=()=>step(1);one('#prev').onclick=()=>step(-1);
- one('#project').onkeydown=e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
- document.querySelectorAll('.close').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
- document.querySelectorAll('[data-open]').forEach(btn=>btn.onclick=()=>{
- if(btn.dataset.open==='contact')subject=btn.closest('#project')?work[index][0]:'';
- openPanel(btn.dataset.open)
- });
- document.querySelectorAll('[data-project]').forEach(btn=>btn.onclick=()=>{index=Number(btn.dataset.project);image=0;render();openPanel('project')});
- document.querySelectorAll('[data-service]').forEach(btn=>btn.onclick=()=>{subject=btn.dataset.service;openPanel('contact');if(!area.value)area.value='Tôi quan tâm đến '+subject+'. '});
- area.oninput=()=>note.textContent=subject;
- one('form').onsubmit=e=>{e.preventDefault();if(!area.value.trim()){area.focus();return}drafts.set(subject,area.value);note.textContent='Đã lưu nháp trong lần xem này.'};
- </script></body></html>`;
+ <template id="portfolio-data">${JSON.stringify({
+   work: rawWork,
+   gallery: b.id === "P07",
+ })
+   .replaceAll("&", "&amp;")
+   .replaceAll("<", "&lt;")}</template>
+ <script${reference.external ? ' src="' + reference.external + '"' : ""}>${reference.actions || ""} </script></body></html>`;
 }

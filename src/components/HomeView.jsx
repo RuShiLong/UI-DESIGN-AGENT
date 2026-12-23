@@ -16,6 +16,7 @@ import {
 import { suggest } from "../design";
 import { TOPICS, FILTER_FACETS, filterTemplates } from "../catalog";
 import { Scene } from "../Page";
+import { portfolioIntent } from "../portfolioIntent";
 import { sample } from "../io";
 import { HtmlCardThumb } from "./TemplateCreatorModal";
 
@@ -157,6 +158,20 @@ export default function HomeView({
             }}
           />
 
+          {me.portfolio && startMode === "wire" && !prompt && (
+            <button
+              type="button"
+              className="portfolio-example"
+              onClick={() => {
+                setPrompt(
+                  "Tạo portfolio Frontend Developer, tên Minh An, với 3 dự án.",
+                );
+                inputRef.current?.focus();
+              }}
+            >
+              Thử prompt Portfolio ↗
+            </button>
+          )}
           {files.length > 0 && (
             <div className="composer-files">
               {files.map((f, i) => (
@@ -230,7 +245,9 @@ export default function HomeView({
 
             <div className="ai-chat-right">
               <span className="chat-status-tag">
-                {me.model ? me.model : "Chế độ cục bộ"}
+                {me.portfolio && startMode === "wire" && portfolioIntent(prompt)
+                  ? "Portfolio · Đã học cục bộ"
+                  : me.model || "Chế độ cục bộ"}
               </span>
               <button
                 type="button"

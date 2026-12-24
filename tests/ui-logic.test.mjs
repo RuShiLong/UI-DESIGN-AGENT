@@ -121,6 +121,12 @@ test("makeProject works cleanly from null source with no default sample images",
   assert.equal(p.blocks.length, 3);
   assert.equal(p.blocks[0].photo, null);
   assert.ok(p.name.includes("Studio kiến trúc xanh"));
+  const heroTitle = p.blocks[0].elements.find((e) => e.type === "title");
+  const heroText = p.blocks[0].elements.find((e) => e.type === "text");
+  assert.ok(
+    heroTitle.x + heroTitle.w <= 55 && heroText.x + heroText.w <= 55,
+    "Wireframe hero text must stay clear of right-side image placeholder",
+  );
 
   p.blocks[0].locked = true;
   const lockedBefore = structuredClone(p.blocks[0]);

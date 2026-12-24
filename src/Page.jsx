@@ -9,12 +9,15 @@ function resolveLayout(b) {
   return getLook(b?.look).layout || "left";
 }
 
-export function placement(n, b) {
-  const light = ["serif", "product"].includes(resolveLayout(b)) && !b.plain;
+export function placement(n, b, frame = false) {
+  const layout = resolveLayout(b);
+  const stacked = (["serif", "product"].includes(layout) || frame) && !b.plain;
   const def = {
-    title: light ? [6, 18, 88] : [n.x, n.y, n.w],
-    text: light ? [6, 34, 88] : [n.x, n.y, n.w],
-    button: light ? [6, 44, 38] : [31, 79, 38],
+    brand: stacked ? [6, 4, 46] : [n.x, n.y, n.w],
+    link: stacked ? [54, 4.5, 40] : [n.x, n.y, n.w],
+    title: stacked ? [6, 15, 88] : [n.x, n.y, n.w],
+    text: stacked ? [6, 35, 88] : [n.x, n.y, n.w],
+    button: stacked ? [6, 51, 48] : [31, 79, 38],
   }[n.type] || [n.x, n.y, n.w];
   const ms = b.plain
     ? Math.max(n.size, 3.2)
@@ -100,7 +103,7 @@ export function Scene({
     select(b.id, n.id);
     const rect = e.currentTarget.closest(".scene").getBoundingClientRect(),
       small = rect.width <= 550;
-    const start = small ? placement(n, b) : n;
+    const start = small ? placement(n, b, frame) : n;
     let moved = false;
     function move(m) {
       const dx = ((m.clientX - e.clientX) / rect.width) * 100,
@@ -190,7 +193,7 @@ export function Scene({
         </div>
       ) : null}
       {b.elements.map((n, elIndex) => {
-        const m = placement(n, b),
+        const m = placement(n, b, frame),
           Tag = n.url && !edit && !wide ? "a" : "div",
           btnFx =
             !frame && n.type === "button" && n.btnEffect && n.btnEffect !== "none"

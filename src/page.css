@@ -268,18 +268,26 @@
   right: 4%;
   top: 16%;
   width: 39%;
-  height: 38%;
+  height: 62%;
   display: grid;
   place-items: center;
   font-size: 2cqw;
   background: white;
   color: black;
 }
+.scene.wire:not(.plain) .node.title,
+.scene.wire:not(.plain) .node.text {
+  max-width: min(var(--w), 49%);
+}
 .placeholder.center {
   width: 24%;
   height: 12%;
   top: 14%;
   right: 38%;
+}
+.scene.wire:not(.plain):has(.placeholder.center) .node.title,
+.scene.wire:not(.plain):has(.placeholder.center) .node.text {
+  max-width: var(--w);
 }
 .scene.wire.fx-zone-image .placeholder {
   background: repeating-linear-gradient(
@@ -322,11 +330,18 @@
     top: auto;
     mask-image: linear-gradient(transparent, black 38%);
   }
-  .site .scene:not(.wide).light:not(.plain) .placeholder {
+  .site .scene:not(.wide).light:not(.plain) .placeholder,
+  .site .scene:not(.wide).wire:not(.plain) .placeholder {
     top: auto;
-    bottom: 6%;
-    width: 92%;
-    height: 40%;
+    bottom: 5%;
+    left: 6%;
+    right: 6%;
+    width: 88%;
+    height: 34%;
+  }
+  .site .scene:not(.wide).wire:not(.plain) .node.title,
+  .site .scene:not(.wide).wire:not(.plain) .node.text {
+    max-width: var(--mw);
   }
 }
 

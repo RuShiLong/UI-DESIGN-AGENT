@@ -542,9 +542,11 @@ function App() {
 
   function handleWireframeStart(useAI = false) {
     if (busy) return;
-    const creative = useAI === true && me.portfolioAI;
+    const isPortfolioPrompt = portfolioIntent(prompt);
+    const creative =
+      me.portfolioAI && (useAI === true || (useAI !== false && isPortfolioPrompt));
     if (creative && !prompt.trim()) return msg("Hãy mô tả Portfolio bạn cần.");
-    if (me.portfolio && (creative || portfolioIntent(prompt))) {
+    if (me.portfolio && (creative || isPortfolioPrompt)) {
       run(
         async () => {
           const brief = prompt.trim();

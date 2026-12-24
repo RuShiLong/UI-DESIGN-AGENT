@@ -233,9 +233,9 @@ export function makeProject(
       : t.title,
   );
   const x = mid ? 5 : 6;
-  const w = mid ? 90 : light ? 47 : 78;
+  const w = mid ? 90 : light ? 47 : frame ? 48 : 78;
   const sz = Math.min(
-    mid ? 12 : prod ? 10 : 7.5,
+    mid ? 12 : prod ? 10 : frame ? 5.6 : 7.5,
     (w * 1.5) / Math.min(Math.max(title.length, 4), 14),
   );
   const brand = txt(
@@ -251,13 +251,13 @@ export function makeProject(
     layout: t.layout || "left",
     style: skin(t),
     elements: [
-      element("brand", brand, 5, 5, 32, 2.8),
+      element("brand", brand, 5, 5, 40, 2.5),
       element(
         "link",
         brief ? "Giới thiệu      Liên hệ ↗" : "Giới thiệu      Dịch vụ      Liên hệ ↗",
-        52,
+        50,
         6,
-        43,
+        45,
         1.5,
         { align: "right", url: "#more" },
       ),
@@ -265,11 +265,14 @@ export function makeProject(
         "title",
         title,
         x,
-        mid ? 29 : 31,
+        mid ? 29 : frame ? 22 : 31,
         w,
         Math.max(
           2.6,
-          Math.min(sz, title.length > 30 ? 4.4 : title.length > 16 ? 5.8 : sz),
+          Math.min(
+            sz,
+            title.length > 30 ? (frame ? 3.8 : 4.4) : title.length > 16 ? (frame ? 4.8 : 5.8) : sz,
+          ),
         ),
         { align: mid ? "center" : "left" },
       ),
@@ -282,7 +285,7 @@ export function makeProject(
             : t.subtitle,
         ),
         x,
-        60,
+        frame ? 54 : 60,
         w,
         1.9,
         { align: mid ? "center" : "left" },
@@ -291,8 +294,8 @@ export function makeProject(
         "button",
         txt(plan?.button, brief ? "Khám phá ↗" : t.button),
         mid ? 39 : x,
-        77,
-        24,
+        frame ? 76 : 77,
+        frame ? 28 : 24,
         1.65,
         { url: "#more" },
       ),

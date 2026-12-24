@@ -83,15 +83,25 @@
         if (!area.value) area.value = "Tôi quan tâm đến " + subject + ". ";
       }),
   );
-  area.oninput = () => (note.textContent = subject);
-  one("form").onsubmit = (e) => {
-    e.preventDefault();
-    if (!area.value.trim()) {
-      area.focus();
-      return;
-    }
-    drafts.set(subject, area.value);
-    note.textContent = "Đã lưu nháp trong lần xem này.";
-  };
+  document.querySelectorAll("form").forEach((form) => {
+    const formArea = form.querySelector("textarea"),
+      formNote = form.querySelector("[role=status]");
+    if (!formArea || !formNote) return;
+    formArea.oninput = () => {
+      if (form.closest("#contact")) formNote.textContent = subject;
+      else formNote.textContent = "";
+    };
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      if (!formArea.value.trim()) {
+        formArea.focus();
+        return;
+      }
+      const key = form.closest("#contact") ? subject : "__inline__";
+      drafts.set(key, formArea.value);
+      formNote.textContent =
+        form.dataset.saved || "Đã lưu nháp trong lần xem này.";
+    };
+  });
   document.body.inert = false;
 })();

@@ -10,10 +10,21 @@ import scriptUrl from "./portfolio-actions.js?url&no-inline";
 import "./portfolio-editor.css";
 
 const options = {
-  layout: ["Bố cục", "Ảnh phải", "Ảnh trái", "Có mục lục"],
-  projects: ["Dự án", "Lưới hai cột", "Nổi bật dự án đầu", "Danh sách"],
+  surface: ["Tông nền đơn sắc", "Tối đơn sắc (A/D)", "Sáng tinh gọn (B)", "Giấy tạp chí (C)"],
+  layout: ["Bố cục", "Ảnh phải", "Ảnh trái", "Có mục lục", "Tạp chí (C)"],
+  projects: ["Dự án", "Lưới hai cột", "Nổi bật (B/D)", "Danh sách", "So le (C)"],
   typography: ["Kiểu chữ", "Sans", "Serif đứng", "Serif nghiêng"],
 };
+const sectionPresets = [
+  ["about", "Về tôi", [["⌖ Địa điểm", "[Thành phố / Trường]"], ["✉ Email", "[Email của bạn]"]]],
+  ["timeline", "Học vấn", [["[2023 – 2027]", "[Ngành học · Mô tả ngắn]", "[Tên trường]"]]],
+  ["skills", "Kỹ năng", [["[Kỹ năng 1]", "[Mức độ / Nhóm]"], ["[Kỹ năng 2]", "[Mức độ / Nhóm]"]]],
+  ["cards", "Hoạt động & Dịch vụ", [["[Nhóm 1]", "[Mô tả ngắn]", "[Công cụ / Vai trò]"]]],
+  ["steps", "Quy trình", [["[Bước 1]", "[Mô tả ngắn]"]]],
+  ["faq", "Câu hỏi thường gặp", [["[Câu hỏi 1]", "[Câu trả lời ngắn]"]]],
+  ["note", "Tuyên ngôn", [["[Điểm nhấn]", "[Một câu ngắn về hướng làm việc]"]]],
+  ["contact", "Liên hệ", [["✉ Email", "[Email của bạn]"], ["↗ Hồ sơ", "[LinkedIn / GitHub]"]]],
+];
 const reference = {
   navigation: referenceCss(),
   portrait: portraitCss(),
@@ -147,7 +158,7 @@ export default function PortfolioEditor({ initial, save, run, msg, exit }) {
             <label key={key}>
               {label}
               <select
-                value={choice[key]}
+                value={choice[key] ?? 0}
                 onChange={(e) =>
                   update({
                     choice: { ...choice, [key]: Number(e.target.value) },
@@ -190,56 +201,109 @@ export default function PortfolioEditor({ initial, save, run, msg, exit }) {
                     <b>
                       {i + 1}. {kind === "intro" ? "Giới thiệu" : title}
                     </b>
-                    {[-1, 1].map((d) => (
-                      <button
-                        key={d}
-                        aria-label={(d < 0 ? "Đưa lên " : "Đưa xuống ") + title}
-                        disabled={!b.sections[i + d]}
-                        onClick={() =>
-                          patchSections((a) => {
-                            [a[i], a[i + d]] = [a[i + d], a[i]];
-                          })
-                        }
-                      >
-                        {d < 0 ? "↑" : "↓"}
-                      </button>
-                    ))}
-                  </div>
-                  {kind !== "intro" && (
-                    <details>
-                      <summary>Sửa mục {i + 1}</summary>
-                      <label>
-                        Tiêu đề
-                        <input
-                          value={title}
-                          maxLength={100}
-                          onChange={(e) =>
+                      {[-1, 1].map((d) => (
+                        <button
+                          key={d}
+                          aria-label={
+                            (d < 0 ? "Đưa lên " : "Đưa xuống ") + title
+                          }
+                          disabled={!b.sections[i + d]}
+                          onClick={() =>
                             patchSections((a) => {
-                              a[i][1] = e.target.value;
+                              [a[i], a[i + d]] = [a[i + d], a[i]];
                             })
                           }
-                        />
-                      </label>
-                      {rows.map((pair, j) =>
-                        pair.map((value, k) => (
-                          <label key={j + "-" + k}>
-                            {k ? "Nội dung" : "Nhãn"} {j + 1}
-                            <textarea
-                              value={value}
-                              maxLength={320}
-                              onChange={(e) =>
-                                patchSections((a) => {
-                                  a[i][2][j][k] = e.target.value;
-                                })
-                              }
-                            />
-                          </label>
-                        )),
+                        >
+                          {d < 0 ? "↑" : "↓"}
+                        </button>
+                      ))}
+                      {kind !== "intro" && kind !== "work" && (
+                        <button
+                          aria-label={"Xóa mục " + title}
+                          onClick={() =>
+                            patchSections((a) => {
+                              a.splice(i, 1);
+                            })
+                          }
+                        >
+                          ×
+                        </button>
                       )}
-                    </details>
-                  )}
-                </div>
-              ))}
+                    </div>
+                    {kind !== "intro" && (
+                      <details>
+                        <summary>Sửa mục {i + 1}</summary>
+                        <label>
+                          Tiêu đề
+                          <input
+                            value={title}
+                            maxLength={100}
+                            onChange={(e) =>
+                              patchSections((a) => {
+                                a[i][1] = e.target.value;
+                              })
+                            }
+                          />
+                        </label>
+                        {rows.map((entry, j) => (
+                          <div key={j}>
+                            {entry.map((value, k) => (
+                              <label key={j + "-" + k}>
+                                {["Nhãn", "Nội dung", "Thẻ phụ"][k] || "Mục"}{" "}
+                                {j + 1}
+                                <textarea
+                                  rows={k === 1 ? 2 : 1}
+                                  value={value}
+                                  maxLength={320}
+                                  onChange={(e) =>
+                                    patchSections((a) => {
+                                      a[i][2][j][k] = e.target.value;
+                                    })
+                                  }
+                                />
+                              </label>
+                            ))}
+                          </div>
+                        ))}
+                        {kind !== "work" && rows.length < 6 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              patchSections((a) => {
+                                a[i][2].push(["[Mục mới]", "[Nội dung ngắn]"]);
+                              })
+                            }
+                          >
+                            + Thêm dòng
+                          </button>
+                        )}
+                      </details>
+                    )}
+                  </div>
+                ))}
+              {b.sections.length < 8 && (
+                <label>
+                  Thêm mục mới
+                  <select
+                    defaultValue=""
+                    onChange={(e) => {
+                      const preset = sectionPresets[Number(e.target.value)];
+                      if (!preset) return;
+                      patchSections((a) => {
+                        a.push(structuredClone(preset));
+                      });
+                      e.target.value = "";
+                    }}
+                  >
+                    <option value="">+ Chọn khối cần thêm…</option>
+                    {sectionPresets.map(([, lbl], idx) => (
+                      <option key={lbl} value={idx}>
+                        {lbl}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </>
           )}
           <h3>{b.sections ? "Nội dung Portfolio" : "Nội dung mẫu"}</h3>
@@ -309,6 +373,47 @@ export default function PortfolioEditor({ initial, save, run, msg, exit }) {
                 </label>
               ),
             )}
+          {b.sections &&
+            Array.isArray(b.stats) &&
+            b.stats.length > 0 && (
+              <details>
+                <summary>Thẻ số liệu ({b.stats.length})</summary>
+                {b.stats.map(([val, lbl], i) => (
+                  <div key={i}>
+                    <label>
+                      Giá trị {i + 1}
+                      <input
+                        maxLength={36}
+                        value={val}
+                        onChange={(e) =>
+                          change(
+                            "stats",
+                            b.stats.map((row, j) =>
+                              i === j ? [e.target.value, row[1]] : row,
+                            ),
+                          )
+                        }
+                      />
+                    </label>
+                    <label>
+                      Nhãn {i + 1}
+                      <input
+                        maxLength={56}
+                        value={lbl}
+                        onChange={(e) =>
+                          change(
+                            "stats",
+                            b.stats.map((row, j) =>
+                              i === j ? [row[0], e.target.value] : row,
+                            ),
+                          )
+                        }
+                      />
+                    </label>
+                  </div>
+                ))}
+              </details>
+            )}
           {b.work.map((work, i) => (
             <details key={i}>
               <summary>
@@ -328,8 +433,39 @@ export default function PortfolioEditor({ initial, save, run, msg, exit }) {
                   />
                 </label>
               ))}
+              {b.work.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    change(
+                      "work",
+                      b.work.filter((_, idx) => idx !== i),
+                    )
+                  }
+                >
+                  Xóa dự án này
+                </button>
+              )}
             </details>
           ))}
+          {b.work.length < 8 && (
+            <button
+              type="button"
+              onClick={() =>
+                change("work", [
+                  ...b.work,
+                  [
+                    "[Tên dự án " + (b.work.length + 1) + "]",
+                    "[Vai trò / Loại]",
+                    "[Mô tả ngắn bối cảnh]",
+                    "[Công cụ / Kết quả]",
+                  ],
+                ])
+              }
+            >
+              + Thêm dự án
+            </button>
+          )}
         </aside>
         <section>
           <iframe

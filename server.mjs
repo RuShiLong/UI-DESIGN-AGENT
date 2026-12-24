@@ -12,14 +12,14 @@ const app = express(),
 const local =
   ["127.0.0.1", "localhost", "::1"].includes(host) && !env.INVITE_CODE;
 if (!local && !env.INVITE_CODE) throw Error("INVITE_CODE required");
-const portfolioEnabled = local && env.FORMA_PORTFOLIO === "1";
+const portfolioEnabled = local && env.FORMA_PORTFOLIO !== "0";
 const creativeLimit = Math.min(
   Number(env.AI_BUDGET_TOKENS),
   Number(env.PORTFOLIO_AI_LIMIT || 150000),
 );
 const creativeEnabled =
   portfolioEnabled &&
-  env.FORMA_PORTFOLIO_AI === "1" &&
+  env.FORMA_PORTFOLIO_AI !== "0" &&
   !!env.NHUB_API_KEY &&
   Number.isSafeInteger(creativeLimit) &&
   creativeLimit > 0;

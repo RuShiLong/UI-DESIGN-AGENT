@@ -48,3 +48,30 @@ test("NHUB errors exclude provider response bodies", async (t) => {
     { message: "NHUB HTTP 401" },
   );
 });
+test("NHUB parses SSE streaming responses and token usage cleanly", async (t) => {
+  t.mock.method(globalThis, "fetch", async (_url, init) => {
+    const body = JSON.parse(init.body);
+    assert.equal(body.stream, true);
+    const sse =
+      'data: {"model":"claude-opus-5.5","choices":[{"delta":{"content":"{\\"title\\":"}}]}\n\n' +
+      'data: {"model":"claude-opus-5.5","choices":[{"delta":{"content":"\\"Stream OK\\"}"}}]}\n\n' +
+      'data: {"model":"claude-opus-5.5","choices":[{"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":40,"completion_tokens":12,"total_tokens":52}}\n\n' +
+      "data: [DONE]\n\n";
+    return new Response(sse, {
+      status: 200,
+      headers: { "content-type": "text/event-stream; charset=utf-8" },
+    });
+  });
+  const result = await runAgent({
+    model: "nhub",
+    stage: "frame",
+    key: "secret-stream-key",
+    images: [],
+    context: "",
+    prompt: "test",
+  });
+  assert.equal(result.plan.title, "Stream OK");
+  assert.equal(result.model, "claude-opus-5.5");
+  assert.equal(result.tokens, 52);
+  assert.ok(!JSON.stringify(result).includes("secret-stream-key"));
+});

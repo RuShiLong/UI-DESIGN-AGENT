@@ -133,3 +133,73 @@ test("creative request stays within a shared reservation and never includes trai
   );
   assert(spent > 10000);
 });
+test("rich monochrome portfolio supports A-D sections, light/paper surfaces, EN chrome and safe placeholder logos", () => {
+  const rich = compose(
+    {
+      lang: "vi",
+      goal: "hire",
+      reason: "Bố cục sáng đơn giản cho sinh viên.",
+      eyebrow: "SINH VIÊN · [NGÀNH HỌC]",
+      logo: "Portfolio",
+      name: "[Họ và tên]",
+      role: "Sinh viên [Ngành học]",
+      bio: "[Mô tả ngắn về bản thân]",
+      cta: "Liên hệ",
+      cta2: "Xem dự án",
+      portrait: true,
+      badges: ["[Ngành học]", "[Năm học]"],
+      stats: [
+        ["[Số dự án]", "Dự án"],
+        ["[Năm học]", "Năm học"],
+      ],
+      links: ["Email", "GitHub"],
+      asset: "ẢNH DỰ ÁN",
+      more: "Chi tiết",
+      work: [
+        ["[Dự án 1]", "[Vai trò]", "[Mô tả ngắn]", "[Công cụ]"],
+        ["[Dự án 2]", "[Vai trò]", "[Mô tả ngắn]", "[Công cụ]"],
+        ["[Dự án 3]", "[Vai trò]", "[Mô tả ngắn]", "[Công cụ]"],
+      ],
+      sections: [
+        ["intro", "Giới thiệu", []],
+        [
+          "about",
+          "Về tôi",
+          [
+            ["⌖ Trường", "[Tên trường]"],
+            ["✉ Email", "[Email]"],
+          ],
+        ],
+        ["timeline", "Học vấn", [["[2023–2027]", "[Mô tả]", "[Tên trường]"]]],
+        ["skills", "Kỹ năng", [["[Kỹ năng 1]", "[Nhóm]"]]],
+        ["work", "Dự án & Hoạt động", []],
+        ["contact", "Liên hệ", [["✉ Email", "[Email]"]]],
+      ],
+      choice: { surface: 1, layout: 0, projects: 1, typography: 2 },
+    },
+    profile,
+  );
+  assert.equal(rich.choice.surface, 1);
+  const html = wireframe(rich.brief, {
+    ...rich.choice,
+    reference: {
+      navigation: "",
+      portrait: "",
+      figure: "<figure><figcaption>ẢNH CHÂN DUNG</figcaption></figure>",
+    },
+  });
+  assert.ok(
+    !html.includes("tên]."),
+    "Placeholder name must not split into broken logo",
+  );
+  assert.ok(html.includes(">Portfolio.</a>"));
+  assert.ok(html.includes("<em>[Họ và tên]</em>"));
+  assert.ok(html.includes('class="chapter about-grid"'));
+  assert.ok(html.includes('class="chapter skills-sec"'));
+  assert.ok(html.includes('class="chapter contact-grid"'));
+  assert.ok(html.includes('class="stats"'));
+  assert.throws(
+    () => compose({ ...demo, choice: { surface: 5 } }, profile),
+    { status: 422 },
+  );
+});

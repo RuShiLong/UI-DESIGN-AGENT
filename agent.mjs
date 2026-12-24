@@ -1,6 +1,12 @@
 export const prices = { google: [3, 15], openai: [0.75, 4.5] };
 export const nhubModel = "claude-opus-5.5-high";
-export async function nhubAgent(key, text, images, timeoutMs = 180000) {
+export async function nhubAgent(
+  key,
+  text,
+  images,
+  timeoutMs = 180000,
+  { stream = true, maxTokens = 8192 } = {},
+) {
   const content = images.length
     ? [
         { type: "text", text },
@@ -18,15 +24,48 @@ export async function nhubAgent(key, text, images, timeoutMs = 180000) {
     body: JSON.stringify({
       model: nhubModel,
       messages: [{ role: "user", content }],
-      max_tokens: 8192,
-      stream: false,
+      max_tokens: maxTokens,
+      stream,
     }),
   });
   if (!r.ok)
     throw Object.assign(Error("NHUB HTTP " + r.status), { status: 503 });
-  const d = await r.json(),
-    raw = d.choices?.[0]?.message?.content,
+  const ct = (r.headers.get("content-type") || "").toLowerCase();
+  let raw = "",
+    usage = {},
+    model = null,
+    finish = null;
+  if (ct.includes("text/event-stream") && r.body) {
+    const reader = r.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split(/\r?\n/);
+      buf = lines.pop() ?? "";
+      for (const line of lines) {
+        if (!line.startsWith("data:")) continue;
+        const payload = line.slice(5).trim();
+        if (!payload || payload === "[DONE]") continue;
+        try {
+          const d = JSON.parse(payload);
+          if (d.usage) usage = d.usage;
+          if (d.model) model = d.model;
+          const choice = d.choices?.[0];
+          if (choice?.finish_reason) finish = choice.finish_reason;
+          raw += choice?.delta?.content ?? choice?.message?.content ?? "";
+        } catch {}
+      }
+    }
+  } else {
+    const d = await r.json();
+    raw = d.choices?.[0]?.message?.content;
     usage = d.usage || {};
+    model = d.model || null;
+    finish = d.choices?.[0]?.finish_reason || null;
+  }
   let plan;
   if (typeof raw === "string")
     try {
@@ -35,7 +74,7 @@ export async function nhubAgent(key, text, images, timeoutMs = 180000) {
   if (!plan)
     console.warn(
       "NHUB invalid JSON",
-      d.choices?.[0]?.finish_reason,
+      finish,
       typeof raw,
       raw?.length,
       usage.prompt_tokens,
@@ -45,7 +84,7 @@ export async function nhubAgent(key, text, images, timeoutMs = 180000) {
     usage.total_tokens ?? usage.prompt_tokens + usage.completion_tokens;
   return {
     plan,
-    model: d.model || null,
+    model,
     input: usage.prompt_tokens,
     output: usage.completion_tokens,
     tokens: Number.isSafeInteger(tokens) && tokens > 0 ? tokens : null,

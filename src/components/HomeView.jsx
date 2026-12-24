@@ -38,7 +38,10 @@ export default function HomeView({
   onAddTemplate,
   inputRef,
 }) {
-  const [creative, setCreative] = useState(false);
+  const [creative, setCreative] = useState(null); // null = tự bật Portfolio AI khi brief là portfolio
+  const isPortfolioPrompt = portfolioIntent(prompt);
+  const usePortfolioAI =
+    Boolean(me.portfolioAI) && (creative === null ? isPortfolioPrompt : creative);
   const [startMode, setStartMode] = useState("wire"); // "wire" | "quick"
   const [topicId, setTopicId] = useState("all");
   const [sort, setSort] = useState("featured");
@@ -121,7 +124,7 @@ export default function HomeView({
 
   function handleSubmit() {
     if (startMode === "wire") {
-      onWireframeStart(me.portfolioAI && creative);
+      onWireframeStart(usePortfolioAI);
     } else {
       onQuickStart();
     }
@@ -164,15 +167,16 @@ export default function HomeView({
               <label>
                 <input
                   type="checkbox"
-                  checked={creative}
+                  checked={usePortfolioAI}
                   onChange={(e) => setCreative(e.target.checked)}
                 />{" "}
                 Portfolio AI · Sáng tạo
               </label>
-              {creative && (
+              {usePortfolioAI && (
                 <span>
-                  Nhấn gửi để phân tích mô tả qua NHUB, có dùng token. Chỉ gửi
-                  văn bản, giữ phiếu và tệp trên máy.
+                  Dùng Opus qua NHUB (có dùng token) để dựng wireframe trắng đen
+                  giàu bố cục, chỉnh sửa được và để trống thông tin chưa cung
+                  cấp. Bỏ chọn nếu chỉ muốn dùng bộ cục bộ miễn phí.
                 </span>
               )}
             </div>
@@ -183,8 +187,8 @@ export default function HomeView({
               className="portfolio-example"
               onClick={() => {
                 setPrompt(
-                  creative
-                    ? "Tôi là Vân Lam, phục chế sách cổ. Cho bảo tàng xem hai tác phẩm trước, rồi quy trình thẩm định, cuối cùng mới giới thiệu tôi. Tôi không muốn xuất hiện trong ảnh."
+                  usePortfolioAI
+                    ? "Tôi là sinh viên và muốn một website portfolio để giới thiệu bản thân. Hãy tạo một wireframe trắng đen, đơn giản, dễ chỉnh sửa. Trang gồm phần giới thiệu, học vấn, kỹ năng, dự án hoặc hoạt động và liên hệ. Thông tin chưa cung cấp để chỗ trống."
                     : "Tạo portfolio Frontend Developer, tên Minh An, với 3 dự án.",
                 );
                 inputRef.current?.focus();
@@ -266,11 +270,9 @@ export default function HomeView({
 
             <div className="ai-chat-right">
               <span className="chat-status-tag">
-                {me.portfolioAI && creative && startMode === "wire"
+                {usePortfolioAI && startMode === "wire"
                   ? "Portfolio AI"
-                  : me.portfolio &&
-                      startMode === "wire" &&
-                      portfolioIntent(prompt)
+                  : me.portfolio && startMode === "wire" && isPortfolioPrompt
                     ? "Portfolio · Đã học cục bộ"
                     : me.model || "Chế độ cục bộ"}
               </span>
@@ -288,7 +290,7 @@ export default function HomeView({
                     : "Mở mẫu phù hợp"
                 }
                 disabled={Boolean(
-                  creative && startMode === "wire" && !prompt.trim(),
+                  creative === true && startMode === "wire" && !prompt.trim(),
                 )}
                 onClick={handleSubmit}
               >
